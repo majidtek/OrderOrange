@@ -92,7 +92,6 @@ public static class TabInvoicePdf
                     }
 
                     Sep(col, d);
-                    col.Item().AlignCenter().Text(bilingual ? "TAX INVOICE — فاتورة" : "TAX INVOICE").FontSize(baseSize + 1).Bold();
                     Row(col, Lb("Receipt #", "رقم الإيصال"), tabId.ToString("D6"));
                     Row(col, Lb("Date", "التاريخ"), inv.OpenedAt.ToString("dd/MM/yyyy HH:mm"));
                     Row(col, Lb("Type", "النوع"), Lb("DINE-IN", "محلي"));

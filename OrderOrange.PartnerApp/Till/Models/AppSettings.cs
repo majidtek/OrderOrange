@@ -163,6 +163,13 @@ public sealed class AppSettings
     public bool ReceiptOnTabSave { get; set; }
     public bool AutoPrintKitchen { get; set; } = true;
     /// <summary>
+    /// When a table is closed, lines the kitchen never had (added at close time) can go out
+    /// as a last ticket. Off by default: "Close and Pay" prints the bill only, the kitchen
+    /// got its rounds on every "Save as Open" (Samakani 2026-10-24: "Close and Pay: print
+    /// only to the counter printer. The kitchen printer must not print.").
+    /// </summary>
+    public bool KitchenOnClose { get; set; }
+    /// <summary>
     /// What happens to a product no printer ticked: true = it still prints on the Kitchen
     /// printers; false = no work ticket at all (Majed 2026-10-18: "I did not set those items
     /// for kitchen but coming"). Off by default, and switched off by itself the moment the

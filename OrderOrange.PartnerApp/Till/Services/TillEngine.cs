@@ -408,7 +408,8 @@ public sealed class TillEngine
                 {
                     if (fromClosedTable)
                     {
-                        ticketTask = Settings.AutoPrintKitchen && ChangeItems(order) is { Count: > 0 } change
+                        // Closing a table prints the bill only; the close-time delta ticket is opt-in.
+                        ticketTask = Settings.AutoPrintKitchen && Settings.KitchenOnClose && ChangeItems(order) is { Count: > 0 } change
                             ? PrintTicketsCore(order with { Items = change }, null, L.T("ticket"))
                             : Task.FromResult(true);
                     }
