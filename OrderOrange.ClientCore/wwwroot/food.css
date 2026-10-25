@@ -24005,8 +24005,9 @@ h1 { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
    a cut-off row at the fold says "there is more below" without
    words.
    ============================================================ */
-.pnav-dialog.mud-dialog { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.pnav-dialog.mud-dialog { height: 100vh; max-height: 100vh; height: 100dvh; max-height: 100dvh; overflow: hidden; }
 .pnav-dialog .mud-dialog-content {
+    height: 100vh; max-height: 100vh;
     height: 100dvh; max-height: 100dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -24134,6 +24135,7 @@ body {
 @media (min-width: 1280px) {
     .pnav-dialog.mud-dialog {
         width: min(1100px, 90vw);
+        height: min(86vh, 920px); max-height: 86vh;
         height: min(86dvh, 920px); max-height: 86dvh;
         margin: auto;
         border-radius: 26px;
@@ -24325,7 +24327,7 @@ body {
    ballroom under a short menu. It only grows to the cap, then scrolls. */
 @media (min-width: 1280px) {
     .pnav-dialog.mud-dialog { height: auto; min-height: 0; }
-    .pnav-dialog .mud-dialog-content { height: auto; max-height: min(86dvh, 920px); padding-bottom: 22px; }
+    .pnav-dialog .mud-dialog-content { height: auto; max-height: min(86vh, 920px); max-height: min(86dvh, 920px); padding-bottom: 22px; }
 }
 
 /* ============================================================
