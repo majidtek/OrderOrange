@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Astuce : dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil » pour l'ouvrir comme une application.",
     "tabh.copy":  "Copier le lien",
     "tabh.copied":  "Lien copié",
-    "tabh.open":  "Ouvrir ici"
+    "tabh.open":  "Ouvrir ici",
+    "ast.title":  "Tous les réglages",
+    "ast.owner":  "Propriétaire",
+    "ast.contact":  "Contact et adresse",
+    "ast.ordering":  "Commande et livraison",
+    "ast.money":  "Taxes et région",
+    "ast.printing":  "Impression",
+    "ast.paperWidth":  "Papier du ticket",
+    "ast.copies":  "Copies du ticket",
+    "ast.routes":  "Produits avec une imprimante",
+    "ast.names":  "Nom dans d'autres langues"
 }

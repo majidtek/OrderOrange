@@ -390,9 +390,11 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
 
     [HttpGet("mine/hours")]
     [Authorize(Roles = "RestaurantOwner")]
-    public async Task<List<DayHoursDto>> MyHours()
+    public Task<List<DayHoursDto>> MyHours() => HoursForAsync(CurrentRestaurantId);
+
+    private async Task<List<DayHoursDto>> HoursForAsync(int restaurantId)
     {
-        var rows = await db.RestaurantHours.Where(h => h.RestaurantId == CurrentRestaurantId).ToListAsync();
+        var rows = await db.RestaurantHours.Where(h => h.RestaurantId == restaurantId).ToListAsync();
         return Enumerable.Range(0, 7).Select(day =>
         {
             var row = rows.FirstOrDefault(h => h.Day == day);
@@ -975,6 +977,31 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         var r = await db.Restaurants.Include(x => x.Cuisine)
             .FirstOrDefaultAsync(x => x.Id == CurrentRestaurantId);
         if (r is null) return NotFound();
+        return await MyDtoAsync(r);
+    }
+
+    /// <summary>
+    /// Everything a store has set, read-only, for the admin panel (Majed 2026-10-25: "in admin
+    /// panel I can see partner full setting"). Built from the same pieces the partner's own
+    /// Settings, hours and receipt pages read, so the two views cannot drift apart.
+    /// </summary>
+    [HttpGet("admin/{id:int}/settings")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<ActionResult<AdminStoreSettingsDto>> AdminSettings(int id)
+    {
+        var r = await db.Restaurants.Include(x => x.Cuisine).Include(x => x.Owner)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (r is null) return NotFound();
+        var store = await MyDtoAsync(r);
+        // The store's mail password is theirs alone: the admin sees that one is set, not what it is.
+        store = store with { SmtpPassword = string.IsNullOrEmpty(store.SmtpPassword) ? store.SmtpPassword : "••••••" };
+        return new AdminStoreSettingsDto(store, await HoursForAsync(id), await ReceiptForAsync(id),
+            await db.PrintRoutes.CountAsync(p => p.RestaurantId == id),
+            r.Owner.FullName, r.Owner.Email, r.Owner.Phone, r.CreatedAt);
+    }
+
+    private async Task<MyRestaurantDto> MyDtoAsync(Models.Restaurant r)
+    {
         var ratings = await RatingsFor([r.Id]);
         var (rating, count) = ratings.GetValueOrDefault(r.Id);
         // Main type first, then any extras — the same order the settings page shows.
@@ -1965,9 +1992,11 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
 
     [HttpGet("mine/receipt")]
     [Authorize(Roles = "RestaurantOwner")]
-    public async Task<ReceiptDesignDto> GetReceiptDesign()
+    public Task<ReceiptDesignDto> GetReceiptDesign() => ReceiptForAsync(CurrentRestaurantId);
+
+    private async Task<ReceiptDesignDto> ReceiptForAsync(int restaurantId)
     {
-        var d = await db.ReceiptDesigns.FirstOrDefaultAsync(r => r.RestaurantId == CurrentRestaurantId);
+        var d = await db.ReceiptDesigns.FirstOrDefaultAsync(r => r.RestaurantId == restaurantId);
         return d is null
             ? ReceiptDesignDto.Default
             : new ReceiptDesignDto(d.LogoData, d.HeaderMessage, d.FooterMessage, d.Promo,

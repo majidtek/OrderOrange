@@ -4091,5 +4091,15 @@
     "tabh.s5":  "提示：在浏览器菜单中选择“添加到主屏幕”，即可像应用一样打开。",
     "tabh.copy":  "复制链接",
     "tabh.copied":  "链接已复制",
-    "tabh.open":  "在此打开"
+    "tabh.open":  "在此打开",
+    "ast.title":  "全部设置",
+    "ast.owner":  "店主",
+    "ast.contact":  "联系方式与位置",
+    "ast.ordering":  "点单与配送",
+    "ast.money":  "税务与地区",
+    "ast.printing":  "打印",
+    "ast.paperWidth":  "小票纸宽",
+    "ast.copies":  "小票份数",
+    "ast.routes":  "已指定打印机的商品",
+    "ast.names":  "其他语言名称"
 }

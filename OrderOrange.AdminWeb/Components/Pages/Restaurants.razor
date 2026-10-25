@@ -217,6 +217,10 @@
                                Size="Size.Small" Color="@(context.SuggestedOrder is null ? Color.Default : Color.Warning)"
                                title="@L["admin.suggestToggle"]"
                                OnClick="@(() => ToggleSuggested(context.Id, context.Name))" />
+                @* Every setting the store has, read-only. *@
+                <MudIconButton Icon="@Icons.Material.Filled.Tune" Size="Size.Small"
+                               title="@L["ast.title"]"
+                               OnClick="@(() => ShowSettings(context))" />
                 @* Straight into this store's partner portal as its owner — no password. *@
                 <MudIconButton Icon="@Icons.Material.Filled.Login" Size="Size.Small" Color="Color.Primary"
                                title="@L["admin.openAsPartner"]"
@@ -437,6 +441,14 @@
         else Snackbar.Add(result.Data as string ?? L["common.deleteFail"], Severity.Error);
         await Reload();
     }
+
+    private Task ShowSettings(AdminRestaurantDto restaurant) =>
+        Dialogs.ShowAsync<StoreSettingsDialog>("", new DialogParameters<StoreSettingsDialog>
+            {
+                { d => d.StoreId, restaurant.Id },
+                { d => d.StoreName, restaurant.Name },
+            },
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true });
 
     private async Task EditCommission(AdminRestaurantDto restaurant)
     {

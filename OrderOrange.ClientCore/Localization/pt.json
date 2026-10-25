@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Dica: no menu do navegador escolha \"Adicionar à tela inicial\" para abrir como um app.",
     "tabh.copy":  "Copiar link",
     "tabh.copied":  "Link copiado",
-    "tabh.open":  "Abrir aqui"
+    "tabh.open":  "Abrir aqui",
+    "ast.title":  "Todas as configurações",
+    "ast.owner":  "Proprietário",
+    "ast.contact":  "Contato e localização",
+    "ast.ordering":  "Pedidos e entrega",
+    "ast.money":  "Impostos e região",
+    "ast.printing":  "Impressão",
+    "ast.paperWidth":  "Papel do recibo",
+    "ast.copies":  "Cópias do recibo",
+    "ast.routes":  "Produtos com impressora definida",
+    "ast.names":  "Nome em outros idiomas"
 }

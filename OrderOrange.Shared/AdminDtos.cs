@@ -96,3 +96,17 @@ public record SetCommissionRequest(decimal CommissionPercent);
 
 /// <summary>An admin rewrites who a user IS — name, sign-in email, phone.</summary>
 public record AdminUpdateUserRequest(string FullName, string Email, string Phone);
+
+/// <summary>
+/// One store's full settings for the admin panel, read-only: the partner Settings page's data,
+/// the weekly hours, the receipt design, how many products have a printer route, and the owner.
+/// </summary>
+public record AdminStoreSettingsDto(
+    MyRestaurantDto Store,
+    List<DayHoursDto> Hours,
+    ReceiptDesignDto Receipt,
+    int PrintRoutes,
+    string OwnerName,
+    string OwnerEmail,
+    string OwnerPhone,
+    DateTime CreatedAt);

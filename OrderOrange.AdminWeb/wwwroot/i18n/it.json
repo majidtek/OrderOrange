@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Consiglio: dal menu del browser scegli «Aggiungi a schermata Home» per aprirla come un'app.",
     "tabh.copy":  "Copia link",
     "tabh.copied":  "Link copiato",
-    "tabh.open":  "Apri qui"
+    "tabh.open":  "Apri qui",
+    "ast.title":  "Tutte le impostazioni",
+    "ast.owner":  "Titolare",
+    "ast.contact":  "Contatti e posizione",
+    "ast.ordering":  "Ordini e consegna",
+    "ast.money":  "Tasse e regione",
+    "ast.printing":  "Stampa",
+    "ast.paperWidth":  "Carta dello scontrino",
+    "ast.copies":  "Copie dello scontrino",
+    "ast.routes":  "Prodotti con stampante assegnata",
+    "ast.names":  "Nome in altre lingue"
 }

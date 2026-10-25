@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Tip: in the browser menu choose \"Add to home screen\" so it opens like an app.",
     "tabh.copy":  "Copy link",
     "tabh.copied":  "Link copied",
-    "tabh.open":  "Open here"
+    "tabh.open":  "Open here",
+    "ast.title":  "Full settings",
+    "ast.owner":  "Owner",
+    "ast.contact":  "Contact \u0026 location",
+    "ast.ordering":  "Ordering \u0026 delivery",
+    "ast.money":  "Tax \u0026 region",
+    "ast.printing":  "Printing",
+    "ast.paperWidth":  "Receipt paper",
+    "ast.copies":  "Receipt copies",
+    "ast.routes":  "Products with a printer route",
+    "ast.names":  "Name in other languages"
 }

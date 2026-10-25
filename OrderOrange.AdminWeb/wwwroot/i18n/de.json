@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Tipp: im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen, dann öffnet es sich wie eine App.",
     "tabh.copy":  "Link kopieren",
     "tabh.copied":  "Link kopiert",
-    "tabh.open":  "Hier öffnen"
+    "tabh.open":  "Hier öffnen",
+    "ast.title":  "Alle Einstellungen",
+    "ast.owner":  "Inhaber",
+    "ast.contact":  "Kontakt \u0026 Standort",
+    "ast.ordering":  "Bestellung \u0026 Lieferung",
+    "ast.money":  "Steuer \u0026 Region",
+    "ast.printing":  "Drucken",
+    "ast.paperWidth":  "Bon-Papier",
+    "ast.copies":  "Bon-Kopien",
+    "ast.routes":  "Produkte mit Druckerzuordnung",
+    "ast.names":  "Name in anderen Sprachen"
 }

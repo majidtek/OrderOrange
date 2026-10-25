@@ -1,0 +1,147 @@
+@inject ApiClient Api
+@inject LanguageService L
+
+@* One store's full settings, read-only (Majed 2026-10-25: "in admin panel I can see partner
+   full setting"). Changing anything stays with the partner, or with "Open as partner". *@
+<MudDialog>
+    <TitleContent>
+        <div class="d-flex align-center gap-2">
+            <span style="font-size: 26px;">@Store?.LogoEmoji</span>
+            <MudText Typo="Typo.h6">@(Store?.Name ?? StoreName) · @L["ast.title"]</MudText>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        @if (_error)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true">@L["common.wentWrong"]</MudAlert>
+        }
+        else if (_data is null)
+        {
+            <div class="d-flex justify-center pa-6"><MudProgressCircular Indeterminate="true" /></div>
+        }
+        else
+        {
+            var s = _data.Store;
+            <div class="ast">
+                <section>
+                    <h4>@L["ast.owner"]</h4>
+                    @Row(L["common.name"], _data.OwnerName)
+                    @Row(L["common.email"], _data.OwnerEmail)
+                    @Row(L["common.phone"], _data.OwnerPhone)
+                    @Row(L["admin.joined"], _data.CreatedAt.ToString("yyyy-MM-dd"))
+                </section>
+
+                <section>
+                    <h4>@L["partner.profile"]</h4>
+                    @Row(L["common.status"], $"{(s.IsApproved ? L["admin.approvedFilter"] : L["admin.pendingApproval"])} · {(s.IsOpen ? L["partner.open"] : L["partner.closed"])}")
+                    @Row(L["partner.storeType"], L[$"st.{s.StoreType.ToString().ToLowerInvariant()}"])
+                    @Row(L["w.category"], s.Cuisine)
+                    @Row(L["partner.description"], s.Description)
+                    @Row(L["slug.title"], s.Slug.Length > 0 ? $"orderorange.com/{s.Slug}" : "")
+                    @Row(L["admin.commission"], $"{s.CommissionPercent:0.#}%")
+                    @if (s.Names is { Count: > 0 } names)
+                    {
+                        @Row(L["ast.names"], string.Join(" · ", names.Where(n => n.Value.Length > 0).Select(n => $"{n.Key}: {n.Value}")))
+                    }
+                </section>
+
+                <section>
+                    <h4>@L["ast.contact"]</h4>
+                    @Row(L["common.phone"], s.Phone)
+                    @Row(L["bi.whatsapp"], s.Whatsapp)
+                    @Row(L["bi.email"], s.Email)
+                    @Row(L["bi.website"], s.Website)
+                    @Row(L["bi.instagram"], s.Instagram)
+                    @Row(L["addr.area"], s.Area)
+                    @Row(L["addr.street"], s.Street)
+                    @Row(L["loc.title"], s.Lat is { } lat && s.Lng is { } lng ? $"{lat:0.#####}, {lng:0.#####}" : "")
+                </section>
+
+                <section>
+                    <h4>@L["ast.ordering"]</h4>
+                    @Row(L["common.deliveryFee"], Money(s.DeliveryFee))
+                    @Row(L["partner.minOrder"], Money(s.MinOrder))
+                    @Row(L["partner.prepTime"], s.AvgPrepMinutes.ToString())
+                    @Row(L["partner.allowPickup"], Yes(s.AllowsPickup))
+                    @Row(L["partner.selfDelivery"], Yes(s.SelfDelivery))
+                    @Row(L["partner.onlineReservations"], Yes(s.OnlineReservations))
+                    @if (s.OnlineReservations)
+                    {
+                        @Row(L["partner.reservePricePerTable"], Money(s.ReservePricePerTable))
+                        @Row(L["partner.reservePricePerMinute"], Money(s.ReservePricePerMinute))
+                    }
+                </section>
+
+                <section>
+                    <h4>@L["partner.workingHours"]</h4>
+                    @foreach (var h in _data.Hours)
+                    {
+                        @Row(DayNames[h.Day], h.IsClosed ? L["partner.closed"] : $"{h.Open}–{h.Close}")
+                    }
+                </section>
+
+                <section>
+                    <h4>@L["ast.money"]</h4>
+                    @Row(L["partner.taxPercent"], $"{s.TaxPercent:0.##}%")
+                    @Row(L["bi.vat"], s.VatNumber)
+                    @Row(L["bi.cr"], s.CrNumber)
+                    @Row(L["region.country"], s.Country)
+                    @Row(L["region.currency"], s.Currency)
+                    @Row(L["region.timezone"], s.TimeZone)
+                    @Row(L["region.dateFormat"], s.DateFormat)
+                    @Row(L["region.timeFormat"], s.TimeFormat)
+                </section>
+
+                <section>
+                    <h4>@L["ast.printing"]</h4>
+                    @Row(L["partner.directPrint"], Yes(s.DirectPrint))
+                    @Row(L["partner.posDefaultOpen"], Yes(s.PosDefaultOpen))
+                    @Row(L["partner.kitchenLang"], s.KitchenLanguage.Length > 0 ? s.KitchenLanguage : L["partner.kitchenLangDefault"])
+                    @Row(L["ast.paperWidth"], $"{_data.Receipt.PaperWidth} mm")
+                    @Row(L["ast.copies"], _data.Receipt.Copies.ToString())
+                    @Row(L["ast.routes"], _data.PrintRoutes.ToString())
+                    @Row(L["set.stockPhotos"], Yes(s.DishStockPhotos))
+                </section>
+
+                <section>
+                    <h4>@L["partner.mailTitle"]</h4>
+                    @Row(L["partner.mailHost"], s.SmtpHost.Length > 0 ? $"{s.SmtpHost}:{s.SmtpPort}" : "")
+                    @Row(L["partner.mailUser"], s.SmtpUser)
+                    @Row(L["partner.mailPassword"], s.SmtpPassword)
+                    @Row(L["partner.mailFrom"], s.SmtpFrom)
+                </section>
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Close())">@L["common.close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public int StoreId { get; set; }
+    [Parameter] public string StoreName { get; set; } = "";
+
+    private AdminStoreSettingsDto? _data;
+    private bool _error;
+    private MyRestaurantDto? Store => _data?.Store;
+
+    private static readonly string[] DayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _data = await Api.GetAdminStoreSettingsAsync(StoreId);
+        _error = _data is null;
+    }
+
+    private static string Yes(bool on) => on ? "✓" : "✗";
+
+    private string Money(decimal v) => $"{v:0.000} {(Store?.Currency is { Length: > 0 } c ? c : "OMR")}";
+
+    /// <summary>One label/value line; an empty value reads as a dash so a gap is visible, not hidden.</summary>
+    private static RenderFragment Row(string label, string? value) => __builder =>
+    {
+        <div class="ast-row"><span>@label</span><b>@(string.IsNullOrWhiteSpace(value) ? "—" : value)</b></div>
+    };
+}

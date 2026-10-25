@@ -1241,6 +1241,8 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
 
     public Task<(bool, string?)> AdminToggleRestaurantOpenAsync(int id) =>
         SendAsync(HttpMethod.Post, $"api/admin/restaurants/{id}/toggle-open");
+    public Task<AdminStoreSettingsDto?> GetAdminStoreSettingsAsync(int id) =>
+        GetAsync<AdminStoreSettingsDto>($"api/restaurants/admin/{id}/settings");
     public Task<List<UserPresenceDto>?> GetPresenceAsync() => GetAsync<List<UserPresenceDto>>("api/admin/activity/presence");
     public Task<AdminReportDto?> GetReportAsync(DateTime from, DateTime to) =>
         GetAsync<AdminReportDto>($"api/admin/reports?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");

@@ -4091,5 +4091,15 @@
     "tabh.s5":  "ヒント：ブラウザのメニューで「ホーム画面に追加」を選ぶと、アプリのように開けます。",
     "tabh.copy":  "リンクをコピー",
     "tabh.copied":  "リンクをコピーしました",
-    "tabh.open":  "ここで開く"
+    "tabh.open":  "ここで開く",
+    "ast.title":  "すべての設定",
+    "ast.owner":  "オーナー",
+    "ast.contact":  "連絡先と所在地",
+    "ast.ordering":  "注文と配達",
+    "ast.money":  "税金と地域",
+    "ast.printing":  "印刷",
+    "ast.paperWidth":  "レシート用紙",
+    "ast.copies":  "レシート部数",
+    "ast.routes":  "プリンター指定のある商品",
+    "ast.names":  "他の言語での名前"
 }

@@ -4091,5 +4091,15 @@
     "tabh.s5":  "İpucu: tarayıcı menüsünden \"Ana ekrana ekle\"yi seçin, uygulama gibi açılsın.",
     "tabh.copy":  "Bağlantıyı kopyala",
     "tabh.copied":  "Bağlantı kopyalandı",
-    "tabh.open":  "Burada aç"
+    "tabh.open":  "Burada aç",
+    "ast.title":  "Tüm ayarlar",
+    "ast.owner":  "Sahip",
+    "ast.contact":  "İletişim ve konum",
+    "ast.ordering":  "Sipariş ve teslimat",
+    "ast.money":  "Vergi ve bölge",
+    "ast.printing":  "Yazdırma",
+    "ast.paperWidth":  "Fiş kağıdı",
+    "ast.copies":  "Fiş kopyası",
+    "ast.routes":  "Yazıcı atanmış ürünler",
+    "ast.names":  "Diğer dillerde ad"
 }

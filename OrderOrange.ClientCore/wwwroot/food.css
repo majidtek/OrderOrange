@@ -28212,3 +28212,12 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 /* v831 - the menu's "Tablet (old devices)" help: numbered steps and the link to type on the tablet. */
 .tabh-steps{ margin:0; padding-inline-start:20px; display:flex; flex-direction:column; gap:8px; font-size:.9rem; line-height:1.45; }
 .tabh-link{ margin-top:6px; padding:8px 12px; border-radius:10px; background:#fff3eb; color:#c2410c; font-weight:700; font-family:ui-monospace,Consolas,monospace; word-break:break-all; user-select:all; }
+
+/* v832 - admin: a store's full settings, read-only, in two columns of labelled rows. */
+.ast{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; }
+.ast section{ border:1px solid #eee5dc; border-radius:14px; padding:12px 14px; }
+.ast h4{ margin:0 0 8px; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:#c2410c; }
+.ast-row{ display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px dashed #f1e8df; font-size:.86rem; }
+.ast-row:last-child{ border-bottom:0; }
+.ast-row span{ color:#8a7f73; flex:none; }
+.ast-row b{ font-weight:600; text-align:end; overflow-wrap:anywhere; }

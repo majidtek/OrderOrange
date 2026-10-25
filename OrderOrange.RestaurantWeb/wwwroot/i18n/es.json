@@ -4091,5 +4091,15 @@
     "tabh.s5":  "Consejo: en el menú del navegador elige «Añadir a pantalla de inicio» para abrirlo como una app.",
     "tabh.copy":  "Copiar enlace",
     "tabh.copied":  "Enlace copiado",
-    "tabh.open":  "Abrir aquí"
+    "tabh.open":  "Abrir aquí",
+    "ast.title":  "Todos los ajustes",
+    "ast.owner":  "Propietario",
+    "ast.contact":  "Contacto y ubicación",
+    "ast.ordering":  "Pedidos y entrega",
+    "ast.money":  "Impuestos y región",
+    "ast.printing":  "Impresión",
+    "ast.paperWidth":  "Papel del ticket",
+    "ast.copies":  "Copias del ticket",
+    "ast.routes":  "Productos con impresora asignada",
+    "ast.names":  "Nombre en otros idiomas"
 }
