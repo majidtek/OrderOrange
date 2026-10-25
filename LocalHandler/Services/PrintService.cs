@@ -144,7 +144,7 @@ public static class PrintService
         Sep();
 
         // ---- Invoice head ----
-        Line(bilingual ? "TAX INVOICE — فاتورة" : "TAX INVOICE", Align.Centre, true, 1.05f);
+        // No "TAX INVOICE" heading (Majed 2026-10-25).
         Row(Lb("Order", "الطلب"), order.Number, true);
         Row(Lb("Receipt #", "رقم الإيصال"), order.Id.ToString("D6"));
         Row(Lb("Date", "التاريخ"), order.PlacedAt.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));

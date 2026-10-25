@@ -42,7 +42,6 @@ else
         }
         @Sep(d)
 
-        <div class="c ttl">@(d.LabelStyle == "bilingual" ? "TAX INVOICE — فاتورة" : "TAX INVOICE")</div>
         <div class="row"><span>@Lb(d, "Receipt #", "رقم الإيصال")</span><span>@TabId.ToString("D6")</span></div>
         <div class="row"><span>@Lb(d, "Date", "التاريخ")</span><span>@_inv.OpenedAt.ToString("dd/MM/yyyy HH:mm")</span></div>
         <div class="row"><span>@Lb(d, "Type", "النوع")</span><span>@Lb(d, "DINE-IN", "محلي") 🍽️</span></div>

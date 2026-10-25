@@ -126,7 +126,7 @@ public static class HtmlReceipt
         }
         b.Append(Sep(d));
 
-        b.Append($"<div class=\"c ttl\">{(bilingual ? "TAX INVOICE &mdash; فاتورة" : "TAX INVOICE")}</div>");
+        // No "TAX INVOICE" heading (Majed 2026-10-25).
         Row(b, Lb("Order", "الطلب"), $"<b>{Enc(order.Number)}</b>");
         Row(b, Lb("Receipt #", "رقم الإيصال"), order.Id.ToString("D6"));
         Row(b, Lb("Date", "التاريخ"), order.PlacedAt.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
