@@ -170,6 +170,13 @@ public sealed class AppSettings
     /// </summary>
     public bool KitchenOnClose { get; set; }
     /// <summary>
+    /// A sale rung up and paid straight away at the counter (Close and Pay without Save as
+    /// Open) has never been to the kitchen, so by default it prints a kitchen ticket. Off =
+    /// Close and Pay prints the bill only for every invoice (Samakani 2026-10-25: "Close and
+    /// Pay: every invoice should print only on the counter printer").
+    /// </summary>
+    public bool KitchenForCounterSales { get; set; } = true;
+    /// <summary>
     /// What happens to a product no printer ticked: true = it still prints on the Kitchen
     /// printers; false = no work ticket at all (Majed 2026-10-18: "I did not set those items
     /// for kitchen but coming"). Off by default, and switched off by itself the moment the

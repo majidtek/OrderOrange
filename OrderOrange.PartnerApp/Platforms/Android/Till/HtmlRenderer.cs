@@ -21,11 +21,24 @@ public static class HtmlRenderer
 {
     private static bool? _hasArabicFont;
     private static bool _wholeDocumentDraw;
+    private static int _sliceFailures;
 
     /// <param name="widthPx">Printer dots across the paper.</param>
     /// <param name="cssWidth">The CSS pixel width of the ticket's root block (302/219 receipt, 270/196 kitchen).</param>
     public static Task<ABitmap> RenderAsync(string html, int widthPx, int cssWidth, int timeoutMs = 15000) =>
-        MainThread.InvokeOnMainThreadAsync(() => RenderOnMainAsync(html, widthPx, cssWidth, timeoutMs));
+        MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            // Screen-sized slices first: they leave the app's own WebView alone. Only when a
+            // ticket comes out incomplete does the renderer fall back to whole-document drawing.
+            if (_sliceFailures < 2 && !_wholeDocumentDraw)
+            {
+                var sliced = await RenderOnMainAsync(html, widthPx, cssWidth, timeoutMs, slices: true);
+                if (sliced is not null) { _sliceFailures = 0; return sliced; }
+                _sliceFailures++;
+                Services.TillLog.Write($"sliced ticket incomplete ({_sliceFailures}) - falling back to whole-document drawing");
+            }
+            return (await RenderOnMainAsync(html, widthPx, cssWidth, timeoutMs, slices: false))!;
+        });
 
     /// <summary>
     /// Chromium only paints a WebView that hangs in a VISIBLE window. With the till in the
@@ -51,11 +64,20 @@ public static class HtmlRenderer
         catch { return false; }
     }
 
-    private static async Task<ABitmap> RenderOnMainAsync(string html, int widthPx, int cssWidth, int timeoutMs)
+    /// <param name="slices">
+    /// True: draw the page one screen-height at a time, scrolling between draws, so Chromium
+    /// only ever paints what it already considers visible. The alternative,
+    /// WebView.EnableSlowWholeDocumentDraw, is process-wide: once set, every WebView created
+    /// afterwards (including the app's own page when the activity comes back while the printer
+    /// service kept the process alive) stops updating its inner scroll areas - the main menu and
+    /// the POS invoice would not scroll (Majed 2026-10-25). Returns null when the sliced ticket
+    /// comes out incomplete, so the caller can fall back.
+    /// </param>
+    private static async Task<ABitmap?> RenderOnMainAsync(string html, int widthPx, int cssWidth, int timeoutMs, bool slices)
     {
-        if (!_wholeDocumentDraw)
+        if (!slices && !_wholeDocumentDraw)
         {
-            // Must run before the first WebView exists: lets draw() paint the whole document, not just the viewport.
+            // Lets draw() paint the whole document, not just the visible part. Process-wide; see above.
             try { AWebView.EnableSlowWholeDocumentDraw(); } catch { }
             _wholeDocumentDraw = true;
         }
@@ -100,8 +122,17 @@ public static class HtmlRenderer
         if (foreground && activity?.Window?.DecorView is ViewGroup decor)
         {
             parent = decor;
-            wv.TranslationX = -(widthPx + 100);
-            parent.AddView(wv, new FrameLayout.LayoutParams(widthPx, provisionalHeight));
+            if (slices)
+            {
+                // Behind the app's own page (index 0): Chromium counts it as on screen and paints
+                // it, the page drawn over it keeps it out of sight, and touches never reach it.
+                parent.AddView(wv, 0, new FrameLayout.LayoutParams(widthPx, provisionalHeight));
+            }
+            else
+            {
+                wv.TranslationX = -(widthPx + 100);
+                parent.AddView(wv, new FrameLayout.LayoutParams(widthPx, provisionalHeight));
+            }
         }
         else if (CanUseOverlay() && Platform.AppContext.GetSystemService(Context.WindowService) is IWindowManager manager)
         {
@@ -151,6 +182,46 @@ public static class HtmlRenderer
             var layoutH = Math.Clamp((int)Math.Ceiling(contentH) + 8, 16, 12000);
             var bitmapH = Math.Clamp((int)Math.Ceiling(contentH * k) + 8, 16, 12000);
 
+            if (slices)
+            {
+                if (parent is null) return null;   // detached: nothing is "visible" to Chromium
+                var screenH = ctx.Resources?.DisplayMetrics?.HeightPixels ?? 1200;
+                var sliceH = Math.Clamp(Math.Min(layoutH, screenH - 160), 200, layoutH);
+                wv.LayoutParameters = new FrameLayout.LayoutParams(widthPx, sliceH);
+                wv.RequestLayout();
+                await Task.Delay(60);
+                LayoutTo(wv, widthPx, sliceH);
+                for (var attempt = 0; attempt < 3; attempt++)
+                {
+                    var sb = ABitmap.CreateBitmap(widthPx, bitmapH, ABitmap.Config.Argb8888!)!;
+                    var sc = new ACanvas(sb);
+                    sc.DrawColor(AColor.White);
+                    for (var offset = 0; ; offset += sliceH)
+                    {
+                        var target = Math.Max(0, Math.Min(offset, layoutH - sliceH));
+                        wv.ScrollTo(0, target);
+                        await Task.Delay(attempt == 0 ? 120 : 300);
+                        var top = wv.ScrollY;
+                        sc.Save();
+                        if (k != 1f) sc.Scale(k, k);
+                        // The WebView paints content at its own coordinates (the scroll offset is
+                        // normally undone by the parent), so each slice lands where it belongs.
+                        sc.ClipRect(0, top, widthPx / k + 2, top + sliceH);
+                        wv.Draw(sc);
+                        sc.Restore();
+                        if (target + sliceH >= layoutH) break;
+                    }
+                    // Complete = ink at the top and in the last quarter (every ticket ends in
+                    // text). Anything else falls back to the whole-document path.
+                    if (HasInk(sb, 0, Math.Min(bitmapH, Math.Max(40, bitmapH / 6)))
+                        && HasInk(sb, bitmapH * 3 / 4, bitmapH))
+                        return sb;
+                    sb.Recycle();
+                    wv.Invalidate();
+                }
+                return null;
+            }
+
             if (parent is not null)
             {
                 wv.LayoutParameters = new FrameLayout.LayoutParams(widthPx, layoutH);
@@ -185,6 +256,23 @@ public static class HtmlRenderer
             try { if (overlay is not null) wm?.RemoveView(overlay); } catch { }
             try { wv.StopLoading(); wv.Destroy(); } catch { }
         }
+    }
+
+    /// <summary>True when rows y0..y1 hold something darker than near-white (every 3rd pixel sampled).</summary>
+    private static bool HasInk(ABitmap bmp, int y0, int y1)
+    {
+        var w = bmp.Width;
+        y0 = Math.Clamp(y0, 0, bmp.Height); y1 = Math.Clamp(y1, y0, bmp.Height);
+        if (y1 - y0 < 1) return false;
+        var px = new int[w * (y1 - y0)];
+        bmp.GetPixels(px, 0, w, 0, y0, w, y1 - y0);
+        for (var i = 0; i < px.Length; i += 3)
+        {
+            var c = px[i];
+            if (((c >> 24) & 0xFF) < 16) continue;
+            if (((c >> 16) & 0xFF) < 170 || ((c >> 8) & 0xFF) < 170 || (c & 0xFF) < 170) return true;
+        }
+        return false;
     }
 
     /// <summary>True when nothing darker than near-white was painted (sampled every 4th pixel).</summary>

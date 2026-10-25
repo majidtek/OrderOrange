@@ -265,6 +265,7 @@
         <MudSwitch T="bool" Value="S.AutoPrintKitchen" ValueChanged="@(v => Set(() => S.AutoPrintKitchen = v))" Color="Color.Primary" Label="@T("autoKitchen")" />
         <MudSwitch T="bool" Value="S.UnroutedToKitchen" ValueChanged="@(v => Set(() => S.UnroutedToKitchen = v))" Color="Color.Primary" Label="@T("unroutedToKitchen")" />
         <MudSwitch T="bool" Value="S.KitchenOnClose" ValueChanged="@(v => Set(() => S.KitchenOnClose = v))" Color="Color.Primary" Label="@T("kitchenOnClose")" />
+        <MudSwitch T="bool" Value="S.KitchenForCounterSales" ValueChanged="@(v => Set(() => S.KitchenForCounterSales = v))" Color="Color.Primary" Label="@T("counterSaleKitchen")" />
         <MudSwitch T="bool" Value="S.Dither" ValueChanged="@(v => Set(() => S.Dither = v))" Color="Color.Primary" Label="@T("dither")" />
         <div class="d-flex flex-wrap mt-2" style="gap: 12px;">
             <MudNumericField T="int" Value="S.PollSeconds" ValueChanged="@(v => Set(() => S.PollSeconds = Math.Clamp(v, 3, 300)))" Label="@T("pollSeconds")" Variant="Variant.Outlined" Margin="Margin.Dense" Min="3" Max="300" Style="max-width: 220px;" />

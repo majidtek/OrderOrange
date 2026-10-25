@@ -398,8 +398,13 @@ public sealed class TillEngine
                 // A closed table's bill lands on the board as a paid dine-in order — but the
                 // kitchen already got every round while the table was open, so it must NOT be
                 // ticketed again; only the lines the kitchen has not had yet, then the bill.
-                var fromClosedTable = IsDineIn(order)
-                    && (order.IsPaid || (order.PaymentRef?.StartsWith("TAB-", StringComparison.OrdinalIgnoreCase) ?? false));
+                // Any closed open invoice counts, table or not: a counter invoice saved as open
+                // and later closed came back as a "Counter" order and was ticketed in full again
+                // (Samakani 2026-10-25: "Close and Pay ... should not print on the kitchen printer").
+                var fromClosedTable = (order.PaymentRef?.StartsWith("TAB-", StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (IsDineIn(order) && order.IsPaid);
+                // Rung up and paid at once at the counter: the kitchen ticket is the owner's choice.
+                var counterSale = order.PaymentRef?.StartsWith("COUNTER-", StringComparison.OrdinalIgnoreCase) ?? false;
 
                 // The kitchen ticket and the bill go to different printers, so they print at the
                 // same time instead of one after the other (PrintService serialises per printer).
@@ -413,6 +418,8 @@ public sealed class TillEngine
                             ? PrintTicketsCore(order with { Items = change }, null, L.T("ticket"))
                             : Task.FromResult(true);
                     }
+                    else if (counterSale && !Settings.KitchenForCounterSales)
+                        ticketTask = Task.FromResult(true);
                     else
                         ticketTask = Settings.AutoPrintKitchen ? PrintTicketsCore(order, null, L.T("ticket")) : Task.FromResult(true);
                 }
@@ -556,7 +563,7 @@ public sealed class TillEngine
         RestaurantId: Api.RestaurantId ?? 0, RestaurantName: "", RestaurantLogoEmoji: "",
         RestaurantArea: "", RestaurantPhone: "",
         DriverId: null, DriverName: null, DriverPhone: null,
-        DeliveryAddress: $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
+        DeliveryAddress: string.IsNullOrWhiteSpace(tab.TableName) ? "Counter" : $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
         PaymentMethod: PaymentMethod.CashOnDelivery,
         Subtotal: 0, DeliveryFee: 0, ServiceFee: 0, Discount: 0, Total: 0,
         Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false, PaymentRef: null,
@@ -572,7 +579,7 @@ public sealed class TillEngine
         RestaurantId: Api.RestaurantId ?? 0, RestaurantName: "", RestaurantLogoEmoji: "",
         RestaurantArea: "", RestaurantPhone: "",
         DriverId: null, DriverName: null, DriverPhone: null,
-        DeliveryAddress: $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
+        DeliveryAddress: string.IsNullOrWhiteSpace(tab.TableName) ? "Counter" : $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
         PaymentMethod: PaymentMethod.CashOnDelivery,
         Subtotal: tab.Subtotal, DeliveryFee: 0, ServiceFee: tab.ServiceFee, Discount: 0, Total: tab.Total,
         Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false, PaymentRef: null,
