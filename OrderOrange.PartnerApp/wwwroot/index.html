@@ -114,6 +114,29 @@
             });
         })();
     </script>
+    <!-- The app's own rules for the full-screen menu and the POS invoice (Majed 2026-10-25: "menu in
+         Android still not scroll"). Android terminals ship older web engines: "dvh" heights are
+         unknown to them (the box then has no height to scroll in), and a blurred backdrop on a
+         scroll container freezes its repaint, as Safari does. Inside the app: plain full heights,
+         a solid background, and the scroll box always scrollable. Wide Windows windows keep the
+         centred menu of the web portal. -->
+    <style>
+        @media (max-width: 1279px) {
+            .pnav-dialog.mud-dialog {
+                height: 100% !important; max-height: 100% !important;
+                background: var(--mud-palette-surface) !important;
+                backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+                display: flex !important; flex-direction: column !important; overflow: hidden !important;
+            }
+            .pnav-dialog .mud-dialog-content {
+                flex: 1 1 auto !important; min-height: 0 !important;
+                height: 100% !important; max-height: 100% !important;
+                overflow-y: scroll !important; -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain; touch-action: pan-y;
+            }
+        }
+        .pos-lines { overflow-y: scroll !important; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    </style>
 </head>
 
 <body class="pf">
