@@ -703,7 +703,7 @@ else
                                                         private void SyncCuisineWithStoreType()
                                                         {
                                                             var allowed = FilteredCuisines;
-                                                            if (allowed.All(c => c.Id != _cuisineId)) _cuisineId = allowed.FirstOrDefault()?.Id ?? _cuisineId;
+                                                            if (allowed.All(c => c.Id != _cuisineId)) _cuisineId = 0;   // the owner picks the new type; none is chosen for them
                                                         }
 
                                                         private string _name = "";
@@ -991,6 +991,7 @@ else
 
                                                                         private async Task Save()
                                                                         {
+                                                                            if (_cuisineId == 0) { Snackbar.Add(L["region.pickCategory"], Severity.Warning); return; }
                                                                             _saving = true;
                                                                             try
                                                                             {

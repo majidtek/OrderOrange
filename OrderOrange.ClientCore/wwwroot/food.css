@@ -27943,6 +27943,10 @@ body.pf .mf-ml-inline i:nth-child(3) { width: 45%; }
   overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; direction: ltr; }
 .mf-link:hover { color: #B83F00; }
 .mf-bot-row.mine .mf-link, .pb-msg.me .mf-link { color: inherit; }
+/* A link in my own chat bubble takes the bubble's text colour: white on the orange
+   bubble (orange-on-orange could not be read), dark on the light WhatsApp-style one. */
+.qc-bubble.me .mf-link, .qc-bubble.me .mf-link:hover { color: inherit; text-decoration-color: currentColor; }
+.qc-bubble.me .mf-link:hover { opacity: .85; }
 /* v805: assistant replies with tables, links, bold and bullets (ChatText). The bubble keeps its
    own colours; tables scroll sideways inside it on a phone instead of stretching it. */
 .mf-chat-md { display: flex; flex-direction: column; gap: 4px; white-space: normal; }

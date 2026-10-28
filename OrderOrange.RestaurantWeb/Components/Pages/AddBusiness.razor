@@ -72,8 +72,9 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // No type is picked for the owner: the first one in the list (Pizza & Italian) was
+        // landing on every new business that did not change it.
         _cuisines = await Api.GetCuisinesAsync();
-        if (_cuisineId == 0) _cuisineId = _cuisines?.FirstOrDefault()?.Id ?? 0;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -106,6 +107,7 @@
     private async Task Create()
     {
         _error = null;
+        if (_cuisineId == 0) { _error = L["region.pickCategory"]; return; }
         _busy = true;
         try
         {
