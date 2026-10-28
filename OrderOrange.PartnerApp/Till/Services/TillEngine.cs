@@ -57,6 +57,49 @@ public sealed class TillEngine
     // ---- what has been printed ----
     private readonly HashSet<int> _printed = [];
     private readonly HashSet<int> _receipted = [];
+    /// <summary>Bills being printed right now: the settle signal and the poll never print the same bill twice.</summary>
+    private readonly HashSet<int> _receiptBusy = [];
+    private readonly object _receiptLock = new();
+
+    /// <summary>Takes the bill of <paramref name="orderId"/> for printing; false when it is printed or printing already.</summary>
+    private bool TryBeginReceipt(int orderId)
+    {
+        lock (_receiptLock) return !_receipted.Contains(orderId) && _receiptBusy.Add(orderId);
+    }
+
+    private void EndReceipt(int orderId, bool printed)
+    {
+        lock (_receiptLock)
+        {
+            _receiptBusy.Remove(orderId);
+            if (printed) _receipted.Add(orderId);
+        }
+    }
+
+    /// <summary>This device's id for print claims, made once and kept in the settings file.</summary>
+    private string DeviceId
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Settings.DeviceId))
+            {
+                Settings.DeviceId = Guid.NewGuid().ToString("N")[..16];
+                Settings.Save();
+            }
+            return Settings.DeviceId;
+        }
+    }
+
+    /// <summary>
+    /// Whether this device prints <paramref name="key"/>: when the Windows app and a phone or
+    /// tablet are signed in to the same store, only the first to ask prints each ticket.
+    /// </summary>
+    private async Task<bool> ClaimAsync(string key)
+    {
+        var granted = await Api.ClaimPrintAsync(key, DeviceId);
+        if (!granted) TillLog.Write($"skipped {key}: another device of this store printed it");
+        return granted;
+    }
     private readonly HashSet<int> _seenTabLines = [];
     private readonly HashSet<int> _warnedNoCashier = [];
     private Dictionary<int, TabLineMemo> _tabMemos = [];
@@ -264,9 +307,15 @@ public sealed class TillEngine
     public async Task<string?> PrintReceiptForAsync(OrderDto order)
     {
         if (Settings.Cashier is not { } cashier) return L.T("noCashierPrinter");
-        if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
-        var err = await PrintReceiptAsync(order, cashier);
-        if (err is null && _receipted.Add(order.Id))
+        if (!TryBeginReceipt(order.Id)) return null;   // the poll printed it, or is printing it now
+        string? err = null;
+        try
+        {
+            if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
+            if (await ClaimAsync($"receipt:{order.Id}")) err = await PrintReceiptAsync(order, cashier);
+        }
+        finally { EndReceipt(order.Id, err is null); }
+        if (err is null)
         {
             AppSettings.Remember(Settings.For(Api.RestaurantId ?? 0).Receipted, [order.Id]);
             Settings.Save();
@@ -415,19 +464,21 @@ public sealed class TillEngine
                     {
                         // Closing a table prints the bill only; the close-time delta ticket is opt-in.
                         ticketTask = Settings.AutoPrintKitchen && Settings.KitchenOnClose && ChangeItems(order) is { Count: > 0 } change
-                            ? PrintTicketsCore(order with { Items = change }, null, L.T("ticket"))
+                            ? PrintTicketsCore(order with { Items = change }, null, L.T("ticket"), "close")
                             : Task.FromResult(true);
                     }
                     else if (counterSale && !Settings.KitchenForCounterSales)
                         ticketTask = Task.FromResult(true);
                     else
-                        ticketTask = Settings.AutoPrintKitchen ? PrintTicketsCore(order, null, L.T("ticket")) : Task.FromResult(true);
+                        ticketTask = Settings.AutoPrintKitchen ? PrintTicketsCore(order, null, L.T("ticket"), "order") : Task.FromResult(true);
                 }
 
                 Task<string?>? billTask = null;
-                if (Settings.AutoPrintReceipt && !_receipted.Contains(order.Id) && ReadyForReceipt(order))
+                var billTaken = false;
+                if (Settings.AutoPrintReceipt && ReadyForReceipt(order) && TryBeginReceipt(order.Id))
                 {
-                    if (Settings.Cashier is { } cashier) billTask = PrintReceiptAsync(order, cashier);
+                    billTaken = true;
+                    if (Settings.Cashier is { } cashier) billTask = ClaimedReceiptAsync(order, cashier, $"receipt:{order.Id}");
                     else if (_warnedNoCashier.Add(order.Id))
                     {
                         // Say so instead of staying silent: the bill is due and no printer is marked Cashier.
@@ -443,7 +494,13 @@ public sealed class TillEngine
                     if (ok && fromClosedTable) _kitchenTally.Remove(order.TableName ?? "");   // table is done
                     if (ok) { _printed.Add(order.Id); newTickets.Add(order.Id); }
                 }
-                if (billTask is not null && await billTask is null) { _receipted.Add(order.Id); newReceipts.Add(order.Id); }
+                if (billTask is not null)
+                {
+                    var billErr = await billTask;
+                    EndReceipt(order.Id, billErr is null);
+                    if (billErr is null) newReceipts.Add(order.Id);
+                }
+                else if (billTaken) EndReceipt(order.Id, false);
             }
             if (newTickets.Count > 0) AppSettings.Remember(memory.Printed, newTickets);
             if (newReceipts.Count > 0) AppSettings.Remember(memory.Receipted, newReceipts);
@@ -528,11 +585,11 @@ public sealed class TillEngine
             TillLog.Write($"open invoice {round.Tab.Id} ({round.Tab.TableName}): {(round.Edited ? "edit" : "new")} round, " +
                 string.Join(", ", round.Items.Select(i => round.Changes.TryGetValue(i.Id, out var c) ? $"{i.Name} {c.From}→{c.To}" : $"{i.Name} ×{i.Quantity}")));
             var pseudo = TabToOrder(round.Tab, round.Items);
-            var ok = await PrintTicketsCore(pseudo, round.Edited ? round.Changes : null, L.T("round"));
+            var ok = await PrintTicketsCore(pseudo, round.Edited ? round.Changes : null, L.T("round"), "tab");
             if (!ok) { failedTabs.Add(round.Tab.Id); continue; }
             // The running bill: the whole table so far, on the cashier printer, every time it is saved.
             if (Settings.ReceiptOnTabSave && Settings.AutoPrintReceipt && Settings.Cashier is { } cashier)
-                await PrintReceiptAsync(TabBill(round.Tab), cashier);
+                await ClaimedReceiptAsync(TabBill(round.Tab), cashier, $"tabbill:{round.Tab.Id}:{RoundSignature(round.Items, round.Changes)}");
             foreach (var it in round.Items)
             {
                 if (_seenTabLines.Add(it.Id)) freshlySeen.Add(it.Id);
@@ -685,7 +742,8 @@ public sealed class TillEngine
     /// Prints the kitchen/bar work tickets for an order — one per physical printer, no bill.
     /// True when every printer got its paper (or there was nothing to print).
     /// </summary>
-    private async Task<bool> PrintTicketsCore(OrderDto order, IReadOnlyDictionary<int, LineChange>? changes, string kind)
+    /// <param name="scope">"order", "close" or "tab": which id space <c>order.Id</c> belongs to, for the store-wide claim.</param>
+    private async Task<bool> PrintTicketsCore(OrderDto order, IReadOnlyDictionary<int, LineChange>? changes, string kind, string scope)
     {
         var byPrinter = new Dictionary<string, (PrinterConfig Printer, List<OrderItemDto> Items)>();
         foreach (var item in order.Items)
@@ -710,6 +768,12 @@ public sealed class TillEngine
         foreach (var (printer, items) in byPrinter.Values)
         {
             if (done.Contains(printer.PhysicalKey)) continue;
+            // Same lines for the same station on another device of this store: it already printed them.
+            if (!await ClaimAsync($"kitchen:{scope}:{order.Id}:{printer.Role}:{RoundSignature(items, changes)}"))
+            {
+                done.Add(printer.PhysicalKey);
+                continue;
+            }
             var html = KitchenTicket.Html(order, items, printer.Paper, _kitchenDesign, printer.Name,
                 KitchenNames(items), changes, strings);
             var cssWidth = PrintService.TicketCssWidth(printer.Paper);
@@ -724,6 +788,15 @@ public sealed class TillEngine
         if (printedNow.Count > 0) _lastTickets = printedNow;
         return allOk;
     }
+
+    /// <summary>The bill, unless another device of this store already printed it (then null, as if printed here).</summary>
+    private async Task<string?> ClaimedReceiptAsync(OrderDto order, PrinterConfig printer, string claimKey) =>
+        await ClaimAsync(claimKey) ? await PrintReceiptAsync(order, printer) : null;
+
+    /// <summary>The lines (and edits) a ticket carries, in a stable order: the same round gives the same text on every device.</summary>
+    private static string RoundSignature(IEnumerable<OrderItemDto> items, IReadOnlyDictionary<int, LineChange>? changes) =>
+        string.Join(",", items.OrderBy(i => i.Id).Select(i =>
+            changes is not null && changes.TryGetValue(i.Id, out var c) ? $"{i.Id}:{c.From}>{c.To}" : $"{i.Id}x{i.Quantity}"));
 
     /// <summary>The designed bill on the cashier printer, at that printer's paper width. Null on success.</summary>
     private async Task<string?> PrintReceiptAsync(OrderDto order, PrinterConfig printer)

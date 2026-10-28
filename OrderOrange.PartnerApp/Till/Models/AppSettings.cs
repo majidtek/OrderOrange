@@ -149,6 +149,8 @@ public sealed class AppSettings
     public const int KeepIds = 2000;
 
     public string ApiBaseUrl { get; set; } = "https://api.orderorange.com/";
+    /// <summary>This device's own id for print claims: two devices on one store never print the same ticket.</summary>
+    public string DeviceId { get; set; } = "";
     /// <summary>The customer site a printed receipt's QR points at (verify/store links).</summary>
     public string ClientUrl { get; set; } = "https://orderorange.com";
     public string Username { get; set; } = "";

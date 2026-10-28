@@ -138,6 +138,36 @@ public sealed class ApiService
     /// <summary>Set once the server answered 404 to the long poll — don't keep asking.</summary>
     public bool PushUnsupported { get; private set; }
 
+    /// <summary>
+    /// Asks the server whether this device may print <paramref name="key"/> (a kitchen ticket
+    /// or a bill). False only when another device of the same store already printed it; an
+    /// unreachable or older server (404) answers true, so printing never stops for want of it.
+    /// </summary>
+    public async Task<bool> ClaimPrintAsync(string key, string device)
+    {
+        if (ClaimsUnsupported) return true;
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint("api/printclaims"))
+            {
+                Content = JsonContent.Create(new { key, device })
+            };
+            Authorize(req);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            using var response = await _http.SendAsync(req, cts.Token);
+            if (response.StatusCode == HttpStatusCode.NotFound) { ClaimsUnsupported = true; return true; }
+            if (!response.IsSuccessStatusCode) return true;
+            var dto = await response.Content.ReadFromJsonAsync<PrintClaimDto>(Json, cts.Token);
+            return dto?.Granted ?? true;
+        }
+        catch { return true; }
+    }
+
+    private sealed record PrintClaimDto(bool Granted, string? HeldBy);
+
+    /// <summary>Set once the server answered 404 to a print claim (an older API).</summary>
+    public bool ClaimsUnsupported { get; private set; }
+
     // ---------- Self-update ----------
 
     /// <summary>The Android till release the server offers (version, file, sha256, notes); null when none or unreachable.</summary>
