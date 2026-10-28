@@ -62,10 +62,12 @@ else
                 </div>
             </div>
             <div class="dh-actions">
+                @* The button only OPENS the invoice. In a browser that is all it can do —
+                   paper comes out of the Partner app — so it does not promise a printer. *@
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Print"
+                           StartIcon="@(HostInfo.IsNativeApp ? Icons.Material.Filled.Print : Icons.Material.Filled.ReceiptLong)"
                            OnClick="@(() => Nav.NavigateTo($"/invoice/{order.Id}"))">
-                    @L["dlv2.printInvoice"]
+                    @L[HostInfo.IsNativeApp ? "dlv2.printInvoice" : "tables.invoice"]
                 </MudButton>
                 @if (order.Status == OrderStatus.Preparing)
                 {

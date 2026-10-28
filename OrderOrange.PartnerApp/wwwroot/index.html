@@ -191,17 +191,12 @@
     <script>
         // Printing inside the app (no RawBT, no separate till app, no print dialog).
         // • A settled invoice ("print direct") is printed by .NET from the order itself
-        //   (HybridRoot → the built-in printer engine), so the page's own paths stand down.
-        // • The Print button on a page that shows a receipt draws that receipt (html2canvas,
-        //   as the browser portal already does for thermal printers) and sends the picture to
-        //   the cashier printer.
+        //   (HybridRoot → the built-in printer engine).
+        // • The Print button on a page that shows a receipt draws that receipt (html2canvas)
+        //   and sends the picture to the cashier printer.
+        // The portal pages themselves no longer print at all — the browser lost that job —
+        // so there is nothing left here to stand down.
         (function () {
-            if (!window.mfPrint) window.mfPrint = {};
-            window.mfPrint.isAndroid = function () { return false; };
-            window.mfPrint.rawbtNow = function () { };
-            window.mfPrint.direct = function () { };
-            window.mfPrint.auto = function () { };
-
             var nativePrint = window.print ? window.print.bind(window) : null;
 
             async function printSlip(slip) {

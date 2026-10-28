@@ -22260,21 +22260,12 @@ body:has(.co-paybar) .mf-bottom-nav { display: none !important; }
 .mf-appbar .mf-signin-btn .lb,
 .mf-appbar .mf-signin-btn .mud-icon-root { color: #fff !important; }
 
-/* The POS's hidden print slip: real size for the canvas, parked off-screen. */
-.pos-print-host {
-    position: fixed;
-    inset-inline-start: -10000px;
-    top: 0;
-    width: 320px;
-    background: #fff;
-}
-
 /* The slip is an ENGLISH-led paper whatever language the screen speaks: laid out
    left-to-right, or an RTL page mirrors its brackets — "(Full)" printed ")Full(". */
 .rcpt { direction: ltr; }
 
-/* Worn only for the RawBT snapshot: the whole slip goes bold so hairline mono
-   strokes survive the thermal head. */
+/* Worn only for the Partner app's receipt snapshot (Android + Windows): the whole
+   slip goes bold so hairline mono strokes survive the thermal head. */
 .rcpt.rawbt-bold, .rcpt.rawbt-bold * { font-weight: 700 !important; }
 
 /* ---------- The scanned bill: the REAL slip on screen ---------- */

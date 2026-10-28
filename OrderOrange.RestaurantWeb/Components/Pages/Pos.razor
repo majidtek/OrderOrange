@@ -1271,7 +1271,8 @@ else if (_menu is not null)
 
     private bool _directPrint;
 
-    /// <summary>Direct printing lives in the layout now — one door for every page.</summary>
+    /// <summary>Report the settled invoice. Only the Partner app (Android + Windows) is
+    /// listening — in a browser this prints nothing, which is the point.</summary>
     private Task PrintDirect(OrderDto order) => Printer.PrintAsync(order);
 
     private Task Pay() => TabMode ? CloseTable() : PayCounter();

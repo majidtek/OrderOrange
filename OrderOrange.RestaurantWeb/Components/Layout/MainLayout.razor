@@ -8,7 +8,6 @@
 @inject IJSRuntime JS
 @inject IDialogService Dialogs
 @inject ISessionPersistence Persistence
-@inject OrderOrange.RestaurantWeb.Services.ReceiptPrinter Printer
 @implements IDisposable
 
 <MudThemeProvider Theme="Theme" />
@@ -81,14 +80,6 @@
         @* The assistant now lives in the layout rather than on the dashboard, so the
            app-bar spark and its floating button reach it from every page. *@
         <PosBot @ref="_bot" />
-        @* Direct printing's hidden slip — hosted HERE so every page that settles an
-           invoice prints through the same door (see ReceiptPrinter). *@
-        @if (_printOrder is not null && _restaurant is not null)
-        {
-            <div class="pos-print-host">
-                <ReceiptView Order="_printOrder" Store="_restaurant" Design="@(_printDesign ?? ReceiptDesignDto.Default)" />
-            </div>
-        }
         <MudLayout>
             <MudAppBar Elevation="0" Class="mf-appbar mf-appbar-partner">
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
@@ -605,7 +596,6 @@
 
     protected override void OnInitialized()
     {
-        Printer.Fire += OnDirectPrint;
         Api.PermissionRefused += OnPermissionRefused;
         State.Changed += OnStateChanged;
         Lang.Changed += OnLangChanged;
@@ -892,41 +882,10 @@
         Nav.NavigateTo("/");
     }
 
-    // ---------- Direct printing, centralised ----------
-    private OrderDto? _printOrder;
-    private ReceiptDesignDto? _printDesign;
-
-    /// <summary>
-    /// Every settled invoice arrives here. The Settings gate lives HERE, once —
-    /// callers just report the order and the layout decides whether paper moves.
-    /// </summary>
-    private async Task OnDirectPrint(OrderDto order)
-    {
-        if (_restaurant?.DirectPrint != true) return;
-        try
-        {
-            if (await JS.InvokeAsync<bool>("mfPrint.isAndroid"))
-            {
-                // Render on THIS page and fire RawBT inside the tap's grace window.
-                _printDesign ??= await Api.GetMyReceiptDesignAsync() ?? ReceiptDesignDto.Default;
-                _printOrder = order;
-                StateHasChanged();
-                await Task.Delay(120);
-                await JS.InvokeVoidAsync("mfPrint.rawbtNow");
-                _ = ClearPrintHostSoon();
-                return;
-            }
-            await JS.InvokeVoidAsync("mfPrint.direct", $"/invoice/{order.Id}?print=1");
-        }
-        catch { /* printing is a convenience — it must never block the till */ }
-    }
-
-    private async Task ClearPrintHostSoon()
-    {
-        await Task.Delay(6000);
-        _printOrder = null;
-        await InvokeAsync(StateHasChanged);
-    }
+    // Printing lives in the OrderOrange Partner app (Android + Windows), not in the
+    // browser: the app subscribes to ReceiptPrinter itself (HybridRoot) and drives its own
+    // printers. A settled invoice in a browser tab reports through the same door and
+    // simply finds nobody listening.
 
     /// <summary>
     /// A member tried a door their role does not open. A DIALOG, not a toast: sheets
@@ -946,7 +905,6 @@
 
     public void Dispose()
     {
-        Printer.Fire -= OnDirectPrint;
         Api.PermissionRefused -= OnPermissionRefused;
         State.Changed -= OnStateChanged;
         Lang.Changed -= OnLangChanged;

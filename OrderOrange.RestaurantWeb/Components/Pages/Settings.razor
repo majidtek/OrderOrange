@@ -335,12 +335,19 @@ else
                             <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
                                 @L["partner.posDefaultOpenHint"]
                             </MudText>
-                            @* The paper follows the money: settle a bill, get a receipt — no extra tap. *@
-                            <MudSwitch Color="Color.Success" T="bool" Size="Size.Small" @bind-Value="_directPrint" Class="mt-2"
-                                Label="@L["partner.directPrint"]" />
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
-                                @L["partner.directPrintHint"]
-                            </MudText>
+                            @* The paper follows the money: settle a bill, get a receipt — no extra tap.
+                               A PRINTER setting, so it belongs where the printers are: inside the
+                               OrderOrange Partner app (Android + Windows). A browser cannot print, and
+                               does not show the switch — but it saves the stored value untouched, so
+                               turning it on in the app is never undone from the portal. *@
+                            @if (HostInfo.IsNativeApp)
+                            {
+                                <MudSwitch Color="Color.Success" T="bool" Size="Size.Small" @bind-Value="_directPrint" Class="mt-2"
+                                    Label="@L["partner.directPrint"]" />
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
+                                    @L["partner.directPrintHint"]
+                                </MudText>
+                            }
                             @* Everything the kitchen printer prints — names, edits, headings — in one language. *@
                             <MudSelect T="string" @bind-Value="_kitchenLanguage" Label="@L["partner.kitchenLang"]"
                                        Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3">
