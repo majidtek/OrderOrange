@@ -15,7 +15,7 @@ namespace OrderOrange.ApiServer.Controllers;
 /// drives Pending → Accepted → Preparing → Ready (or Rejected); any online driver may
 /// claim an unassigned active order and drives Ready → PickedUp → OnTheWay → Delivered.
 /// </summary>
-public class OrdersController(AppDbContext db, CatalogStore catalog, Services.PushSender push, LoyaltyStore loyalty) : ApiControllerBase
+public class OrdersController(AppDbContext db, CatalogStore catalog, Services.PushSender push, LoyaltyStore loyalty, AdminAlerts alerts) : ApiControllerBase
 {
     // ---------- Customer ----------
 
@@ -156,6 +156,9 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
         push.SendToStore(restaurant.Id, $"🛎 {order.Number}",
             $"{CurrentUserName} � {order.Total:0.###} OMR", "/orders");
 
+        // And the administrators' bell, so the platform sees the order land too.
+        alerts.NewOrder(order.Number, restaurant.Name, CurrentUserName, order.Total);
+
         return await Get(order.Id);
     }
 
@@ -256,9 +259,11 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
         static string Clip(string? s, int max) => (s ?? "").Trim() is var t && t.Length > max ? t[..max] : (s ?? "").Trim();
         var plate = Clip(req.CarPlate, 20).ToUpperInvariant();
         var name = Clip(req.GuestName, 40);
+        // No phone, no car order either: the shop rings the car when the food is ready
+        // (Majed 2026-10-29). Same refusal code the checkout page already knows.
         var phone = Clip(req.Phone, 30);
-        if (phone.Length > 0 && phone.Count(char.IsDigit) < 6)
-            return BadRequest(new { message = "Enter a valid phone number." });
+        if (phone.Count(char.IsDigit) < 6)
+            return BadRequest(new { message = "Please enter your phone number.", code = "checkout.needPhone" });
 
         var guest = name.Length > 0 ? name : plate.Length > 0 ? $"Car {plate}" : "QR guest";
         var customer = await WalkInBook.GetOrCreateAsync(db, restaurant.Id, guest);

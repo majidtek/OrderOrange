@@ -1,4 +1,4 @@
-@inject ApiClient Api
+﻿@inject ApiClient Api
 @inject CartState Cart
 @inject LanguageService L
 @inject ISnackbar Snackbar
@@ -7,7 +7,7 @@
 @* Checkout for a guest who scanned the SHOP's own QR (Majed 2026-10-09: "user by scan
    market qr do order without login, and can enter car plate number"). No account, no
    address: it is a pickup. A car plate tells staff to bring it out to the car; a name and
-   phone are optional so the shop can call out or ring. Paid on collection. *@
+   plate is optional; the phone is not, because the shop rings the car. Paid on collection. *@
 <MudDialog>
     <DialogContent>
         @if (_placed is null)
@@ -33,8 +33,9 @@
                           UserAttributes="@NoAutofill" />
             <MudTextField @bind-Value="_name" Label="@L["torder.name"]" Variant="Variant.Outlined"
                           Margin="Margin.Dense" MaxLength="40" Class="mb-3" />
-            <MudTextField @bind-Value="_phone" Label="@($"{L["common.phone"]} — {L["nm.optional"]}")" Variant="Variant.Outlined"
-                          Margin="Margin.Dense" MaxLength="30" Class="mf-ltr" InputType="InputType.Telephone" />
+            <MudTextField @bind-Value="_phone" Label="@L["common.phone"]" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" MaxLength="30" Class="mf-ltr" InputType="InputType.Telephone"
+                          Required="true" Immediate="true" Error="@_phoneMissing" ErrorText="@L["checkout.needPhone"]" />
             <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L["qorder.payNote"]</MudText>
         }
         else
@@ -105,6 +106,10 @@
     private string _plate = "";
     private string _name = "";
     private string _phone = "";
+    /// <summary>Turns the phone box red once an order was tried without a number.</summary>
+    private bool _phoneMissing;
+    /// <summary>A number the shop can actually ring — a dialling code alone is not one.</summary>
+    private bool HasPhone => _phone.Count(char.IsDigit) >= 6;
     private string _sentPlate = "";
     private bool _busy;
     private string? _placed;
@@ -117,6 +122,9 @@
     private async Task Place()
     {
         if (Lines.Count == 0) { Dialog.Cancel(); return; }
+        // The shop rings the car when the food is ready, so the number is not optional.
+        if (!HasPhone) { _phoneMissing = true; return; }
+        _phoneMissing = false;
         _busy = true;
         var items = Lines.Select(l => new PlaceOrderItem(l.Item.Id, l.Quantity, l.Notes)).ToList();
         var (result, error) = await Api.PlaceQrOrderAsync(

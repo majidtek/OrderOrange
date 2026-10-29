@@ -43,6 +43,14 @@ public sealed class AdminAlerts(IServiceScopeFactory scopes, PushSender push, IL
     public void NewUser(int userId, string name, string how) =>
         Raise("user", "New user", $"{Clean(name)} signed up ({how}).", "/users");
 
+    /// <summary>
+    /// A customer placed an order (Majed 2026-10-29: "when customer did order send me a
+    /// notification in admin panel"). Links to the orders page, which is where it can be read.
+    /// </summary>
+    public void NewOrder(string number, string storeName, string customerName, decimal total) =>
+        Raise("order", "New order",
+            $"{Clean(number)} - {Clean(storeName)} - {Clean(customerName)} - {total:0.###} OMR", "/orders");
+
     /// <summary>A driver applied. They stay inactive until an administrator says otherwise.</summary>
     public void NewDriver(int userId, string name, string how) =>
         Raise("driver", "New driver", $"{Clean(name)} applied to deliver ({how}).", "/drivers");

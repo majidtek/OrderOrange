@@ -1,4 +1,4 @@
-@page "/orders"
+﻿@page "/orders"
 @using OrderOrange.RestaurantWeb.Services
 @inject ApiClient Api
 @inject LanguageService L
@@ -134,7 +134,10 @@ else
         <div class="ob-cards">
             @foreach (var context in items)
             {
-                <div class="ob-card st-@context.Status">
+                @* The whole card opens the order (Majed 2026-10-29: "here user can see full
+                   details ... location on map and every thing") - phone, address, map, chat. *@
+                <div class="ob-card st-@context.Status" role="button" tabindex="0"
+                     @onclick="@(() => OpenDetails(context))">
                     <div class="obc-top">
                         <div class="obc-id">
                             <span class="obc-num">@context.Number</span>
@@ -169,7 +172,11 @@ else
 
                     <div class="obc-foot">
                         <span class="obc-total">@Fmt.Rial(context.Total)</span>
-                        <div class="obc-actions">
+                        @* The buttons act on their own - a tap on Accept must not also open the card. *@
+                        <div class="obc-actions" @onclick:stopPropagation="true">
+                            @* Majed 2026-10-29: an explicit button as well as the tap on the card. *@
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default" Class="ob-details-btn"
+                                       StartIcon="@Icons.Material.Filled.Visibility" OnClick="@(() => OpenDetails(context))">@L["common.details"]</MudButton>
                             @switch (context.Status)
                             {
                                 case OrderStatus.Pending:
@@ -223,4 +230,12 @@ else
             }
         </div>
     };
+
+    /// <summary>The order in full: customer and phone, address with a map link, notes, chat.</summary>
+    private async Task OpenDetails(OrderDto order)
+    {
+        var parameters = new DialogParameters<OrderDetailsDialog> { { d => d.Order, order } };
+        await Dialogs.ShowAsync<OrderDetailsDialog>(order.Number, parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true });
+    }
 }

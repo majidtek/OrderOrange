@@ -397,7 +397,7 @@
     private int _tab;
     private string _name = "";
     private string _phone = "";
-    /// <summary>ISO-2 country the phone box starts on — from the device's time zone, Oman when unknown.</summary>
+    /// <summary>ISO-2 country the phone box starts on — from the device's own region setting, Oman when unknown.</summary>
     private string? _phoneCountry;
     private string _restName = "";
     private string _area = "";
@@ -639,15 +639,30 @@
                 catch { /* no JS — the sign-in tab is still fine */ }
             }
 
-            // Which country is this visitor in? The phone box starts on it (a phone in Muscat
-            // reports Asia/Muscat). Per visitor — never the shared static default, which on
-            // the Blazor Server customer site would be one value for everybody.
+            // Which country does this DEVICE say it is in? Its own region setting leads (a phone
+            // set to Oman reports ar-OM / en-OM); the time zone answers when the language carries
+            // no region at all. Per visitor — never the shared static default, which on the
+            // Blazor Server customer site would be one value for everybody.
             try
             {
-                var zone = await JS.InvokeAsync<string>("eval", "Intl.DateTimeFormat().resolvedOptions().timeZone");
-                if (StoreRegions.FromTimeZone(zone) is { } region && region.Code.Length == 2)
+                var region = await JS.InvokeAsync<string>("eval",
+                    "(function(){try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';" +
+                    "var m=/[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(l);return m?m[1]:'';}catch(e){return '';}})()");
+
+                // Only a country the picker actually offers may win; anything else falls through.
+                var code = PhoneField.Countries
+                    .FirstOrDefault(c => c.Code.Equals(region, StringComparison.OrdinalIgnoreCase))?.Code;
+
+                if (code is null)
                 {
-                    _phoneCountry = region.Code.ToLowerInvariant();
+                    var zone = await JS.InvokeAsync<string>("eval", "Intl.DateTimeFormat().resolvedOptions().timeZone");
+                    if (StoreRegions.FromTimeZone(zone) is { } fromZone && fromZone.Code.Length == 2)
+                        code = fromZone.Code.ToLowerInvariant();
+                }
+
+                if (code is not null)
+                {
+                    _phoneCountry = code;
                     StateHasChanged();
                 }
             }
