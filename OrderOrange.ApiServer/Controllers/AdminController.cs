@@ -1111,11 +1111,22 @@ public class AdminController(AppDbContext db, ChatStore chat, CatalogStore catal
 
     // ---------- Orders ----------
 
+    /// <summary>
+    /// An order the customer placed themselves in the app or on the website. Everything
+    /// the shop keys in (till, dine-in tabs, QR table and car orders) sits under a shadow
+    /// account - walk-in "@book.orderorange.local" or a book customer's
+    /// "@phone.orderorange.local" - so the customer's e-mail domain tells the two apart
+    /// (Majed 2026-10-29: "show customer order - just order by customer self, not pos").
+    /// </summary>
+    private static readonly System.Linq.Expressions.Expression<Func<Order, bool>> PlacedByCustomer =
+        o => !o.Customer.Email.EndsWith(".orderorange.local");
+
     [HttpGet("orders/count")]
-    public async Task<int> OrdersCount(OrderStatus? status = null, string? search = null)
+    public async Task<int> OrdersCount(OrderStatus? status = null, string? search = null, bool online = false)
     {
         var query = db.Orders.AsQueryable();
         if (status is not null) query = query.Where(o => o.Status == status);
+        if (online) query = query.Where(PlacedByCustomer);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
@@ -1126,7 +1137,7 @@ public class AdminController(AppDbContext db, ChatStore chat, CatalogStore catal
     }
 
     [HttpGet("orders")]
-    public async Task<List<OrderDto>> Orders(OrderStatus? status = null, string? search = null, int skip = 0, int take = 50)
+    public async Task<List<OrderDto>> Orders(OrderStatus? status = null, string? search = null, int skip = 0, int take = 50, bool online = false)
     {
         var query = db.Orders
             .Include(o => o.Customer).Include(o => o.Restaurant).Include(o => o.Driver)
@@ -1134,6 +1145,7 @@ public class AdminController(AppDbContext db, ChatStore chat, CatalogStore catal
             .AsQueryable();
 
         if (status is not null) query = query.Where(o => o.Status == status);
+        if (online) query = query.Where(PlacedByCustomer);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();

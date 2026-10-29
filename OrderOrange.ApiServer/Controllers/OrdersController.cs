@@ -55,7 +55,9 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
         var phone = (req.Phone ?? "").Trim();
         if (phone.Length > 30) phone = phone[..30];
         if (phone.Length == 0) phone = (customer?.Phone ?? "").Trim();
-        if (phone.Trim('0', ' ', '-', '+').Length == 0)
+        // At least six digits: a profile saved with a word in the phone box ("majed2") must
+        // not pass as a phone the shop can ring (Majed 2026-10-29).
+        if (phone.Count(char.IsDigit) < 6)
             return BadRequest(new { message = "Please enter your phone number.", code = "checkout.needPhone" });
         if (customer is not null && customer.Phone != phone) customer.Phone = phone;
 

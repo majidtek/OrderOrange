@@ -323,7 +323,8 @@ else
     private bool _checkingCoupon;
 
     /// <summary>A number with at least one real digit — "0", "-" or spaces alone don't count.</summary>
-    private bool HasPhone => _phone.Trim('0', ' ', '-', '+').Length > 0;
+    /// <summary>At least six digits - a word saved in the profile's phone box does not count.</summary>
+    private bool HasPhone => _phone.Count(char.IsDigit) >= 6;
 
     /// <summary>The profile's number fills the field the moment they are signed in — typed text wins.</summary>
     private void FillPhone()

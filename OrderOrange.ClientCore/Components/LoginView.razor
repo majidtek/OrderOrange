@@ -1069,7 +1069,7 @@
         // Every new account needs a number the shop or dispatch can ring (Majed
         // 2026-10-29: "user on register have to enter phone number"). PhoneField emits
         // "" until a digit is typed, so the dialling code alone does not pass.
-        if (string.IsNullOrWhiteSpace(_phone))
+        if (_phone.Count(char.IsDigit) < 6)
         {
             _error = Lang["auth.needPhone"];
             return;

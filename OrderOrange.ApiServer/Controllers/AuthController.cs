@@ -436,7 +436,7 @@ public class AuthController(
         if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(email))
             return BadRequest(new { code = "auth.missing", message = "Name and username are required." });
         // The shop must be able to ring the customer (Majed 2026-10-29).
-        if (string.IsNullOrWhiteSpace(req.Phone))
+        if ((req.Phone ?? "").Count(char.IsDigit) < 6)
             return BadRequest(new { code = "auth.needPhone", message = "A phone number is required." });
         if (req.Password.Length < 6)
             return BadRequest(new { code = "auth.shortPw", message = "Password must be at least 6 characters." });
@@ -534,7 +534,7 @@ public class AuthController(
             return BadRequest(new { message = "Name and username are required." });
         if (string.IsNullOrWhiteSpace(req.RestaurantName))
             return BadRequest(new { message = "The store name is required." });
-        if (string.IsNullOrWhiteSpace(req.Phone))
+        if ((req.Phone ?? "").Count(char.IsDigit) < 6)
             return BadRequest(new { code = "auth.needPhone", message = "A phone number is required." });
         if (req.Password.Length < 6)
             return BadRequest(new { message = "Password must be at least 6 characters." });

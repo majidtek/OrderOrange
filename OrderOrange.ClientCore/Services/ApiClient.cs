@@ -1331,19 +1331,21 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
     public Task<(bool, string?)> SetSuggestedOrderAsync(List<int> ids) => SendAsync(HttpMethod.Put, "api/admin/suggested", ids);
     public Task<(bool, string?)> SetCommissionAsync(int id, decimal percent) =>
         SendAsync(HttpMethod.Post, $"api/admin/restaurants/{id}/commission", new SetCommissionRequest(percent));
-    public Task<int?> GetAdminOrdersCountAsync(OrderStatus? status = null, string? search = null)
+    public Task<int?> GetAdminOrdersCountAsync(OrderStatus? status = null, string? search = null, bool online = false)
     {
         var query = new List<string>();
         if (status is not null) query.Add($"status={status}");
+        if (online) query.Add("online=true");
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return GetAsync<int?>($"api/admin/orders/count{suffix}");
     }
 
-    public Task<List<OrderDto>?> GetAdminOrdersAsync(OrderStatus? status = null, string? search = null, int skip = 0, int take = 50)
+    public Task<List<OrderDto>?> GetAdminOrdersAsync(OrderStatus? status = null, string? search = null, int skip = 0, int take = 50, bool online = false)
     {
         var query = new List<string> { $"skip={skip}", $"take={take}" };
         if (status is not null) query.Add($"status={status}");
+        if (online) query.Add("online=true");
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
         return GetAsync<List<OrderDto>>($"api/admin/orders?{string.Join("&", query)}");
     }
