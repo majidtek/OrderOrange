@@ -48,6 +48,17 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             if (address is null) return BadRequest(new { message = "Please choose a delivery address.", code = "checkout.needAddress" });
         }
 
+        // No phone, no order: the shop must be able to ring the customer (Majed 2026-10-29).
+        // A sign-in by e-mail code leaves the profile without a number, so checkout sends
+        // one and it is kept on the profile for next time.
+        var customer = await db.Users.FindAsync(CurrentUserId);
+        var phone = (req.Phone ?? "").Trim();
+        if (phone.Length > 30) phone = phone[..30];
+        if (phone.Length == 0) phone = (customer?.Phone ?? "").Trim();
+        if (phone.Trim('0', ' ', '-', '+').Length == 0)
+            return BadRequest(new { message = "Please enter your phone number.", code = "checkout.needPhone" });
+        if (customer is not null && customer.Phone != phone) customer.Phone = phone;
+
         // Advance-notice items push the WHOLE order to a promised day — the two-day cake
         // decides, not the same-day samosas sharing its basket.
         var (items, itemProblem, maxLeadDays) = await BuildItemsAsync(restaurant, req.Items, enforceWindows: true);

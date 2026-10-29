@@ -109,6 +109,18 @@ else
             </MudPaper>
             }
 
+            @* The shop rings this number about the order. A sign-in by e-mail code leaves
+               the profile without one, so it is asked for here and remembered (Majed 2026-10-29). *@
+            <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mb-4">
+                <MudText Typo="Typo.h6" Class="mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.Phone" Style="vertical-align: -4px;" Color="Color.Primary" /> @L["checkout.phone"]
+                </MudText>
+                <MudTextField @bind-Value="_phone" Label="@L["common.phone"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Class="mf-ltr" InputType="InputType.Telephone" MaxLength="30" Required="true" Immediate="true"
+                              Error="@(_phoneMissing && !HasPhone)" ErrorText="@L["checkout.needPhone"]"
+                              HelperText="@L["checkout.phoneHint"]" />
+            </MudPaper>
+
             <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mb-4">
                 <MudText Typo="Typo.h6" Class="mb-3">
                     <MudIcon Icon="@Icons.Material.Filled.Payments" Style="vertical-align: -4px;" Color="Color.Primary" /> @L["checkout.payment"]
@@ -304,9 +316,20 @@ else
     private string? _couponMessage;
     private decimal _discount;
     private string _notes = "";
+    private string _phone = "";
+    private bool _phoneMissing;
     private string? _error;
     private bool _placing;
     private bool _checkingCoupon;
+
+    /// <summary>A number with at least one real digit — "0", "-" or spaces alone don't count.</summary>
+    private bool HasPhone => _phone.Trim('0', ' ', '-', '+').Length > 0;
+
+    /// <summary>The profile's number fills the field the moment they are signed in — typed text wins.</summary>
+    private void FillPhone()
+    {
+        if (string.IsNullOrWhiteSpace(_phone) && State.IsAuthenticated) _phone = State.Phone;
+    }
 
     private OrderType _orderType = OrderType.Delivery;
 
@@ -351,6 +374,7 @@ else
         {
             await LoadAddresses();
             await LoadCards();
+            FillPhone();
             // The stored session may be a corpse: the loads above sign us out on 401.
             // Ask for a fresh sign-in NOW, not after the form is filled.
             _askSignInOnLoad = !State.IsAuthenticated;
@@ -371,6 +395,7 @@ else
         {
             await LoadAddresses();
             await LoadCards();
+            FillPhone();
             StateHasChanged();
         }
     }
@@ -557,6 +582,7 @@ else
             await LoadAddresses();
             await LoadCards();
         }
+        FillPhone();
 
         // No address picked yet? The button opens the address dialog, whose save
         // button says "Place order" — saving it drops straight through to placing.
@@ -565,6 +591,16 @@ else
             await AddAddress(forOrder: true);
             if (_addressId == 0) return; // dialog dismissed — nothing to deliver to
         }
+
+        // No phone, no order: the shop must be able to ring the customer. The field
+        // turns red and the box says why, since on a phone the field may be scrolled away.
+        if (!HasPhone)
+        {
+            _phoneMissing = true;
+            await Dialogs.ShowMessageBox(L["checkout.failTitle"], L["checkout.needPhone"], yesText: L["common.close"]);
+            return;
+        }
+        _phoneMissing = false;
 
         _error = null;
         _placing = true;
@@ -586,7 +622,8 @@ else
                     string.IsNullOrWhiteSpace(_notes) ? null : _notes,
                     Cart.ToOrderItems(group.Restaurant.Id),
                     null,   // no online card payment is offered
-                    _orderType);
+                    _orderType,
+                    _phone.Trim());
 
                 var (order, error) = await Api.PlaceOrderAsync(request);
                 if (order is null)
@@ -607,6 +644,9 @@ else
                 placed.Add(order);
             }
 
+            // The server kept the number on the profile; mirror it so the next checkout
+            // and the profile page show it without a reload.
+            if (_phone.Trim() != State.Phone) State.UpdateProfile(State.FullName, _phone.Trim());
             Cart.Clear();
             // Several orders have no single tracking page — send them to the list.
             Nav.NavigateTo(placed.Count == 1 ? $"/track/{placed[0].Id}" : "/orders");

@@ -11,7 +11,10 @@ public record PlaceOrderRequest(
     string? Notes,
     List<PlaceOrderItem> Items,
     int? CardId = null,
-    OrderType OrderType = OrderType.Delivery);
+    OrderType OrderType = OrderType.Delivery,
+    // The number the shop rings about this order. Required: a sign-in by e-mail code
+    // leaves the profile without one, so checkout asks and the server remembers it.
+    string? Phone = null);
 
 public record OrderItemDto(int Id, string Name, decimal UnitPrice, int Quantity, string? Notes)
 {
