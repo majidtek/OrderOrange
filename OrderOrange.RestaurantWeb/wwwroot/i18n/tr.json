@@ -148,6 +148,7 @@
     "auth.disabled":  "Bu hesap devre dışı. Destekle iletişime geçin.",
     "auth.exists":  "Bu kullanıcı adıyla bir hesap zaten var.",
     "auth.missing":  "İsim ve kullanıcı adı zorunludur.",
+    "auth.needPhone":  "Hesap oluşturmak için telefon numaranızı girin.",
     "auth.shortPw":  "Şifre en az 6 karakter olmalıdır.",
     "auth.gate":  "Sayfanın süresi doldu — yenileyip tekrar deneyin.",
     "auth.notAdmin":  "Bu hesap yönetici paneline yetkili değil.",

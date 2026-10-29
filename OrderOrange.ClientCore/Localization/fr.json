@@ -148,6 +148,7 @@
     "auth.disabled":  "Ce compte est désactivé. Contactez le support.",
     "auth.exists":  "Un compte avec ce nom d'utilisateur existe déjà.",
     "auth.missing":  "Le nom et l'identifiant sont requis.",
+    "auth.needPhone":  "Saisissez votre numéro de téléphone pour créer le compte.",
     "auth.shortPw":  "Le mot de passe doit contenir au moins 6 caractères.",
     "auth.gate":  "La page a expiré — rechargez-la et réessayez.",
     "auth.notAdmin":  "Ce compte n'est pas autorisé pour le panneau d'administration.",

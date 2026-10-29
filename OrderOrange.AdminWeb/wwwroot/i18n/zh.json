@@ -148,6 +148,7 @@
     "auth.disabled":  "该账户已停用，请联系客服。",
     "auth.exists":  "该用户名的账户已存在。",
     "auth.missing":  "姓名和用户名为必填项。",
+    "auth.needPhone":  "请输入电话号码以创建账户。",
     "auth.shortPw":  "密码至少需要6个字符。",
     "auth.gate":  "页面已过期 — 请刷新后重试。",
     "auth.notAdmin":  "此账户无权访问管理面板。",
