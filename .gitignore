@@ -63,3 +63,6 @@ doc-src/src/
 OrderOrange.PartnerApp/wwwroot/img/
 # tools/publish-windows.ps1 build output
 /_publish/
+
+# local Partner app publish output
+_release/

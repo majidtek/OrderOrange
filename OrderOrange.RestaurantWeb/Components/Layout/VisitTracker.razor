@@ -1,0 +1,44 @@
+@* Page-visit ping for the admin Visitors and Activity boards. Mounted ONCE above the
+   router (Routes.razor in the browser portal, HybridRoot in the Partner app), so every
+   page reports a view: the sign-in screen and the Register page included, and before
+   anyone signs in. The main layout used to ping only for a signed-in partner, so a
+   prospect who opened partner.orderorange.com and left was never seen (Majed
+   2026-10-29). Running in the browser, every API call carries the visitor's own
+   address — nothing to capture here; the API records what it sees. *@
+@inject NavigationManager Nav
+@inject ApiClient Api
+@inject AppState State
+@implements IDisposable
+
+@code {
+    [Parameter] public string App { get; set; } = "Partner";
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        State.Changed += OnStateChanged;
+    }
+
+    // The page they ARRIVED on; later navigations raise LocationChanged.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) Track();
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Track();
+
+    // A sign-in turns the guest row into a named one from here on.
+    private void OnStateChanged() => Track();
+
+    private void Track()
+    {
+        var page = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
+        _ = Api.TrackVisitAsync(App, page);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        State.Changed -= OnStateChanged;
+    }
+}

@@ -1,0 +1,63 @@
+@* Page-visit ping for the admin Visitors and Activity boards. Mounted ONCE in Routes.razor,
+   above the router, so every page reports a view whatever layout it uses — /pos, the
+   sign-in pages, bills, surveys and reservations used to be invisible because only the
+   main layout pinged (Majed 2026-10-29: "make sure all page like orderorange.com/pos will
+   be added"). Guests are reported too: almost nobody browsing has signed in, and those
+   are the visits worth seeing. The query string is dropped — it carries addresses,
+   coupon codes and search terms that have no business in a page log. *@
+@inject NavigationManager Nav
+@inject ApiClient Api
+@inject AppState State
+@inject IHttpContextAccessor Http
+@implements IDisposable
+
+@code {
+    /// <summary>Customer, Partner, Delivery or Admin — the board's app filter.</summary>
+    [Parameter] public string App { get; set; } = "Customer";
+
+    /// <summary>
+    /// The visitor's address, read while the HTTP request is still in hand: once the
+    /// circuit opens there is nothing to read it from, and the API sees only this server.
+    /// </summary>
+    private string? _visitorIp;
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        State.Changed += OnStateChanged;
+
+        if (Http.HttpContext is { } context)
+        {
+            // Behind IIS the caller is the proxy; the visitor is the FIRST hop listed.
+            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
+            _visitorIp = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
+                         ?? context.Connection.RemoteIpAddress?.ToString();
+            if (string.IsNullOrWhiteSpace(_visitorIp))
+                _visitorIp = context.Connection.RemoteIpAddress?.ToString();
+        }
+    }
+
+    // The page they ARRIVED on. Only later navigations raise LocationChanged, so without
+    // this a visitor who opens one page and leaves is never counted — the commonest visit.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) Track();
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Track();
+
+    // A sign-in turns the guest row into a named one from here on.
+    private void OnStateChanged() => Track();
+
+    private void Track()
+    {
+        var page = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
+        _ = Api.TrackVisitAsync(App, page, _visitorIp);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        State.Changed -= OnStateChanged;
+    }
+}

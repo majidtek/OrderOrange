@@ -1,5 +1,7 @@
 <CascadingValue Name="Crawler" Value="Crawler" IsFixed="true">
 <CascadingValue Name="SeoLang" Value="SeoLang" IsFixed="true">
+@* One tracker for every page, whatever its layout (see VisitTracker). *@
+<VisitTracker App="Customer" />
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />

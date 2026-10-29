@@ -335,8 +335,6 @@
     /// The visitor's address, read once while a real HTTP request still exists. After the
     /// circuit opens there is nothing to read it from, and the API sees only this server.
     /// </summary>
-    private string? _visitorIp;
-
     protected override void OnInitialized()
     {
         Cart.Changed += OnCartChanged;
@@ -344,16 +342,6 @@
         Nav.LocationChanged += OnLocationChanged;
         State.Changed += OnStateChanged;
         TableBrand.Changed += OnCartChanged;
-
-        if (Http.HttpContext is { } context)
-        {
-            // Behind IIS the caller is the proxy; the visitor is the FIRST hop listed.
-            var forwarded = context.Request.Headers["X-Forwarded-For"].ToString();
-            _visitorIp = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
-                         ?? context.Connection.RemoteIpAddress?.ToString();
-            if (string.IsNullOrWhiteSpace(_visitorIp))
-                _visitorIp = context.Connection.RemoteIpAddress?.ToString();
-        }
     }
 
     // The gate no longer blocks: the page renders in English while the small
@@ -366,10 +354,6 @@
         await Lang.EnsureLoadedAsync();
         await ApplyUrlLanguageAsync();
         _ = TrySubscribePushAsync();
-        // The page they ARRIVED on. Only later navigations raise LocationChanged, so
-        // without this a visitor who opens the home page and leaves is never counted —
-        // and that is the commonest visit there is.
-        TrackVisit();
         RememberVisited(Nav.Uri);   // the trail starts where the visit started
         await TryImpersonateFromUrlAsync();
         // The form pass: the address map's place-search and link endpoints demand it.
@@ -404,7 +388,6 @@
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        TrackVisit();
         RememberVisited(e.Location);
         // Leaving the page closes the sign-in sheet: a browser Back (or any other
         // navigation) must never leave a modal floating over the new page.
@@ -419,22 +402,12 @@
 
     private void OnStateChanged() => _ = InvokeAsync(() =>
     {
-        TrackVisit();
         _ = TrySubscribePushAsync();   // a fresh sign-in registers this phone for status pushes
         StateHasChanged();
     });
 
-    /// <summary>
-    /// Best-effort page-visit ping for the admin activity and visitor boards. Guests are
-    /// reported too — almost nobody browsing the shop list has signed in yet, and those
-    /// are precisely the visits worth seeing. The query string is dropped: it carries
-    /// addresses, coupon codes and search terms that have no business in a page log.
-    /// </summary>
-    private void TrackVisit()
-    {
-        var page = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
-        _ = Api.TrackVisitAsync("Customer", page, _visitorIp);
-    }
+    // Page-visit pings moved to Layout/VisitTracker (mounted in Routes.razor), so the
+    // pages outside this layout — /pos, sign-in, bills, surveys — are counted as well.
 
     private void OnLangChanged() => _ = InvokeAsync(StateHasChanged);
 

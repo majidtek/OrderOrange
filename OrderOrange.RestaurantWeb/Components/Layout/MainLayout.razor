@@ -590,10 +590,6 @@
 
     private string Initial => string.IsNullOrEmpty(State.FullName) ? "?" : State.FullName[..1].ToUpper();
 
-    // Running in the browser, every API call carries the visitor's own address — nothing
-    // to capture here; the API records what it sees.
-    private string? _visitorIp;
-
     protected override void OnInitialized()
     {
         Api.PermissionRefused += OnPermissionRefused;
@@ -825,11 +821,12 @@
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => TrackVisit();
 
+    // Page-visit pings live in Layout/VisitTracker (above the router), so the sign-in
+    // screen and the Register page count too; only the team presence beat stays here.
     private void TrackVisit()
     {
         if (!State.IsAuthenticated) return;
         var page = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0];
-        _ = Api.TrackVisitAsync("Partner", page, _visitorIp);
         _ = Api.TeamBeatAsync(page);          // presence, not a log line
     }
 
