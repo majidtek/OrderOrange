@@ -48,6 +48,13 @@
                 <MudTextField @bind-Value="_username" Label="@L["login.username"]"
                               UserAttributes="@NoAutofill" Immediate="true"
                               Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3 mf-ltr" />
+                @* A number the shop can be rung on. The API has required one since
+                   2026-10-29, and this page used to send "" — so every account made here
+                   bounced on "Enter your phone number" with no field to answer it in.
+                   Country flag + dialling code, starting on the visitor's own country. *@
+                <div class="mb-3">
+                    <PhoneField @bind-Value="_phone" Label="@L["common.phone"]" DefaultCountry="@_phoneCountry" />
+                </div>
                 <MudTextField @bind-Value="_password" Label="@L["common.password"]"
                               InputType="@(_showPassword ? InputType.Text : InputType.Password)"
                               UserAttributes="@NoAutofillPassword" Immediate="true"
@@ -84,6 +91,8 @@
     private string? _error;
     private bool _busy;
     private string _username = "";
+    private string _phone = "";
+    private string? _phoneCountry;
     private string _password = "";
     private bool _showPassword;
 
@@ -135,12 +144,51 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender) await GuessPhoneCountryAsync();
         if (_googleDrawn || _googleClientId is null) return;
         _googleDrawn = true;
         _selfRef ??= DotNetObjectReference.Create(this);
         var status = await JS.InvokeAsync<string>("mfGoogle.render", _googleHost, _googleClientId, _selfRef, L.Locale);
         _googleVisible = status == "ok";
         StateHasChanged();
+    }
+
+    /// <summary>
+    /// Which country does this DEVICE say it is in? Its own region setting leads (a phone set
+    /// to Oman reports ar-OM / en-OM); the time zone answers when the language carries no
+    /// region. Same walk as the shared sign-in card — a new owner should not have to hunt
+    /// for their own dialling code.
+    /// </summary>
+    private async Task GuessPhoneCountryAsync()
+    {
+        try
+        {
+            // Time zone FIRST: a phone in Muscat reports Asia/Muscat whatever language its UI
+            // speaks, while "en-GB" only means the owner chose British English and put every
+            // visitor on +44 (Majed 2026-10-29: "this always on Britannia - default").
+            string? code = null;
+            var zone = await JS.InvokeAsync<string>("eval", "Intl.DateTimeFormat().resolvedOptions().timeZone");
+            if (StoreRegions.FromTimeZone(zone) is { Code.Length: 2 } fromZone)
+                code = PhoneField.Countries
+                    .FirstOrDefault(c => c.Code.Equals(fromZone.Code, StringComparison.OrdinalIgnoreCase))?.Code;
+
+            if (code is null)
+            {
+                // Zone unknown to the region list: the browser language region may still say.
+                var region = await JS.InvokeAsync<string>("eval",
+                    "(function(){try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';" +
+                    "var m=/[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(l);return m?m[1]:'';}catch(e){return '';}})()");
+                code = PhoneField.Countries
+                    .FirstOrDefault(c => c.Code.Equals(region, StringComparison.OrdinalIgnoreCase))?.Code;
+            }
+
+            if (code is not null)
+            {
+                _phoneCountry = code;
+                StateHasChanged();
+            }
+        }
+        catch { /* prerender or no JS — the box keeps its default */ }
     }
 
     private void OnLanguageChanged() => _ = InvokeAsync(StateHasChanged);
@@ -163,7 +211,9 @@
 
     private async Task Finish()
     {
+        // PhoneField emits "" until a digit is typed, so the dialling code alone does not pass.
         _error = _username.Trim().Length < 3 ? L["rg.needAcc"]
+               : _phone.Count(char.IsDigit) < 6 ? L["auth.needPhone"]
                : _password.Length < 6 ? L["login.pwTooShort"]
                : null;
         if (_error is not null) return;
@@ -177,7 +227,7 @@
         {
             var user = _username.Trim();
             var (ok, error) = await Api.RegisterPartnerAsync(new RegisterPartnerRequest(
-                user, user, "", _password, user, "", StoreType.Restaurant, null, null, null, OrderOrange.Shared.FormToken.Create()));
+                user, user, _phone, _password, user, "", StoreType.Restaurant, null, null, null, OrderOrange.Shared.FormToken.Create()));
             if (!ok)
             {
                 // Their own account? One tap signs them back into it.

@@ -150,6 +150,8 @@
     "auth.exists":  "Ein Konto mit diesem Benutzernamen existiert bereits.",
     "auth.missing":  "Name und Benutzername sind erforderlich.",
     "auth.needPhone":  "Geben Sie Ihre Telefonnummer ein, um das Konto zu erstellen.",
+    "auth.phoneStep":  "Noch etwas: Ihre Telefonnummer",
+    "auth.phoneStepGo":  "Weiter",
     "auth.shortPw":  "Das Passwort braucht mindestens 6 Zeichen.",
     "auth.gate":  "Die Seite ist abgelaufen — neu laden und erneut versuchen.",
     "auth.notAdmin":  "Dieses Konto ist nicht für das Admin-Panel berechtigt.",

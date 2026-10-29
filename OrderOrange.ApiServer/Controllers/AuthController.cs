@@ -597,6 +597,9 @@ public class AuthController(
         if (user is null) return NotFound();
         if (string.IsNullOrWhiteSpace(req.FullName))
             return BadRequest(new { message = "Name is required." });
+        // A phone the shop can ring, or nothing: at least six digits (Majed 2026-10-29).
+        if ((req.Phone ?? "").Count(char.IsDigit) < 6)
+            return BadRequest(new { code = "auth.needPhone", message = "A phone number is required." });
         user.FullName = req.FullName.Trim();
         user.Phone = req.Phone.Trim();
         await db.SaveChangesAsync();

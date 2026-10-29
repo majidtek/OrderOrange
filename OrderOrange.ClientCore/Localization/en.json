@@ -150,6 +150,8 @@
     "auth.exists":  "An account with this username already exists.",
     "auth.missing":  "Name and username are required.",
     "auth.needPhone":  "Enter your phone number to create the account.",
+    "auth.phoneStep":  "One more thing: your phone number",
+    "auth.phoneStepGo":  "Continue",
     "auth.shortPw":  "Password must be at least 6 characters.",
     "auth.gate":  "The page has expired — reload it and try again.",
     "auth.notAdmin":  "This account is not authorised for the admin panel.",

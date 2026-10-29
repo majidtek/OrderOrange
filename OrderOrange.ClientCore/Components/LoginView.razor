@@ -57,6 +57,31 @@
                 }
             </div>
 
+            @if (_phoneStep)
+            {
+                @* Signed in, but the account has no phone the store could ring: email-code
+                   and Google sign-ins create one without (Majed 2026-10-29: "when user do
+                   login by email there is no phone asking"). One step, then the app. *@
+                <MudText Typo="Typo.subtitle1" Class="mb-1">@Lang["auth.phoneStep"]</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">@Lang["checkout.phoneHint"]</MudText>
+                <div class="mb-3">
+                    <PhoneField @bind-Value="_phone" Label="@Lang["common.phone"]" DefaultCountry="@_phoneCountry" />
+                </div>
+                @if (_error is not null)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                           Class="mf-login-btn" OnClick="SavePhone" Disabled="_busy">
+                    @if (_busy)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    }
+                    @Lang["auth.phoneStepGo"]
+                </MudButton>
+            }
+            else
+            {
             @if (HasRegister)
             {
                 @* Segmented toggle — RTL-proof, unlike scrolling tabs. *@
@@ -354,6 +379,7 @@
                     @DemoHint
                 </MudText>
             }
+            }
         </MudPaper>
     </MudContainer>
 </div>
@@ -645,20 +671,25 @@
             // Blazor Server customer site would be one value for everybody.
             try
             {
-                var region = await JS.InvokeAsync<string>("eval",
-                    "(function(){try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';" +
-                    "var m=/[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(l);return m?m[1]:'';}catch(e){return '';}})()");
-
-                // Only a country the picker actually offers may win; anything else falls through.
-                var code = PhoneField.Countries
-                    .FirstOrDefault(c => c.Code.Equals(region, StringComparison.OrdinalIgnoreCase))?.Code;
+                // Time zone FIRST: a phone in Muscat reports Asia/Muscat whatever language its
+                // UI speaks, while "en-GB" only means the owner chose British English and put
+                // every visitor on +44 (Majed 2026-10-29: "this always on Britannia - default").
+                string? code = null;
+                var zone = await JS.InvokeAsync<string>("eval", "Intl.DateTimeFormat().resolvedOptions().timeZone");
+                if (StoreRegions.FromTimeZone(zone) is { } fromZone && fromZone.Code.Length == 2)
+                    code = PhoneField.Countries
+                        .FirstOrDefault(c => c.Code.Equals(fromZone.Code, StringComparison.OrdinalIgnoreCase))?.Code;
 
                 if (code is null)
                 {
-                    var zone = await JS.InvokeAsync<string>("eval", "Intl.DateTimeFormat().resolvedOptions().timeZone");
-                    if (StoreRegions.FromTimeZone(zone) is { } fromZone && fromZone.Code.Length == 2)
-                        code = fromZone.Code.ToLowerInvariant();
+                    // Zone unknown to the region list: the browser language region may still say.
+                    var region = await JS.InvokeAsync<string>("eval",
+                        "(function(){try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';" +
+                        "var m=/[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(l);return m?m[1]:'';}catch(e){return '';}})()");
+                    code = PhoneField.Countries
+                        .FirstOrDefault(c => c.Code.Equals(region, StringComparison.OrdinalIgnoreCase))?.Code;
                 }
+
 
                 if (code is not null)
                 {
@@ -1037,7 +1068,41 @@
             return;
         }
         State.SignIn(user);
+        // No phone the store could ring (email code and Google create the account with
+        // none; old accounts may hold a word there): ask for one before the app opens.
+        if (!HasUsablePhone(user.Phone))
+        {
+            _pendingName = user.FullName;
+            _phone = "";
+            _error = null;
+            _phoneStep = true;
+            StateHasChanged();
+            return;
+        }
         if (OnSignedIn.HasDelegate) await OnSignedIn.InvokeAsync();
+    }
+
+    private bool _phoneStep;
+    private string _pendingName = "";
+
+    /// <summary>At least six digits: a word saved in the phone box does not count.</summary>
+    private static bool HasUsablePhone(string? phone) => (phone ?? "").Count(char.IsDigit) >= 6;
+
+    /// <summary>The phone step after a sign-in: save it on the profile, then let the app open.</summary>
+    private async Task SavePhone()
+    {
+        if (!HasUsablePhone(_phone)) { _error = Lang["auth.needPhone"]; return; }
+        _busy = true; _error = null;
+        try
+        {
+            var name = string.IsNullOrWhiteSpace(_pendingName) ? State.FullName : _pendingName;
+            var (ok, error) = await Api.UpdateProfileAsync(new UpdateProfileRequest(name, _phone.Trim()));
+            if (!ok) { _error = error ?? Lang["common.wentWrong"]; return; }
+            State.UpdateProfile(name, _phone.Trim());
+            _phoneStep = false;
+            if (OnSignedIn.HasDelegate) await OnSignedIn.InvokeAsync();
+        }
+        finally { _busy = false; }
     }
 
     private async Task Submit()

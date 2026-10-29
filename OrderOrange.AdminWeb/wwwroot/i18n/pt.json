@@ -150,6 +150,8 @@
     "auth.exists":  "Já existe uma conta com este nome de usuário.",
     "auth.missing":  "Nome e usuário são obrigatórios.",
     "auth.needPhone":  "Introduza o seu número de telefone para criar a conta.",
+    "auth.phoneStep":  "Só mais uma coisa: o seu número de telefone",
+    "auth.phoneStepGo":  "Continuar",
     "auth.shortPw":  "A senha deve ter pelo menos 6 caracteres.",
     "auth.gate":  "A página expirou — recarregue e tente novamente.",
     "auth.notAdmin":  "Esta conta não está autorizada para o painel de administração.",
