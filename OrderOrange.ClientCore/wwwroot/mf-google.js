@@ -27,7 +27,12 @@ window.mfGoogle = {
     // Returns "ok", or a short reason. A reason is far more use than false: without it
     // a button that silently fails to appear is indistinguishable from one that was
     // never asked for, and the only way to tell them apart is a browser we cannot see.
-    async render(host, clientId, dotnetRef, locale) {
+    // loginUri + handoff: the page was opened by the Partner app in a Chrome custom tab
+    // (?apphandoff=...). Google's popup flow cannot work there - the Google page opens
+    // blank (Majed 2026-10-29) - so the button runs Google's REDIRECT flow instead and
+    // Google posts the signed credential to loginUri (the partner host's /google-signin),
+    // which finishes the hand-off. The challenge rides in a cookie to that POST.
+    async render(host, clientId, dotnetRef, locale, loginUri, handoff) {
         if (!host) return 'no-host';
         if (!clientId) return 'no-client-id';
         try {
@@ -37,8 +42,13 @@ window.mfGoogle = {
         }
         if (!window.google?.accounts?.id) return 'script-loaded-but-empty';
         try {
+            if (loginUri && handoff) {
+                // Cross-site POST from accounts.google.com: only a SameSite=None cookie travels.
+                document.cookie = 'oo_apphandoff=' + encodeURIComponent(handoff) + '; Path=/; Max-Age=600; Secure; SameSite=None';
+            }
             google.accounts.id.initialize({
                 client_id: clientId,
+                ...(loginUri ? { ux_mode: 'redirect', login_uri: loginUri } : {}),
                 // The credential is a token signed by Google. It is worth nothing until the
                 // server checks that signature, which is exactly what the API does with it.
                 callback: response => dotnetRef.invokeMethodAsync('OnGoogleCredential', response.credential),

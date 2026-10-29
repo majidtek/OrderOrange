@@ -641,6 +641,9 @@
             // handed to the app, not signed in on this page.
             if (!HostInfo.IsNativeApp)
                 _handoffChallenge = UrlQuery.Get(Nav.Uri, "apphandoff") is { Length: 43 } hc ? hc : null;
+            // The host's /google-signin sends a failed Google round trip back here with ?googleerr=.
+            if (!HostInfo.IsNativeApp && UrlQuery.Get(Nav.Uri, "googleerr") is { Length: > 0 })
+                _error = Lang["common.signinFail"];
 
             // Arrivals from the POS sales page (www.orderorange.com/pos) are prospects, not
             // regulars: they land on "Open your business", whichever link they tapped
@@ -760,7 +763,9 @@
 
         _googleDrawn = true;
         _selfRef ??= DotNetObjectReference.Create(this);
-        var status = await JS.InvokeAsync<string>("mfGoogle.render", _googleHost, _googleClientId, _selfRef, Lang.Locale);
+        // Opened by the Partner app: Google's redirect flow, finished by the host's /google-signin.
+        var loginUri = _handoffChallenge is not null ? new Uri(new Uri(Nav.BaseUri), "google-signin").ToString() : null;
+        var status = await JS.InvokeAsync<string>("mfGoogle.render", _googleHost, _googleClientId, _selfRef, Lang.Locale, loginUri, _handoffChallenge);
 
         // Blocked or unreachable? Take the divider away rather than leave a gap, and keep
         // the reason: this is the only way in, so a silent failure is a locked door.

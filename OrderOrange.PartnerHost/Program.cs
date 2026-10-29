@@ -110,6 +110,64 @@ IResult Settings(HttpContext ctx, IConfiguration config)
         ClientUrl = config["ClientUrl"] ?? "https://orderorange.com",
     });
 }
+// "Continue with Google" for the OrderOrange Partner app. The app opens this site in a
+// Chrome custom tab with ?apphandoff=<challenge>; Google's popup flow cannot work in a
+// custom tab (the Google page opened blank - Majed 2026-10-29), so there the button runs
+// Google's REDIRECT flow and Google posts the signed credential here. This turns it into
+// a partner session through the API, mints the one-time hand-off code for that challenge
+// and sends the tab back to the app. The browser itself is left signed out.
+// Google Cloud Console: https://<this host>/google-signin must be an authorized redirect URI.
+{
+    var apiBase = (app.Configuration["Api:Upstream"] ?? app.Configuration["Api:BaseUrl"] ?? "https://api.orderorange.com/").TrimEnd('/');
+    var apiIsLoopback = new Uri(apiBase).IsLoopback;
+    var apiClient = new HttpClient(new SocketsHttpHandler
+    {
+        UseProxy = false,
+        // The loopback API carries a self-signed certificate - that hop is on this box.
+        SslOptions = new System.Net.Security.SslClientAuthenticationOptions
+        {
+            RemoteCertificateValidationCallback = (_, _, _, errors) => errors == System.Net.Security.SslPolicyErrors.None || apiIsLoopback,
+        },
+    }) { Timeout = TimeSpan.FromSeconds(30) };
+
+    app.MapPost("/google-signin", async (HttpContext ctx) =>
+    {
+        var form = await ctx.Request.ReadFormAsync();
+        var credential = form["credential"].ToString();
+        var csrfForm = form["g_csrf_token"].ToString();
+        var csrfCookie = ctx.Request.Cookies["g_csrf_token"] ?? "";
+        var challenge = ctx.Request.Cookies["oo_apphandoff"] ?? "";
+        ctx.Response.Cookies.Delete("oo_apphandoff");
+        string Back(string why) => challenge.Length == 43 ? $"/?apphandoff={challenge}&googleerr={why}" : $"/?googleerr={why}";
+
+        // Google's double-submit cookie: the form value must match the cookie it set.
+        if (credential.Length == 0 || csrfForm.Length == 0 || csrfForm != csrfCookie) return Results.Redirect(Back("csrf"));
+        if (challenge.Length != 43) return Results.Redirect(Back("nohandoff"));
+        try
+        {
+            using var signIn = await apiClient.PostAsJsonAsync($"{apiBase}/api/auth/google-partner", new { IdToken = credential });
+            if (!signIn.IsSuccessStatusCode) return Results.Redirect(Back("google"));
+            var token = (await signIn.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("token").GetString();
+
+            using var mint = new HttpRequestMessage(HttpMethod.Post, $"{apiBase}/api/auth/app-handoff")
+            {
+                Content = System.Net.Http.Json.JsonContent.Create(new { Challenge = challenge }),
+            };
+            mint.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            using var handoff = await apiClient.SendAsync(mint);
+            if (!handoff.IsSuccessStatusCode) return Results.Redirect(Back("handoff"));
+            var code = (await handoff.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("code").GetString() ?? "";
+
+            // Back to the app: its own scheme, answered by WebAuthCallbackActivity.
+            return Results.Redirect($"orderorange-partner://auth?code={Uri.EscapeDataString(code)}");
+        }
+        catch
+        {
+            return Results.Redirect(Back("api"));
+        }
+    });
+}
+
 app.MapGet("/appsettings.json", Settings);
 app.MapGet("/config", Settings);   // the app asks for this one with a cache-busting stamp
 
