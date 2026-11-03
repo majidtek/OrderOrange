@@ -340,6 +340,41 @@ public sealed class TillEngine
         return err;
     }
 
+    /// <summary>
+    /// The kitchen ticket for a sale the portal just settled, printed now rather than by the
+    /// next poll - which first fetched the board, the history and the open tables from the
+    /// device before drawing anything, and so put the ticket a good ten seconds behind the
+    /// tap (Majed 2026-11-03: "still take 15 sec to print"). Same rules as the poll: a closed
+    /// table's rounds already went to the kitchen, and a counter sale is the owner's choice;
+    /// the poll then finds the order printed (memory, store-wide claim, once-per-run) and
+    /// leaves it alone.
+    /// </summary>
+    public async Task PrintKitchenForAsync(OrderDto order)
+    {
+        if (!Settings.AutoPrintKitchen || !Api.SignedIn) return;
+        var fromClosedTable = (order.PaymentRef?.StartsWith("TAB-", StringComparison.OrdinalIgnoreCase) ?? false)
+            || (IsDineIn(order) && order.IsPaid);
+        var counterSale = order.PaymentRef?.StartsWith("COUNTER-", StringComparison.OrdinalIgnoreCase) ?? false;
+        if (fromClosedTable || (counterSale && !Settings.KitchenForCounterSales)) return;
+
+        await _gate.WaitAsync();   // the poll's pass and this one never touch the memory at once
+        try
+        {
+            if (_printed.Contains(order.Id)) return;
+            if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
+            var ok = await PrintTicketsCore(order, null, L.T("ticket"), "order");
+            if (ok)
+            {
+                _printed.Add(order.Id);
+                AppSettings.Remember(Settings.For(Api.RestaurantId ?? 0).Printed, [order.Id]);
+                Settings.Save();
+            }
+        }
+        catch (Exception ex) { TillLog.Write($"kitchen ticket at settle #{order.Number}: {ex.Message}"); }
+        finally { _gate.Release(); }
+        Notify();
+    }
+
     /// <summary>Whatever receipt the portal shows on screen (its Print button), as an image, on the cashier printer.</summary>
     public async Task<string?> PrintSlipImageAsync(byte[] png)
     {

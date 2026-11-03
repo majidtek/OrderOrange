@@ -201,14 +201,22 @@
         catch (Exception ex) { TillLog.Write($"session hand-over failed: {ex.Message}"); }
     });
 
-    /// <summary>An invoice the portal settled: on paper at once when the store prints direct.</summary>
+    /// <summary>
+    /// An invoice the portal settled: the kitchen ticket at once (the poll used to bring it
+    /// ten seconds later), and the bill at once when the store prints direct. Different
+    /// printers, so the two go side by side.
+    /// </summary>
     private async Task OnSettled(OrderDto order)
     {
         try
         {
-            if (!Engine.DirectPrint) return;
-            var err = await Engine.PrintReceiptForAsync(order);
-            if (err is not null) TillLog.Write($"direct print #{order.Number}: {err}");
+            var kitchen = Engine.PrintKitchenForAsync(order);
+            if (Engine.DirectPrint)
+            {
+                var err = await Engine.PrintReceiptForAsync(order);
+                if (err is not null) TillLog.Write($"direct print #{order.Number}: {err}");
+            }
+            await kitchen;
         }
         catch (Exception ex) { TillLog.Write($"direct print threw: {ex.Message}"); }
     }
