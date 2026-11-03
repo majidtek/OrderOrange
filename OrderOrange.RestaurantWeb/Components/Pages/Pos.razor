@@ -1256,6 +1256,7 @@ else if (_menu is not null)
 
     private async Task SaveTicket()
     {
+        if (_busy) return;   // a tap queued behind the one already saving
         if (_keepOpen)
         {
             if (TabMode) await SaveOpen();
@@ -1289,7 +1290,7 @@ else if (_menu is not null)
     /// <summary>Walk-up "save as open": a fresh parked bill, no table behind it.</summary>
     private async Task SaveOpenCounter()
     {
-        if (_pending.Count == 0) return;
+        if (_busy || _pending.Count == 0) return;
         _busy = true;
         _error = null;
         try
@@ -1315,6 +1316,7 @@ else if (_menu is not null)
     /// <summary>Table mode: commit what's on screen, settle the invoice, back to the floor.</summary>
     private async Task CloseTable()
     {
+        if (_busy) return;
         if (!await SendRound()) return;
         _busy = true;
         _error = null;
@@ -1334,7 +1336,7 @@ else if (_menu is not null)
     /// <summary>Counter mode: one anonymous sale over the counter — paid, printed, next!</summary>
     private async Task PayCounter()
     {
-        if (_pending.Count == 0) return;
+        if (_busy || _pending.Count == 0) return;
         _busy = true;
         _error = null;
         try

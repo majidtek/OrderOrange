@@ -479,6 +479,19 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             if (table is null) return BadRequest(new { message = "That table is not on your floor." });
         }
 
+        // The same sale again within half a minute - a cashier tapping Pay repeatedly on a
+        // slow tablet (Samakani 2026-11-03: four copies of one bill were four orders) - is
+        // the SAME sale: hand back the order already placed instead of a twin.
+        var signature = string.Join(",", req.Items.OrderBy(i => i.MenuItemId).Select(i => $"{i.MenuItemId}x{i.Quantity}"));
+        var since = DateTime.Now.AddSeconds(-30);
+        var recent = await db.Orders.Include(o => o.Items)
+            .Where(o => o.RestaurantId == CurrentRestaurantId && o.CustomerId == customer.UserId
+                        && o.PlacedAt >= since && o.IsPaid == req.MarkPaid)
+            .OrderByDescending(o => o.Id).Take(5).ToListAsync();
+        var twin = recent.FirstOrDefault(o => (o.TableName ?? "") == (table?.Name ?? "")
+            && string.Join(",", o.Items.OrderBy(i => i.MenuItemId).Select(i => $"{i.MenuItemId}x{i.Quantity}")) == signature);
+        if (twin is not null) return await Get(twin.Id);
+
         // No window enforcement at the counter — the shop taking the order by phone is
         // the authority — but a lead-time item still schedules the promised day.
         var (items, itemProblem, maxLeadDays) = await BuildItemsAsync(restaurant, req.Items, enforceWindows: false);
