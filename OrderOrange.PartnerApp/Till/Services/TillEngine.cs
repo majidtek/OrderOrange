@@ -57,6 +57,13 @@ public sealed class TillEngine
     // ---- what has been printed ----
     private readonly HashSet<int> _printed = [];
     private readonly HashSet<int> _receipted = [];
+    /// <summary>
+    /// Claim keys whose bytes left this device in this run. Whatever the printer reported
+    /// afterwards, the same paper is never sent again by the poll - only a printer that
+    /// could not be reached at all (nothing written) is tried again. Samakani got #1303
+    /// four times over because the link complained after each copy (2026-11-03).
+    /// </summary>
+    private readonly HashSet<string> _sentOnce = [];
     /// <summary>Bills being printed right now: the settle signal and the poll never print the same bill twice.</summary>
     private readonly HashSet<int> _receiptBusy = [];
     private readonly object _receiptLock = new();
@@ -239,7 +246,7 @@ public sealed class TillEngine
 
     private void ResetStoreState()
     {
-        _printed.Clear(); _receipted.Clear(); _seenTabLines.Clear(); _tabMemos = [];
+        _printed.Clear(); _receipted.Clear(); _seenTabLines.Clear(); _tabMemos = []; _sentOnce.Clear();
         _kitchenTally.Clear(); _partial.Clear();
         _memoryLoaded = false;
         _storeLoadedAt = DateTime.MinValue;
@@ -322,7 +329,7 @@ public sealed class TillEngine
         try
         {
             if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
-            if (await ClaimAsync($"receipt:{order.Id}")) err = await PrintReceiptAsync(order, cashier);
+            err = await ClaimedReceiptAsync(order, cashier, $"receipt:{order.Id}");
         }
         finally { EndReceipt(order.Id, err is null); }
         if (err is null)
@@ -778,8 +785,16 @@ public sealed class TillEngine
         foreach (var (printer, items) in byPrinter.Values)
         {
             if (done.Contains(printer.PhysicalKey)) continue;
+            var claimKey = $"kitchen:{scope}:{order.Id}:{printer.Role}:{RoundSignature(items, changes)}";
+            // Sent from this device once already in this run: never again by the poll.
+            if (!_sentOnce.Add(claimKey))
+            {
+                TillLog.Write($"{kind} #{order.Number} → {printer.Name}: already sent once this run, not repeated");
+                done.Add(printer.PhysicalKey);
+                continue;
+            }
             // Same lines for the same station on another device of this store: it already printed them.
-            if (!await ClaimAsync($"kitchen:{scope}:{order.Id}:{printer.Role}:{RoundSignature(items, changes)}"))
+            if (!await ClaimAsync(claimKey))
             {
                 done.Add(printer.PhysicalKey);
                 continue;
@@ -787,11 +802,20 @@ public sealed class TillEngine
             var html = KitchenTicket.Html(order, items, printer.Paper, _kitchenDesign, printer.Name,
                 KitchenNames(items), changes, strings);
             var cssWidth = PrintService.TicketCssWidth(printer.Paper);
-            var err = await PrintService.PrintHtmlAsync(printer, html, cssWidth);
+            var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
+            var err = outcome.Error;
             Record(kind, order.Number, printer, err);
             TillLog.Write($"{kind} #{order.Number} → {printer.Name} [{printer.Target}] {items.Count} line(s){(changes is { Count: > 0 } ? " EDITED" : "")}{(err is null ? "" : " FAILED: " + err)}");
             if (err is null) { done.Add(printer.PhysicalKey); printedNow.Add((printer, html, cssWidth)); }
-            else allOk = false;
+            else if (!outcome.Unreachable)
+            {
+                // The bytes went out and the printer (or the link) complained afterwards: the
+                // ticket is on paper far more often than not. Counted as printed; the banner
+                // carries the complaint and the Printers screen can reprint by hand.
+                TillLog.Write($"{kind} #{order.Number} → {printer.Name}: sent, not repeated automatically");
+                done.Add(printer.PhysicalKey);
+            }
+            else { _sentOnce.Remove(claimKey); allOk = false; }
         }
 
         if (allOk) _partial.Remove(jobKey); else _partial[jobKey] = done;
@@ -799,9 +823,25 @@ public sealed class TillEngine
         return allOk;
     }
 
-    /// <summary>The bill, unless another device of this store already printed it (then null, as if printed here).</summary>
-    private async Task<string?> ClaimedReceiptAsync(OrderDto order, PrinterConfig printer, string claimKey) =>
-        await ClaimAsync(claimKey) ? await PrintReceiptAsync(order, printer) : null;
+    /// <summary>
+    /// The bill, unless this device already sent it in this run, or another device of this
+    /// store already printed it (then null, as if printed here). Only a printer that could not
+    /// be reached at all leaves the bill open for the next poll.
+    /// </summary>
+    private async Task<string?> ClaimedReceiptAsync(OrderDto order, PrinterConfig printer, string claimKey)
+    {
+        if (!_sentOnce.Add(claimKey))
+        {
+            TillLog.Write($"bill #{order.Number}: already sent once this run, not repeated");
+            return null;
+        }
+        if (!await ClaimAsync(claimKey)) return null;
+        var outcome = await PrintReceiptAsync(order, printer);
+        if (outcome.Error is null) return null;
+        if (outcome.Unreachable) { _sentOnce.Remove(claimKey); return outcome.Error; }
+        TillLog.Write($"bill #{order.Number} → {printer.Name}: sent, not repeated automatically");
+        return null;   // on paper in all likelihood; the banner carries the printer's complaint
+    }
 
     /// <summary>The lines (and edits) a ticket carries, in a stable order: the same round gives the same text on every device.</summary>
     private static string RoundSignature(IEnumerable<OrderItemDto> items, IReadOnlyDictionary<int, LineChange>? changes) =>
@@ -809,16 +849,17 @@ public sealed class TillEngine
             changes is not null && changes.TryGetValue(i.Id, out var c) ? $"{i.Id}:{c.From}>{c.To}" : $"{i.Id}x{i.Quantity}"));
 
     /// <summary>The designed bill on the cashier printer, at that printer's paper width. Null on success.</summary>
-    private async Task<string?> PrintReceiptAsync(OrderDto order, PrinterConfig printer)
+    private async Task<PrintService.PrintOutcome> PrintReceiptAsync(OrderDto order, PrinterConfig printer)
     {
         var design = _design with { PaperWidth = printer.Paper };
         var html = HtmlReceipt.Build(order, _store, design);
         var cssWidth = HtmlReceipt.CssWidth(printer.Paper);
-        var err = await PrintService.PrintHtmlAsync(printer, html, cssWidth);
+        var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
+        var err = outcome.Error;
         Record(L.T("receipt"), order.Number, printer, err);
         TillLog.Write($"bill #{order.Number} → {printer.Name} [{printer.Target}]{(err is null ? "" : " FAILED: " + err)}");
         if (err is null) _lastReceipt = (printer, html, cssWidth);
-        return err;
+        return outcome;
     }
 
     private void Record(string kind, string orderNo, PrinterConfig printer, string? error)

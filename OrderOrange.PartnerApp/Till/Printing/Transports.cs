@@ -18,6 +18,14 @@ public interface IPrinterTransport
     Task SendAsync(byte[] data, CancellationToken ct);
 }
 
+/// <summary>
+/// The printer could not be reached at all: nothing was written, so the job may safely be
+/// tried again later (or on another route). Any other failure may have come AFTER the paper
+/// was out - a link that dropped once the bytes were sent - and must not be retried blind:
+/// Samakani got one order four times over that way (2026-11-03).
+/// </summary>
+public sealed class PrinterUnreachableException(string message) : IOException(message);
+
 public static class PrinterTransports
 {
     public static IPrinterTransport For(PrinterConfig p) => p.Connection switch
@@ -46,15 +54,15 @@ public sealed class TcpPrinterTransport(string host, int port) : IPrinterTranspo
 
     public async Task SendAsync(byte[] data, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(host)) throw new InvalidOperationException("No printer IP address set.");
+        if (string.IsNullOrWhiteSpace(host)) throw new PrinterUnreachableException("No printer IP address set.");
         using var client = new TcpClient { NoDelay = true, SendTimeout = 15000 };
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(5000);
         try { await client.ConnectAsync(host, port, cts.Token); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        { throw new IOException($"Printer {host}:{port} not reachable."); }
+        { throw new PrinterUnreachableException($"Printer {host}:{port} not reachable."); }
         catch (SocketException ex)
-        { throw new IOException($"Printer {host}:{port} not reachable ({ex.SocketErrorCode})."); }
+        { throw new PrinterUnreachableException($"Printer {host}:{port} not reachable ({ex.SocketErrorCode})."); }
 
         using var stream = client.GetStream();
         await stream.WriteAsync(data, ct);
@@ -68,7 +76,7 @@ public sealed class UnsupportedTransport(PrinterConnection connection) : IPrinte
 {
     public string Describe() => connection.ToString();
     public Task SendAsync(byte[] data, CancellationToken ct) =>
-        throw new NotSupportedException($"A {connection} printer cannot be reached from this device.");
+        throw new PrinterUnreachableException($"A {connection} printer cannot be reached from this device.");
 }
 
 #if WINDOWS
@@ -83,14 +91,14 @@ public sealed class WindowsPrinterTransport(string printerName) : IPrinterTransp
 
     public Task SendAsync(byte[] data, CancellationToken ct) => Task.Run(() =>
     {
-        if (string.IsNullOrWhiteSpace(printerName)) throw new InvalidOperationException("No Windows printer chosen.");
+        if (string.IsNullOrWhiteSpace(printerName)) throw new PrinterUnreachableException("No Windows printer chosen.");
         if (!WinSpool.OpenPrinter(printerName, out var handle, IntPtr.Zero))
-            throw new IOException($"Printer \"{printerName}\" not found (error {Marshal.GetLastWin32Error()}).");
+            throw new PrinterUnreachableException($"Printer \"{printerName}\" not found (error {Marshal.GetLastWin32Error()}).");
         try
         {
             var doc = new WinSpool.DocInfo1 { DocName = "OrderOrange", Datatype = "RAW" };
             if (WinSpool.StartDocPrinter(handle, 1, doc) == 0)
-                throw new IOException($"Printer \"{printerName}\" refused the job (error {Marshal.GetLastWin32Error()}).");
+                throw new PrinterUnreachableException($"Printer \"{printerName}\" refused the job (error {Marshal.GetLastWin32Error()}).");
             try
             {
                 WinSpool.StartPagePrinter(handle);
@@ -178,17 +186,22 @@ public sealed class SerialPrinterTransport(string path) : IPrinterTransport
 
     public Task SendAsync(byte[] data, CancellationToken ct) => Task.Run(() =>
     {
-        if (string.IsNullOrWhiteSpace(path)) throw new InvalidOperationException("No serial device path set.");
-        if (!File.Exists(path)) throw new FileNotFoundException($"{path} does not exist.");
-        using var fs = new Java.IO.FileOutputStream(path);
-        const int chunk = 4096;
-        for (var off = 0; off < data.Length; off += chunk)
+        if (string.IsNullOrWhiteSpace(path)) throw new PrinterUnreachableException("No serial device path set.");
+        if (!File.Exists(path)) throw new PrinterUnreachableException($"{path} does not exist.");
+        Java.IO.FileOutputStream fs;
+        try { fs = new Java.IO.FileOutputStream(path); }
+        catch (Exception ex) { throw new PrinterUnreachableException($"{path} could not be opened ({ex.Message})."); }
+        using (fs)
         {
-            ct.ThrowIfCancellationRequested();
-            fs.Write(data, off, Math.Min(chunk, data.Length - off));
+            const int chunk = 4096;
+            for (var off = 0; off < data.Length; off += chunk)
+            {
+                ct.ThrowIfCancellationRequested();
+                fs.Write(data, off, Math.Min(chunk, data.Length - off));
+            }
+            fs.Flush();
+            Thread.Sleep(Math.Clamp(100 + data.Length / 50, 100, 2000));
         }
-        fs.Flush();
-        Thread.Sleep(Math.Clamp(100 + data.Length / 50, 100, 2000));
     }, ct);
 }
 
@@ -236,10 +249,10 @@ public sealed class UsbPrinterTransport(int vendorId, int productId) : IPrinterT
 
     public async Task SendAsync(byte[] data, CancellationToken ct)
     {
-        var mgr = Manager ?? throw new InvalidOperationException("This device has no USB host.");
-        var dev = Find() ?? throw new IOException("No USB printer is connected.");
+        var mgr = Manager ?? throw new PrinterUnreachableException("This device has no USB host.");
+        var dev = Find() ?? throw new PrinterUnreachableException("No USB printer is connected.");
         if (!mgr.HasPermission(dev) && !await RequestPermissionAsync(mgr, dev, ct))
-            throw new IOException("USB permission was not granted.");
+            throw new PrinterUnreachableException("USB permission was not granted.");
         await Task.Run(() => Write(mgr, dev, data, ct), ct);
     }
 
@@ -262,9 +275,9 @@ public sealed class UsbPrinterTransport(int vendorId, int productId) : IPrinterT
 
     private static void Write(UsbManager mgr, UsbDevice dev, byte[] data, CancellationToken ct)
     {
-        var route = BulkOut(dev) ?? throw new IOException("The USB device has no bulk-out endpoint.");
-        using var conn = mgr.OpenDevice(dev) ?? throw new IOException("Could not open the USB device.");
-        if (!conn.ClaimInterface(route.Intf, true)) throw new IOException("Could not claim the USB printer interface.");
+        var route = BulkOut(dev) ?? throw new PrinterUnreachableException("The USB device has no bulk-out endpoint.");
+        using var conn = mgr.OpenDevice(dev) ?? throw new PrinterUnreachableException("Could not open the USB device.");
+        if (!conn.ClaimInterface(route.Intf, true)) throw new PrinterUnreachableException("Could not claim the USB printer interface.");
         try
         {
             const int chunk = 16384;
@@ -275,7 +288,9 @@ public sealed class UsbPrinterTransport(int vendorId, int productId) : IPrinterT
                 var len = Math.Min(chunk, data.Length - off);
                 Array.Copy(data, off, buffer, 0, len);
                 var sent = conn.BulkTransfer(route.Ep, buffer, len, 10000);
-                if (sent < 0) throw new IOException("USB write failed (printer offline or out of paper?).");
+                if (sent < 0)
+                    throw off == 0 ? new PrinterUnreachableException("USB write failed (printer offline or out of paper?).")
+                                   : new IOException($"USB write failed after {off} bytes (printer offline or out of paper?).");
                 off += sent;
             }
         }
@@ -364,19 +379,19 @@ public sealed class BluetoothPrinterTransport(string address, string name) : IPr
 
     public async Task SendAsync(byte[] data, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(address)) throw new InvalidOperationException("No Bluetooth printer chosen.");
-        if (!await EnsurePermissionAsync()) throw new IOException("Bluetooth permission was not granted.");
-        var adapter = Adapter ?? throw new IOException("This device has no Bluetooth.");
-        if (!adapter.IsEnabled) throw new IOException("Bluetooth is switched off.");
+        if (string.IsNullOrWhiteSpace(address)) throw new PrinterUnreachableException("No Bluetooth printer chosen.");
+        if (!await EnsurePermissionAsync()) throw new PrinterUnreachableException("Bluetooth permission was not granted.");
+        var adapter = Adapter ?? throw new PrinterUnreachableException("This device has no Bluetooth.");
+        if (!adapter.IsEnabled) throw new PrinterUnreachableException("Bluetooth is switched off.");
         var device = Bonded().FirstOrDefault(d => string.Equals(d.Address, address, StringComparison.OrdinalIgnoreCase))
-                     ?? throw new IOException($"Bluetooth printer {Describe()} is not paired — pair it in Android Settings → Connected devices.");
+                     ?? throw new PrinterUnreachableException($"Bluetooth printer {Describe()} is not paired — pair it in Android Settings → Connected devices.");
 
         await Task.Run(() =>
         {
             try { adapter.CancelDiscovery(); } catch { }
-            using var socket = device.CreateRfcommSocketToServiceRecord(Spp) ?? throw new IOException("Could not open a Bluetooth channel.");
+            using var socket = device.CreateRfcommSocketToServiceRecord(Spp) ?? throw new PrinterUnreachableException("Could not open a Bluetooth channel.");
             try { socket.Connect(); }
-            catch (Java.IO.IOException ex) { throw new IOException($"Bluetooth printer {Describe()} did not answer ({ex.Message})."); }
+            catch (Java.IO.IOException ex) { throw new PrinterUnreachableException($"Bluetooth printer {Describe()} did not answer ({ex.Message})."); }
             try
             {
                 using var os = socket.OutputStream ?? throw new IOException("Bluetooth channel has no output.");
@@ -458,9 +473,13 @@ public sealed class BuiltInPrinterTransport : IPrinterTransport
                 return;
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { errors.Add($"{key}: {ex.Message}"); }
+            catch (PrinterUnreachableException ex) { errors.Add($"{key}: {ex.Message}"); }
+            // This route took the bytes and then failed: the paper may well be out already.
+            // Trying the next route printed the same ticket again on terminals whose printer
+            // answers on several routes (Samakani 2026-11-03).
+            catch (Exception ex) { throw new IOException($"Built-in printer via {key}: {ex.Message}", ex); }
         }
-        throw new IOException("Built-in printer not found. Tried " + string.Join("; ", errors));
+        throw new PrinterUnreachableException("Built-in printer not found. Tried " + string.Join("; ", errors));
     }
 }
 #endif

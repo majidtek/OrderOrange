@@ -14,20 +14,33 @@ public static class PrintService
     /// <summary>One lock per physical printer: jobs for different printers run side by side, two jobs for the same printer queue.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> Locks = new();
 
-    /// <summary>Returns null on success, else why not.</summary>
-    public static async Task<string?> PrintHtmlAsync(PrinterConfig printer, string html, int cssWidth, CancellationToken ct = default)
+    /// <summary>
+    /// How a job ended. Unreachable = the printer never got the bytes (or the page did not
+    /// render), so trying again is safe; any other error came after the data was on its way
+    /// and the paper may already be out.
+    /// </summary>
+    public sealed record PrintOutcome(string? Error, bool Unreachable)
     {
+        public bool Ok => Error is null;
+    }
+
+    public static async Task<PrintOutcome> TryPrintHtmlAsync(PrinterConfig printer, string html, int cssWidth, CancellationToken ct = default)
+    {
+        PlatformImaging.Pixels picture;
+        try { picture = await PlatformImaging.RenderHtmlAsync(html, printer.WidthDots, cssWidth); }
+        catch (Exception ex) { return new PrintOutcome(ex.Message, true); }
         try
         {
-            var picture = await PlatformImaging.RenderHtmlAsync(html, printer.WidthDots, cssWidth);
             await SendAsync(printer, picture, ct);
-            return null;
+            return new PrintOutcome(null, false);
         }
-        catch (Exception ex)
-        {
-            return ex.Message;
-        }
+        catch (PrinterUnreachableException ex) { return new PrintOutcome(ex.Message, true); }
+        catch (Exception ex) { return new PrintOutcome(ex.Message, false); }
     }
+
+    /// <summary>Returns null on success, else why not.</summary>
+    public static async Task<string?> PrintHtmlAsync(PrinterConfig printer, string html, int cssWidth, CancellationToken ct = default) =>
+        (await TryPrintHtmlAsync(printer, html, cssWidth, ct)).Error;
 
     /// <summary>An already-drawn picture (the receipt the portal shows on screen) scaled to the paper and printed. Null on success.</summary>
     public static async Task<string?> PrintPngAsync(PrinterConfig printer, byte[] png, CancellationToken ct = default)
