@@ -19,23 +19,28 @@ public static class PrintService
     /// render), so trying again is safe; any other error came after the data was on its way
     /// and the paper may already be out.
     /// </summary>
-    public sealed record PrintOutcome(string? Error, bool Unreachable)
+    public sealed record PrintOutcome(string? Error, bool Unreachable, int DrawMs = 0, int SendMs = 0, int Bytes = 0)
     {
         public bool Ok => Error is null;
+        /// <summary>For the log: where the seconds went (Majed 2026-11-03: "print takes about 15 sec").</summary>
+        public string Timing => $"{(DrawMs + SendMs) / 1000.0:0.0}s (draw {DrawMs} ms, send {SendMs} ms, {Bytes / 1024} KB)";
     }
 
     public static async Task<PrintOutcome> TryPrintHtmlAsync(PrinterConfig printer, string html, int cssWidth, CancellationToken ct = default)
     {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         PlatformImaging.Pixels picture;
         try { picture = await PlatformImaging.RenderHtmlAsync(html, printer.WidthDots, cssWidth); }
-        catch (Exception ex) { return new PrintOutcome(ex.Message, true); }
+        catch (Exception ex) { return new PrintOutcome(ex.Message, true, (int)clock.ElapsedMilliseconds); }
+        var drawMs = (int)clock.ElapsedMilliseconds;
+        clock.Restart();
         try
         {
-            await SendAsync(printer, picture, ct);
-            return new PrintOutcome(null, false);
+            var bytes = await SendAsync(printer, picture, ct);
+            return new PrintOutcome(null, false, drawMs, (int)clock.ElapsedMilliseconds, bytes);
         }
-        catch (PrinterUnreachableException ex) { return new PrintOutcome(ex.Message, true); }
-        catch (Exception ex) { return new PrintOutcome(ex.Message, false); }
+        catch (PrinterUnreachableException ex) { return new PrintOutcome(ex.Message, true, drawMs, (int)clock.ElapsedMilliseconds); }
+        catch (Exception ex) { return new PrintOutcome(ex.Message, false, drawMs, (int)clock.ElapsedMilliseconds); }
     }
 
     /// <summary>Returns null on success, else why not.</summary>
@@ -58,7 +63,7 @@ public static class PrintService
     }
 
     /// <summary>1-bit raster, feed and cut, N copies, one job at a time per physical printer.</summary>
-    private static async Task SendAsync(PrinterConfig printer, PlatformImaging.Pixels picture, CancellationToken ct)
+    private static async Task<int> SendAsync(PrinterConfig printer, PlatformImaging.Pixels picture, CancellationToken ct)
     {
         var s = AppSettings.Current;
         var bytes = EscPos.Encode(picture.Argb, picture.Width, picture.Height, s.Dither, s.Threshold,
@@ -72,6 +77,7 @@ public static class PrintService
                 await transport.SendAsync(bytes, ct);
         }
         finally { gate.Release(); }
+        return bytes.Length;
     }
 
     /// <summary>

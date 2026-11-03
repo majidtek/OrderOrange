@@ -805,7 +805,7 @@ public sealed class TillEngine
             var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
             var err = outcome.Error;
             Record(kind, order.Number, printer, err);
-            TillLog.Write($"{kind} #{order.Number} → {printer.Name} [{printer.Target}] {items.Count} line(s){(changes is { Count: > 0 } ? " EDITED" : "")}{(err is null ? "" : " FAILED: " + err)}");
+            TillLog.Write($"{kind} #{order.Number} → {printer.Name} [{printer.Target}] {items.Count} line(s){(changes is { Count: > 0 } ? " EDITED" : "")} {outcome.Timing}{(err is null ? "" : " FAILED: " + err)}");
             if (err is null) { done.Add(printer.PhysicalKey); printedNow.Add((printer, html, cssWidth)); }
             else if (!outcome.Unreachable)
             {
@@ -857,7 +857,7 @@ public sealed class TillEngine
         var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
         var err = outcome.Error;
         Record(L.T("receipt"), order.Number, printer, err);
-        TillLog.Write($"bill #{order.Number} → {printer.Name} [{printer.Target}]{(err is null ? "" : " FAILED: " + err)}");
+        TillLog.Write($"bill #{order.Number} → {printer.Name} [{printer.Target}] {outcome.Timing}{(err is null ? "" : " FAILED: " + err)}");
         if (err is null) _lastReceipt = (printer, html, cssWidth);
         return outcome;
     }

@@ -377,6 +377,78 @@ public sealed class BluetoothPrinterTransport(string address, string name) : IPr
 
     public static string Label(Android.Bluetooth.BluetoothDevice d) => $"{d.Name ?? "?"} ({d.Address})";
 
+    // One open channel per printer, kept between jobs. Connecting took a second or two and
+    // the drain pause before closing up to three more - per paper, and the bill waited
+    // behind the kitchen ticket for all of it (Majed 2026-11-03: "print takes about 15
+    // sec"). The channel closes by itself after IdleClose without a job; the printer has
+    // long drained by then. RFCOMM allows one channel per printer, so a channel in use is
+    // taken out of the pool while a job runs on it.
+    private static readonly Dictionary<string, Link> Links = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly TimeSpan IdleClose = TimeSpan.FromSeconds(20);
+
+    private sealed class Link(Android.Bluetooth.BluetoothSocket socket, Stream output)
+    {
+        public Stream Output { get; } = output;
+        public DateTime LastUsed { get; set; } = DateTime.UtcNow;
+        public void Close() { try { Output.Dispose(); } catch { } try { socket.Close(); } catch { } }
+    }
+
+    private static Link? Take(string key)
+    {
+        lock (Links) return Links.Remove(key, out var link) ? link : null;
+    }
+
+    private static void Put(string key, Link link)
+    {
+        link.LastUsed = DateTime.UtcNow;
+        lock (Links)
+        {
+            if (Links.TryGetValue(key, out var other) && other != link) other.Close();
+            Links[key] = link;
+        }
+        _ = Task.Delay(IdleClose).ContinueWith(_ =>
+        {
+            lock (Links)
+            {
+                if (Links.TryGetValue(key, out var l) && l == link && DateTime.UtcNow - l.LastUsed >= IdleClose - TimeSpan.FromSeconds(1))
+                {
+                    Links.Remove(key);
+                    l.Close();
+                }
+            }
+        });
+    }
+
+    private Link Connect(Android.Bluetooth.BluetoothAdapter adapter, Android.Bluetooth.BluetoothDevice device)
+    {
+        try { adapter.CancelDiscovery(); } catch { }
+        var socket = device.CreateRfcommSocketToServiceRecord(Spp) ?? throw new PrinterUnreachableException("Could not open a Bluetooth channel.");
+        try { socket.Connect(); }
+        catch (Java.IO.IOException ex)
+        {
+            try { socket.Close(); } catch { }
+            throw new PrinterUnreachableException($"Bluetooth printer {Describe()} did not answer ({ex.Message}).");
+        }
+        var output = socket.OutputStream;
+        if (output is null)
+        {
+            try { socket.Close(); } catch { }
+            throw new PrinterUnreachableException("Bluetooth channel has no output.");
+        }
+        return new Link(socket, output);
+    }
+
+    private static void WriteAll(Link link, byte[] data, ref int off, CancellationToken ct)
+    {
+        const int chunk = 2048;   // RFCOMM likes small writes; a 30 KB raster in one go stalls some firmware
+        for (; off < data.Length; off += chunk)
+        {
+            ct.ThrowIfCancellationRequested();
+            link.Output.Write(data, off, Math.Min(chunk, data.Length - off));
+        }
+        link.Output.Flush();
+    }
+
     public async Task SendAsync(byte[] data, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(address)) throw new PrinterUnreachableException("No Bluetooth printer chosen.");
@@ -388,23 +460,34 @@ public sealed class BluetoothPrinterTransport(string address, string name) : IPr
 
         await Task.Run(() =>
         {
-            try { adapter.CancelDiscovery(); } catch { }
-            using var socket = device.CreateRfcommSocketToServiceRecord(Spp) ?? throw new PrinterUnreachableException("Could not open a Bluetooth channel.");
-            try { socket.Connect(); }
-            catch (Java.IO.IOException ex) { throw new PrinterUnreachableException($"Bluetooth printer {Describe()} did not answer ({ex.Message})."); }
+            var key = address.ToLowerInvariant();
+            var kept = Take(key);
+            var link = kept ?? Connect(adapter, device);
+            var off = 0;
             try
             {
-                using var os = socket.OutputStream ?? throw new IOException("Bluetooth channel has no output.");
-                const int chunk = 2048;   // RFCOMM likes small writes; a 30 KB raster in one go stalls some firmware
-                for (var off = 0; off < data.Length; off += chunk)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    os.Write(data, off, Math.Min(chunk, data.Length - off));
-                }
-                os.Flush();
-                Thread.Sleep(Math.Clamp(300 + data.Length / 40, 300, 3000));   // let the printer drain before the link drops
+                WriteAll(link, data, ref off, ct);
             }
-            finally { try { socket.Close(); } catch { } }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                link.Close();
+                // A kept channel the printer dropped meanwhile fails on the first chunk:
+                // nothing went through, so once more on a fresh one. Anything later is a
+                // failure after sending and is reported as such, never resent blind.
+                if (kept is null || off > 0)
+                    throw new IOException($"Bluetooth printer {Describe()} dropped the link after {off} bytes ({ex.Message}).");
+                link = Connect(adapter, device);
+                off = 0;
+                try { WriteAll(link, data, ref off, ct); }
+                catch (Exception again) when (again is not OperationCanceledException)
+                {
+                    link.Close();
+                    throw off > 0
+                        ? new IOException($"Bluetooth printer {Describe()} dropped the link after {off} bytes ({again.Message}).")
+                        : new PrinterUnreachableException($"Bluetooth printer {Describe()} took nothing ({again.Message}).");
+                }
+            }
+            Put(key, link);
         }, ct);
     }
 }
