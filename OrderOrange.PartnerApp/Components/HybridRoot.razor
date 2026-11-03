@@ -202,21 +202,21 @@
     });
 
     /// <summary>
-    /// An invoice the portal settled: the kitchen ticket at once (the poll used to bring it
-    /// ten seconds later), and the bill at once when the store prints direct. Different
-    /// printers, so the two go side by side.
+    /// An invoice the portal settled: the bill first, at once, when the store prints direct -
+    /// the customer is standing there - and then the kitchen ticket (the poll used to bring
+    /// it ten seconds later). In that order, because on a terminal with one printer both
+    /// come out of the same slot (Majed 2026-11-03: "make first cashier print then kitchen").
     /// </summary>
     private async Task OnSettled(OrderDto order)
     {
         try
         {
-            var kitchen = Engine.PrintKitchenForAsync(order);
             if (Engine.DirectPrint)
             {
                 var err = await Engine.PrintReceiptForAsync(order);
                 if (err is not null) TillLog.Write($"direct print #{order.Number}: {err}");
             }
-            await kitchen;
+            await Engine.PrintKitchenForAsync(order);
         }
         catch (Exception ex) { TillLog.Write($"direct print threw: {ex.Message}"); }
     }
