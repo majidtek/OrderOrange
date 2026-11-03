@@ -16,6 +16,24 @@ public class PrintClaimsController(IMemoryCache cache) : ApiControllerBase
 {
     private static readonly object Gate = new();
 
+    /// <summary>
+    /// One line per claim in logs/printclaims-yyyyMMdd.log beside the API: store, key, device,
+    /// granted or who holds it. Samakani still saw four copies of a bill after the claims went
+    /// in (Majed 2026-11-03), and without this there was no way to tell which device printed
+    /// what. Best effort: a logging failure never costs a print.
+    /// </summary>
+    private static void Log(int store, string key, string device, bool granted, string? holder)
+    {
+        try
+        {
+            var dir = Path.Combine(AppContext.BaseDirectory, "logs");
+            Directory.CreateDirectory(dir);
+            var line = $"{DateTime.Now:HH:mm:ss} store {store} {(granted ? "GRANT" : "DENY ")} {key} device {device}{(holder is null ? "" : $" held by {holder}")}";
+            lock (Gate) System.IO.File.AppendAllText(Path.Combine(dir, $"printclaims-{DateTime.Now:yyyyMMdd}.log"), line + Environment.NewLine);
+        }
+        catch { /* the paper matters more than the log line */ }
+    }
+
     public sealed record PrintClaimRequest(string Key, string Device);
     public sealed record PrintClaimResult(bool Granted, string? HeldBy);
 
@@ -28,12 +46,18 @@ public class PrintClaimsController(IMemoryCache cache) : ApiControllerBase
         if (key.Length is 0 or > 400 || device.Length is 0 or > 80) return BadRequest(new { message = "Bad claim." });
 
         var cacheKey = $"printclaim:{CurrentRestaurantId}:{key}";
+        PrintClaimResult result;
         lock (Gate)
         {
             if (cache.TryGetValue(cacheKey, out string? holder) && holder is not null)
-                return new PrintClaimResult(holder == device, holder == device ? null : holder);
-            cache.Set(cacheKey, device, TimeSpan.FromHours(36));
-            return new PrintClaimResult(true, null);
+                result = new PrintClaimResult(holder == device, holder == device ? null : holder);
+            else
+            {
+                cache.Set(cacheKey, device, TimeSpan.FromHours(36));
+                result = new PrintClaimResult(true, null);
+            }
         }
+        Log(CurrentRestaurantId, key, device, result.Granted, result.HeldBy);
+        return result;
     }
 }

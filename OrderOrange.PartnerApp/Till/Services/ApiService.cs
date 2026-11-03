@@ -146,21 +146,34 @@ public sealed class ApiService
     public async Task<bool> ClaimPrintAsync(string key, string device)
     {
         if (ClaimsUnsupported) return true;
-        try
+        // A server that is slow for a moment must not turn into a bill on every device: the
+        // question is asked three times over ~10 s before the paper wins (Majed 2026-11-03).
+        for (var attempt = 1; ; attempt++)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint("api/printclaims"))
+            try
             {
-                Content = JsonContent.Create(new { key, device })
-            };
-            Authorize(req);
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
-            using var response = await _http.SendAsync(req, cts.Token);
-            if (response.StatusCode == HttpStatusCode.NotFound) { ClaimsUnsupported = true; return true; }
-            if (!response.IsSuccessStatusCode) return true;
-            var dto = await response.Content.ReadFromJsonAsync<PrintClaimDto>(Json, cts.Token);
-            return dto?.Granted ?? true;
+                using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint("api/printclaims"))
+                {
+                    Content = JsonContent.Create(new { key, device })
+                };
+                Authorize(req);
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+                using var response = await _http.SendAsync(req, cts.Token);
+                if (response.StatusCode == HttpStatusCode.NotFound) { ClaimsUnsupported = true; return true; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var dto = await response.Content.ReadFromJsonAsync<PrintClaimDto>(Json, cts.Token);
+                    return dto?.Granted ?? true;
+                }
+                TillLog.Write($"print claim {key}: server answered {(int)response.StatusCode} (attempt {attempt})");
+            }
+            catch (Exception ex)
+            {
+                TillLog.Write($"print claim {key}: {ex.GetType().Name} (attempt {attempt})");
+            }
+            if (attempt >= 3) { TillLog.Write($"print claim {key}: printing without an answer"); return true; }
+            await Task.Delay(TimeSpan.FromSeconds(2));
         }
-        catch { return true; }
     }
 
     private sealed record PrintClaimDto(bool Granted, string? HeldBy);

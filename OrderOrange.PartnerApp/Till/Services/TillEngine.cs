@@ -76,7 +76,15 @@ public sealed class TillEngine
         }
     }
 
-    /// <summary>This device's id for print claims, made once and kept in the settings file.</summary>
+    /// <summary>
+    /// This device's id for print claims: the id kept in the settings file plus a tag made
+    /// fresh at every start of the app. The server grants a key again only to the SAME id
+    /// (so a print that failed can be retried within this run) - with the run tag, a restart
+    /// can never reprint what an earlier run already put on paper, and two devices that ended
+    /// up with the same stored id (a phone cloned onto a tablet, settings restored from a
+    /// backup) no longer pass as one device. Samakani got four copies of a bill with the
+    /// stored id alone (Majed 2026-11-03).
+    /// </summary>
     private string DeviceId
     {
         get
@@ -86,9 +94,11 @@ public sealed class TillEngine
                 Settings.DeviceId = Guid.NewGuid().ToString("N")[..16];
                 Settings.Save();
             }
-            return Settings.DeviceId;
+            return $"{Settings.DeviceId}-{RunTag}";
         }
     }
+
+    private static readonly string RunTag = Guid.NewGuid().ToString("N")[..6];
 
     /// <summary>
     /// Whether this device prints <paramref name="key"/>: when the Windows app and a phone or
@@ -97,7 +107,7 @@ public sealed class TillEngine
     private async Task<bool> ClaimAsync(string key)
     {
         var granted = await Api.ClaimPrintAsync(key, DeviceId);
-        if (!granted) TillLog.Write($"skipped {key}: another device of this store printed it");
+        if (!granted) TillLog.Write($"skipped {key}: another device of this store printed it (this device {DeviceId})");
         return granted;
     }
     private readonly HashSet<int> _seenTabLines = [];
