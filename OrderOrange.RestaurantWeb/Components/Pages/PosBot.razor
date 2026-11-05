@@ -335,16 +335,26 @@
         var reply = string.Join(" ", _messages.Skip(mark + 1)
             .Where(m => m.FromBot && !string.IsNullOrWhiteSpace(m.Text))
             .Select(m => m.Text));
+        // "/pos · grok" or "/pos · rules" on the admin report (Majed 2026-11-05 could not
+        // tell which engine had answered); when Grok was asked and declined, its reason.
+        var by = _answeredBy ?? "rules";
+        var page = _grokError is null ? $"/pos · {by}" : $"/pos · {by} (grok: {_grokError})";
+        _answeredBy = null; _grokError = null;
         _ = Task.Run(async () =>
         {
             try
             {
                 await Api.LogBotChatAsync(new BotChatLogRequest(
-                    _session, "pos", text, reply, "/pos", L.Locale));
+                    _session, "pos", text, reply, page, L.Locale));
             }
             catch { }
         });
     }
+
+    /// <summary>Which engine wrote the last answer ("grok" | "rules"), for the report.</summary>
+    private string? _answeredBy;
+    /// <summary>Why Grok did not answer the last turn, when it was asked and could not.</summary>
+    private string? _grokError;
 
     // ────────────────────────── understanding ──────────────────────────
 
@@ -406,10 +416,14 @@
         // item sold out. The rule-based answers below remain the fallback when it is down.
         var intent = PosBotNlu.DetectIntent(raw);
         // DetectIntent answers Order when nothing special was said — the parser below decides.
+        // Majed 2026-11-05 ("chatbot in partner still is not based on grok"): a sentence
+        // with "help" in it ("help me change a price") used to be a floor command and got
+        // the canned help card; it is a question like any other and goes to Grok. Only
+        // the social one-liners (hi, thanks) and the till commands stay local.
         var floorCommand = intent is PosBotNlu.Intent.OpenTable or PosBotNlu.Intent.CloseTable or PosBotNlu.Intent.Tables
             or PosBotNlu.Intent.FreeTables or PosBotNlu.Intent.BusyTables or PosBotNlu.Intent.TableBill
             or PosBotNlu.Intent.MakeReservation or PosBotNlu.Intent.Reserved
-            or PosBotNlu.Intent.Greeting or PosBotNlu.Intent.Thanks or PosBotNlu.Intent.Help;
+            or PosBotNlu.Intent.Greeting or PosBotNlu.Intent.Thanks;
         if (!floorCommand)
         {
             var probe = PosBotNlu.Parse(raw);
@@ -419,7 +433,8 @@
             // order now has to name something on the menu, give a table, or carry a count.
             var namesMenu = probe.Items.Any(w => MatchItem(w.Query).Best is not null);
             var hasCount = raw.Any(char.IsDigit) || probe.Items.Any(w => w.Qty > 1);
-            var isOrder = probe.Table is not null
+            // "what did table 3 order?" names a table but asks; it is Grok's, not a ticket.
+            var isOrder = (probe.Table is not null && !PosBotNlu.LooksLikeQuestion(raw))
                           || (probe.Items.Count > 0 && (namesMenu || hasCount)
                               && !PosBotNlu.LooksLikeQuestion(raw) && intent is PosBotNlu.Intent.Order);
             if (!isOrder && await TryGrokAsync(raw)) return;
@@ -548,14 +563,16 @@
             .TakeLast(8)
             .Select(m => new AssistantTurnDto(m.FromBot ? "assistant" : "user", m.Text!.Length > 1500 ? m.Text[..1500] : m.Text))
             .ToList();
-        AnalystReplyDto? reply;
-        try { (reply, _) = await Api.AskPartnerAssistantAsync(new AnalystAskRequest(raw, history, _replyLocale ?? L.Locale)); }
-        catch { reply = null; }
+        AnalystReplyDto? reply; string? callError;
+        try { (reply, callError) = await Api.AskPartnerAssistantAsync(new AnalystAskRequest(raw, history, _replyLocale ?? L.Locale)); }
+        catch (Exception ex) { reply = null; callError = ex.Message; }
         if (reply is null || string.IsNullOrWhiteSpace(reply.Answer))
         {
+            _grokError = reply?.Error ?? callError ?? "no answer";
             if (reply is null) _grokDownUntil = Fmt.ServerNow.AddSeconds(30);
             return false;
         }
+        _answeredBy = "grok";
         _messages.Add(new Msg
         {
             FromBot = true,
