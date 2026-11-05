@@ -416,6 +416,11 @@
         // item sold out. The rule-based answers below remain the fallback when it is down.
         var intent = PosBotNlu.DetectIntent(raw);
         // DetectIntent answers Order when nothing special was said — the parser below decides.
+        // "print invoice 1339" (Samakani 2026-11-04, answered "not on the menu") is a till
+        // command: the bill on the cashier printer. Before the dish parser and before Grok,
+        // which cannot print.
+        if (TryPrintCommand(raw) is { } printNo) { await PrintOrderAsync(printNo); return; }
+
         // Majed 2026-11-05 ("chatbot in partner still is not based on grok"): a sentence
         // with "help" in it ("help me change a price") used to be a floor command and got
         // the canned help card; it is a question like any other and goes to Grok. Only
@@ -431,13 +436,29 @@
             // sentence without a known question word used to count as an order, so
             // «چطوری محصولمو ثبت کنم» was looked up as a DISH and Grok never saw it. An
             // order now has to name something on the menu, give a table, or carry a count.
+            // Majed 2026-11-05 ("AI search just in menus"): a number in the sentence used to
+            // make it an order, so "print invoice 1339" was looked up as a dish and answered
+            // "not on the menu". An order has to NAME something on the menu - exactly, or
+            // close enough for "did you mean" when a count comes with it.
             var namesMenu = probe.Items.Any(w => MatchItem(w.Query).Best is not null);
+            var nearMenu = probe.Items.Any(w => MatchItem(w.Query).Close.Count > 0);
             var hasCount = raw.Any(char.IsDigit) || probe.Items.Any(w => w.Qty > 1);
             // "what did table 3 order?" names a table but asks; it is Grok's, not a ticket.
             var isOrder = (probe.Table is not null && !PosBotNlu.LooksLikeQuestion(raw))
-                          || (probe.Items.Count > 0 && (namesMenu || hasCount)
+                          || (probe.Items.Count > 0 && (namesMenu || (hasCount && nearMenu))
                               && !PosBotNlu.LooksLikeQuestion(raw) && intent is PosBotNlu.Intent.Order);
             if (!isOrder && await TryGrokAsync(raw)) return;
+            // Grok was asked and could not answer. The rules below still own the business
+            // questions (stock, staff, money owed...), but a sentence they would only have
+            // met with the menu or "not on the menu" gets an honest "try again" instead -
+            // "Why" was once answered with "Your menu: 10 sections, 122 items".
+            if (!isOrder && _grokError is not null && !namesMenu
+                && PosBotNlu.DetectAsk(raw).Kind == PosBotNlu.Ask.None
+                && intent is PosBotNlu.Intent.Order or PosBotNlu.Intent.Menu)
+            {
+                Bot(TT("pbot.aiDown"));
+                return;
+            }
         }
 
         // Beyond ordering: the assistant runs the floor and answers its questions.
@@ -1288,6 +1309,49 @@
 
         Bot(string.Format(TT("pbot.customerSpend"), hit.Name, Fmt.Money(hit.Total), hit.Orders),
             new Chip($"👥 {TT("crep.title")}", "nav:/reports/customers"));
+    }
+
+    private static readonly string[] PrintStems =
+    {
+        "print", "چاپ", "پرینت", "اطبع", "طباع", "yazdır", "yazdir", "imprim", "druck", "stamp",
+        "печат", "распечат", "प्रिंट", "छाप", "پرنٹ", "打印", "印刷", "プリント",
+    };
+
+    /// <summary>
+    /// "print invoice 1339" / «فاکتور ۱۳۳۹ رو چاپ کن» / "imprimir factura 1339": a print word
+    /// and a number of at least two digits. The number, or null when this is not that.
+    /// </summary>
+    private static string? TryPrintCommand(string raw)
+    {
+        var folded = PosBotNlu.Fold(raw);
+        var tokens = folded.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (!tokens.Any(t => PrintStems.Any(s => t.Contains(s, StringComparison.Ordinal)))) return null;
+        var m = System.Text.RegularExpressions.Regex.Match(folded, @"\d{2,}");
+        return m.Success ? m.Value : null;
+    }
+
+    /// <summary>The bill for one order, by number, on the cashier printer - from the Partner app only.</summary>
+    private async Task PrintOrderAsync(string number)
+    {
+        var board = await Api.GetRestaurantBoardAsync() ?? [];
+        var hit = board.FirstOrDefault(o => o.Number.Contains(number, StringComparison.OrdinalIgnoreCase));
+        if (hit is null)
+        {
+            var history = await Api.GetRestaurantHistoryAsync(0, 500) ?? [];
+            hit = history.FirstOrDefault(o => o.Number.Contains(number, StringComparison.OrdinalIgnoreCase));
+        }
+        if (hit is null)
+        {
+            Bot(string.Format(TT("pbot.noSuchOrder"), number), new Chip($"🔥 {TT("nav.liveorders")}", "nav:/orders"));
+            return;
+        }
+        if (!Printer.CanPrint)
+        {
+            Bot(TT("pbot.printNoPrinter"), new Chip($"🧾 {hit.Number}", $"nav:/orders/{hit.Id}"));
+            return;
+        }
+        var err = await Printer.ReprintAsync(hit);
+        Bot(err ?? string.Format(TT("pbot.printed"), hit.Number));
     }
 
     /// <summary>An order by its number, wherever it is — on the live board or in history.</summary>

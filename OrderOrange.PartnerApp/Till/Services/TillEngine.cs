@@ -912,6 +912,25 @@ public sealed class TillEngine
         Notify();
     }
 
+    /// <summary>
+    /// The bill for an order the owner asked for by number (assistant: "print invoice 1339").
+    /// Deliberately outside the claim and once-per-run bookkeeping: that machinery stops the
+    /// SAME sale printing twice by accident, and this is the opposite case - a person asking
+    /// for paper on purpose, possibly for the second time.
+    /// </summary>
+    public async Task<string?> ReprintReceiptAsync(OrderDto order)
+    {
+        if (Settings.Cashier is not { } cashier) return L.T("noCashierPrinter");
+        await _gate.WaitAsync();
+        try
+        {
+            if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
+            var outcome = await PrintReceiptAsync(order, cashier);
+            return outcome.Error;
+        }
+        finally { _gate.Release(); Notify(); }
+    }
+
     public async Task<string?> ReprintLastReceiptAsync()
     {
         if (_lastReceipt is not { } r) return L.T("nothingToReprint");

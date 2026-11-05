@@ -106,7 +106,9 @@ public sealed class GrokAssistant(IHttpClientFactory factory, IConfiguration con
         {
             model = Model,
             input,
-            max_output_tokens = 1500,
+            // Room for the tool round-trips AND the answer; at 1500 a partner question with a
+            // few tool calls came back with no text at all (Samakani 2026-11-04).
+            max_output_tokens = 2500,
             temperature = 0.2,
             reasoning = new { effort = reasoning ?? (string.IsNullOrWhiteSpace(config["Grok:AnalystReasoning"]) ? "medium" : config["Grok:AnalystReasoning"]!.Trim()) },
             tools = new object[]
@@ -120,22 +122,67 @@ public sealed class GrokAssistant(IHttpClientFactory factory, IConfiguration con
             using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiKey);
             req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             using var res = await http.SendAsync(req, ct);
             var json = await res.Content.ReadAsStringAsync(ct);
             if (!res.IsSuccessStatusCode)
             {
                 log.LogWarning("Grok analyst {Status}: {Body}", (int)res.StatusCode, json.Length > 800 ? json[..800] : json);
+                FileLog($"HTTP {(int)res.StatusCode} {sw.ElapsedMilliseconds}ms q=[{Snip(question, 80)}] :: {Snip(json)}");
                 return (null, [], $"Grok answered {(int)res.StatusCode}: {Snip(json)}");
             }
             var text = ExtractText(json);
             var calls = ExtractToolCalls(json);
-            return (string.IsNullOrWhiteSpace(text) ? null : text.Trim(), calls, string.IsNullOrWhiteSpace(text) ? "The model returned no text." : null);
+            var empty = string.IsNullOrWhiteSpace(text);
+            FileLog($"OK {sw.ElapsedMilliseconds}ms tools={calls.Count} text={text?.Length ?? 0} q=[{Snip(question, 80)}]{(empty ? " :: NO TEXT " + Shape(json) : "")}");
+            return (empty ? null : text!.Trim(), calls, empty ? "The model returned no text." : null);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             log.LogWarning(ex, "Grok analyst unreachable");
+            FileLog($"UNREACHABLE q=[{Snip(question, 80)}] :: {ex.GetType().Name}: {ex.Message}");
             return (null, [], ex.Message);
         }
+    }
+
+    /// <summary>
+    /// One line per analyst call in logs/grok-yyyyMMdd.log: the console is not kept when the
+    /// API runs as a hidden process, and "the model returned no text" was invisible until a
+    /// store owner showed the screen. Never the key, never the answer.
+    /// </summary>
+    private static readonly object LogGate = new();
+    private static void FileLog(string line)
+    {
+        try
+        {
+            var dir = Path.Combine(AppContext.BaseDirectory, "logs");
+            Directory.CreateDirectory(dir);
+            lock (LogGate) System.IO.File.AppendAllText(Path.Combine(dir, $"grok-{DateTime.Now:yyyyMMdd}.log"), $"{DateTime.Now:HH:mm:ss} {line}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
+    private static string Snip(string s, int max)
+    {
+        var t = (s ?? "").Replace('\n', ' ').Replace('\r', ' ');
+        return t.Length > max ? t[..max] + "…" : t;
+    }
+
+    /// <summary>The response's status, incomplete reason and output item types - what to look at when there is no text.</summary>
+    private static string Shape(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            var status = root.TryGetProperty("status", out var st) ? st.ToString() : "?";
+            var why = root.TryGetProperty("incomplete_details", out var inc) ? inc.ToString() : "";
+            var types = root.TryGetProperty("output", out var output) && output.ValueKind == JsonValueKind.Array
+                ? string.Join(",", output.EnumerateArray().Select(i => i.TryGetProperty("type", out var t) ? t.GetString() : "?"))
+                : "no output[]";
+            return $"status={status} {why} items=[{types}]";
+        }
+        catch (JsonException) { return "unparseable"; }
     }
 
     private static string Snip(string json)
@@ -220,7 +267,10 @@ public sealed class GrokAssistant(IHttpClientFactory factory, IConfiguration con
         var sb = new StringBuilder();
         foreach (var item in output.EnumerateArray())
         {
-            if (item.TryGetProperty("type", out var t) && t.GetString() != "message") continue;
+            // Only "message" items carry the answer; reasoning items have no content[] and
+            // tool items carry theirs under other names, so reading every item's content[]
+            // text parts is both safe and more forgiving of a renamed item type.
+            if (item.TryGetProperty("type", out var t) && t.GetString() is "reasoning" or "mcp_call" or "mcp_list_tools" or "mcp_approval_request") continue;
             if (!item.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Array) continue;
             foreach (var part in content.EnumerateArray())
             {

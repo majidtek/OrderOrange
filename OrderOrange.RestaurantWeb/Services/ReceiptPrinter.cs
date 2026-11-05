@@ -19,5 +19,17 @@ public class ReceiptPrinter
     /// <summary>The Partner app's handler; in a browser there is none.</summary>
     public event Func<OrderDto, Task>? Fire;
 
+    /// <summary>
+    /// The Partner app's handler for a bill asked for by name ("print invoice 1339" to the
+    /// assistant): the bill again, on the cashier printer, whatever was printed before.
+    /// </summary>
+    public event Func<OrderDto, Task<string?>>? Reprint;
+
+    /// <summary>True in the Partner app, false in a browser, which cannot print.</summary>
+    public bool CanPrint => Fire is not null || Reprint is not null;
+
     public Task PrintAsync(OrderDto order) => Fire?.Invoke(order) ?? Task.CompletedTask;
+
+    /// <summary>The bill for one order, now, on request. Null when printed; otherwise why not.</summary>
+    public Task<string?> ReprintAsync(OrderDto order) => Reprint?.Invoke(order) ?? Task.FromResult<string?>(null);
 }

@@ -150,6 +150,7 @@
 
         State.Changed += OnSessionChanged;
         Printer.Fire += OnSettled;
+        Printer.Reprint += OnReprint;
         Engine.Changed += OnEngineChanged;
         Nav.LocationChanged += OnNavigated;
         Updates.Changed += OnEngineChanged;
@@ -201,6 +202,18 @@
         catch (Exception ex) { TillLog.Write($"session hand-over failed: {ex.Message}"); }
     });
 
+    /// <summary>A bill asked for by number through the assistant: on paper now, whatever was printed before.</summary>
+    private async Task<string?> OnReprint(OrderDto order)
+    {
+        try
+        {
+            var err = await Engine.ReprintReceiptAsync(order);
+            if (err is not null) TillLog.Write($"reprint #{order.Number}: {err}");
+            return err;
+        }
+        catch (Exception ex) { TillLog.Write($"reprint threw: {ex.Message}"); return ex.Message; }
+    }
+
     /// <summary>
     /// An invoice the portal settled: the bill first, at once, when the store prints direct -
     /// the customer is standing there - and then the kitchen ticket (the poll used to bring
@@ -230,6 +243,7 @@
 #endif
         State.Changed -= OnSessionChanged;
         Printer.Fire -= OnSettled;
+        Printer.Reprint -= OnReprint;
         Engine.Changed -= OnEngineChanged;
         Nav.LocationChanged -= OnNavigated;
         Updates.Changed -= OnEngineChanged;
