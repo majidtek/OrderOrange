@@ -52,7 +52,10 @@ public enum PaymentMethod
     CardOnDelivery = 1,
 
     /// <summary>Paid in the app with a saved card — TEST mode, no real charge.</summary>
-    CardOnline = 2
+    CardOnline = 2,
+
+    /// <summary>Paid by a phone bank transfer (mobile banking app) — settled at the till like cash.</summary>
+    MobileTransfer = 3
 }
 
 /// <summary>Talabat-style verticals — a store is a restaurant, grocery, pharmacy, florist or shop.</summary>

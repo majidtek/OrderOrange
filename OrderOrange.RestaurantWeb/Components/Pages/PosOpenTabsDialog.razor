@@ -74,6 +74,8 @@
                                                 @onclick="@(() => _payment = PaymentMethod.CashOnDelivery)">💵 @L["pos.cash"]</button>
                                         <button type="button" class="@(_payment == PaymentMethod.CardOnDelivery ? "on" : "")"
                                                 @onclick="@(() => _payment = PaymentMethod.CardOnDelivery)">💳 @L["pos.card"]</button>
+                                        <button type="button" class="@(_payment == PaymentMethod.MobileTransfer ? "on" : "")"
+                                                @onclick="@(() => _payment = PaymentMethod.MobileTransfer)">📲 @L["pos.transfer"]</button>
                                     </div>
                                 }
 

@@ -199,12 +199,14 @@
     {
         PaymentMethod.CardOnline => "ONLINE",
         PaymentMethod.CardOnDelivery => "CARD",
+        PaymentMethod.MobileTransfer => "TRANSFER",
         _ => "CASH",
     };
     private string PayAr => Order.PaymentMethod switch
     {
         PaymentMethod.CardOnline => "أونلاين",
         PaymentMethod.CardOnDelivery => "بطاقة",
+        PaymentMethod.MobileTransfer => "تحويل",
         _ => "نقداً",
     };
 

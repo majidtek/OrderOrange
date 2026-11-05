@@ -158,7 +158,7 @@ else
                             <small>
                                 @(active.IsPaid
                                     ? L["driver.paidOnline"]
-                                    : string.Format(L["driver.collect"], $"{Fmt.Money(active.Total)} · {L[active.PaymentMethod == PaymentMethod.CashOnDelivery ? "pay.CashOnDelivery" : "pay.CardOnDelivery"]}"))
+                                    : string.Format(L["driver.collect"], $"{Fmt.Money(active.Total)} · {Fmt.PaymentLabel(active.PaymentMethod, L)}"))
                             </small>
                         </span>
                     </button>

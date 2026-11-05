@@ -256,7 +256,7 @@
                 _messages.Add(new Msg { FromBot = false, Text = label });
                 var bits = parts[1].Split(':');
                 PosBotNlu.PayKind? pay = bits.Length > 1
-                    ? bits[1] == "card" ? PosBotNlu.PayKind.Card : PosBotNlu.PayKind.Cash
+                    ? bits[1] switch { "card" => PosBotNlu.PayKind.Card, "transfer" => PosBotNlu.PayKind.Transfer, _ => PosBotNlu.PayKind.Cash }
                     : null;
                 await CloseTableAsync(int.Parse(bits[0]), pay);
                 break;
@@ -714,7 +714,7 @@
             var busy = _tables.Where(t => t.IsOccupied).Take(6).ToArray();
             if (busy.Length == 0) { Bot(TT("pbot.nothingOpen")); return; }
             Bot(TT("pbot.whichClose"), busy
-                .Select(t => new Chip($"🍽️ {t.Name}", $"closetbl:{t.Id}{(pay is null ? "" : pay == PosBotNlu.PayKind.Cash ? ":cash" : ":card")}"))
+                .Select(t => new Chip($"🍽️ {t.Name}", $"closetbl:{t.Id}{(pay switch { null => "", PosBotNlu.PayKind.Cash => ":cash", PosBotNlu.PayKind.Card => ":card", _ => ":transfer" })}"))
                 .ToArray());
             return;
         }
@@ -740,7 +740,12 @@
             return;
         }
 
-        var method = pay == PosBotNlu.PayKind.Card ? PaymentMethod.CardOnDelivery : PaymentMethod.CashOnDelivery;
+        var method = pay switch
+        {
+            PosBotNlu.PayKind.Card => PaymentMethod.CardOnDelivery,
+            PosBotNlu.PayKind.Transfer => PaymentMethod.MobileTransfer,
+            _ => PaymentMethod.CashOnDelivery,
+        };
         var (order, error) = await Api.CloseTabAsync(tab.Id, new CloseTabRequest(method, MarkPaid: true));
         if (order is null) { Bot(error ?? L["common.saveFail"]); return; }
         await Printer.PrintAsync(order);

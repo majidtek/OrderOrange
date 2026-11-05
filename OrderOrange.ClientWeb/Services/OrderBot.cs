@@ -2044,6 +2044,7 @@ public sealed class OrderBot(ApiClient api, CartState cart, AppState state, Lang
     {
         PaymentMethod.CashOnDelivery => "💵",
         PaymentMethod.CardOnDelivery => "💳",
+        PaymentMethod.MobileTransfer => "📲",
         _ => "⚡",
     };
 
@@ -2051,6 +2052,7 @@ public sealed class OrderBot(ApiClient api, CartState cart, AppState state, Lang
     {
         PaymentMethod.CashOnDelivery => TT("pay.CashOnDelivery"),
         PaymentMethod.CardOnDelivery => TT("pay.CardOnDelivery"),
+        PaymentMethod.MobileTransfer => TT("pay.MobileTransfer"),
         _ => TT("checkout.payOnlineTest"),
     };
 

@@ -65,7 +65,8 @@ public static class SalesReport
             Credit: live.Where(r => !r.IsPaid).Sum(r => r.Total),
             Subtotal: live.Sum(r => r.Subtotal),
             Cash: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.CashOnDelivery).Sum(r => r.Total),
-            Card: live.Where(r => r.IsPaid && r.PaymentMethod != PaymentMethod.CashOnDelivery).Sum(r => r.Total));
+            Card: live.Where(r => r.IsPaid && r.PaymentMethod is PaymentMethod.CardOnDelivery or PaymentMethod.CardOnline).Sum(r => r.Total),
+            Transfer: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.MobileTransfer).Sum(r => r.Total));
 
         return new DailyInvoicesDto(summary, rows.Select(r => new InvoiceRowDto(
             r.Id, r.Number, r.PlacedAt, r.Total, r.Status.ToString(), r.TableName,

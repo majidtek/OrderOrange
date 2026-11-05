@@ -304,7 +304,8 @@ public record DailyInvoicesSummaryDto(
     decimal Credit = 0,
     decimal Subtotal = 0,
     decimal Cash = 0,
-    decimal Card = 0);
+    decimal Card = 0,
+    decimal Transfer = 0);
 
 /// <summary>One dish in the period: how many were sold and for how much (live invoices only).</summary>
 public record SalesItemDto(string Name, int Quantity, decimal Amount);

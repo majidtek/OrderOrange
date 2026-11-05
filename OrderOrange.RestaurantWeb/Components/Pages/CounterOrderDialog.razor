@@ -81,6 +81,7 @@
                        Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3">
                 <MudSelectItem T="PaymentMethod" Value="PaymentMethod.CashOnDelivery">💵 @L["pay.CashOnDelivery"]</MudSelectItem>
                 <MudSelectItem T="PaymentMethod" Value="PaymentMethod.CardOnDelivery">💳 @L["pay.CardOnDelivery"]</MudSelectItem>
+                <MudSelectItem T="PaymentMethod" Value="PaymentMethod.MobileTransfer">📲 @L["pay.MobileTransfer"]</MudSelectItem>
             </MudSelect>
 
             <MudCheckBox @bind-Value="_markPaid" Color="Color.Primary" Dense="true" Class="mb-2"

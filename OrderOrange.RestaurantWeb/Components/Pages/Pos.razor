@@ -245,6 +245,8 @@ else if (_menu is not null)
                         @onclick="@(() => _payment = PaymentMethod.CashOnDelivery)">💵 @L["pos.cash"]</button>
                 <button type="button" class="@(_payment == PaymentMethod.CardOnDelivery ? "on" : "")"
                         @onclick="@(() => _payment = PaymentMethod.CardOnDelivery)">💳 @L["pos.card"]</button>
+                <button type="button" class="@(_payment == PaymentMethod.MobileTransfer ? "on" : "")"
+                        @onclick="@(() => _payment = PaymentMethod.MobileTransfer)">📲 @L["pos.transfer"]</button>
             </div>
 
             @* Card payment: hand the amount to the till app so the cashier reads it off
@@ -358,7 +360,7 @@ else if (_menu is not null)
                 <div><kbd>O</kbd> <kbd>F8</kbd><span>@L["pos.hk.tabs"]</span></div>
                 <div><kbd>F2</kbd><span>@L["pos.hk.save"]</span></div>
                 <div><kbd>P</kbd><span>@L["pos.hk.pay"]</span></div>
-                <div><kbd>F9</kbd> / <kbd>F10</kbd><span>@L["pos.hk.payKind"]</span></div>
+                <div><kbd>F9</kbd> / <kbd>F10</kbd> / <kbd>F11</kbd><span>@L["pos.hk.payKind"]</span></div>
                 <div><kbd>B</kbd><span>@L["pos.hk.till"]</span></div>
                 <div><kbd>+</kbd> / <kbd>−</kbd><span>@L["pos.hk.qty"]</span></div>
                 <div><kbd>N</kbd><span>@L["pos.hk.counter"]</span></div>
@@ -653,7 +655,7 @@ else if (_menu is not null)
 
     /// <summary>
     /// The keyboard IS the till: F2 settles, F4 parks, F6 seats, F7 names,
-    /// F8 opens the parked bills, F9/F10 choose the money.
+    /// F8 opens the parked bills, F9/F10/F11 choose the money.
     /// </summary>
     [JSInvokable]
     public async Task OnHotkey(string key)
@@ -691,6 +693,9 @@ else if (_menu is not null)
                     break;
                 case "F10":
                     _payment = PaymentMethod.CardOnDelivery;
+                    break;
+                case "F11":
+                    _payment = PaymentMethod.MobileTransfer;
                     break;
                 case "p":
                     if (!_busy && (SavedLines.Count > 0 || _pending.Count > 0)) await Pay();
@@ -761,7 +766,7 @@ else if (_menu is not null)
         try
         {
             await JS.InvokeVoidAsync("mfKeys.bind", _keysRef,
-                new[] { "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10",
+                new[] { "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10", "F11",
                         "s", "t", "c", "o", "p", "b", "n", "f", "k", "+", "-", "?", "/", "Escape",
                         "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
                         "۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹" });

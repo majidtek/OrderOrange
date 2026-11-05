@@ -250,9 +250,9 @@ public static class HtmlReceipt
     private static string TypeIcon(OrderDto o) => IsDineIn(o) ? "\U0001F37D️" : IsCounter(o) ? "\U0001F9FE" : IsDelivery(o) ? "\U0001F6F5" : "\U0001F3EA";
 
     private static string PayEn(OrderDto o) => o.PaymentMethod switch
-    { PaymentMethod.CardOnline => "ONLINE", PaymentMethod.CardOnDelivery => "CARD", _ => "CASH" };
+    { PaymentMethod.CardOnline => "ONLINE", PaymentMethod.CardOnDelivery => "CARD", PaymentMethod.MobileTransfer => "TRANSFER", _ => "CASH" };
     private static string PayAr(OrderDto o) => o.PaymentMethod switch
-    { PaymentMethod.CardOnline => "أونلاين", PaymentMethod.CardOnDelivery => "بطاقة", _ => "نقداً" };
+    { PaymentMethod.CardOnline => "أونلاين", PaymentMethod.CardOnDelivery => "بطاقة", PaymentMethod.MobileTransfer => "تحويل", _ => "نقداً" };
 
     private static string QrCaption(ReceiptDesignDto d) => !string.IsNullOrWhiteSpace(d.QrCaption)
         ? d.QrCaption! : d.QrMode == "verify" ? "Scan to verify this bill" : "Scan me";

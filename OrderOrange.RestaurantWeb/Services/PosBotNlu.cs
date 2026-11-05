@@ -246,7 +246,7 @@ public static partial class PosBotNlu
         Greeting, Thanks, Menu, MakeReservation, TopItems
     }
 
-    public enum PayKind { Cash, Card }
+    public enum PayKind { Cash, Card, Transfer }
 
     // Command stems are matched fuzzily (TokenLike): conjugations ("ببندم", "افتحي"),
     // glue ("بازکن") and one-letter typos all land on the verb.
@@ -435,6 +435,14 @@ public static partial class PosBotNlu
         {
             "کارت", "card", "بطاقة", "بطاقه", "بالبطاقة", "kart", "kartla", "tarjeta", "карта", "картой",
             "carte", "kreditkarte", "cartão", "cartao", "credito", "कार्ड", "刷卡", "カード",
+        }.Select(Fold).ToHashSet(StringComparer.Ordinal);
+
+    private static readonly HashSet<string> TransferWords =
+        new[]
+        {
+            "transfer", "تحويل", "حوالة", "حواله", "انتقال", "انتقالی", "ٹرانسفر", "ट्रांसफर", "ट्रांसफ़र", "havale",
+            "überweisung", "uberweisung", "virement", "transferencia", "bonifico", "transferência", "перевод", "переводом",
+            "送金", "转账", "轉賬",
         }.Select(Fold).ToHashSet(StringComparer.Ordinal);
 
     // ────────────── fuzzy keyword matching: typos and glue are the normal case ──────────────
@@ -993,12 +1001,13 @@ public static partial class PosBotNlu
 
     private static bool ExtractsRealTable(string raw) => ExtractTable(raw).Table is not null;
 
-    /// <summary>Cash or card, if the sentence says so.</summary>
+    /// <summary>Cash, card or mobile transfer, if the sentence says so.</summary>
     public static PayKind? DetectPay(string raw)
     {
         var tokens = Fold(raw).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (tokens.Any(CashWords.Contains)) return PayKind.Cash;
         if (tokens.Any(CardWords.Contains)) return PayKind.Card;
+        if (tokens.Any(TransferWords.Contains)) return PayKind.Transfer;
         return null;
     }
 
