@@ -20,7 +20,7 @@
             <div style="position: absolute; top: 10px; inset-inline-end: 10px;">
                 <LanguageMenu Compact="true" />
             </div>
-            @if (OnClose.HasDelegate)
+            @if (OnClose.HasDelegate && !_phoneStep)
             {
                 @* Inside the card, opposite the language menu — a viewport-corner button
                    would sit on top of the card on a phone. *@
@@ -59,9 +59,11 @@
 
             @if (_phoneStep)
             {
-                @* Signed in, but the account has no phone the store could ring: email-code
-                   and Google sign-ins create one without (Majed 2026-10-29: "when user do
-                   login by email there is no phone asking"). One step, then the app. *@
+                @* The account has no phone the store could ring: email-code and Google
+                   sign-ins create one without (Majed 2026-10-29: "when user do login by
+                   email there is no phone asking"). Nothing is signed in or stored until
+                   the phone is saved, so closing, reloading or leaving does not get past
+                   it (Majed 2026-11-05: "also have to enter phone number"). *@
                 <MudText Typo="Typo.subtitle1" Class="mb-1">@Lang["auth.phoneStep"]</MudText>
                 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">@Lang["checkout.phoneHint"]</MudText>
                 <div class="mb-3">
@@ -1072,39 +1074,45 @@
             _error = string.IsNullOrEmpty(WrongRoleMessage) ? Lang["common.wrongApp"] : WrongRoleMessage;
             return;
         }
-        State.SignIn(user);
         // No phone the store could ring (email code and Google create the account with
-        // none; old accounts may hold a word there): ask for one before the app opens.
+        // none; old accounts may hold a word there): ask for one BEFORE the session goes
+        // into State — a signed-in session would be mirrored to storage and the step
+        // could be closed or reloaded away.
         if (!HasUsablePhone(user.Phone))
         {
-            _pendingName = user.FullName;
+            _pendingUser = user;
             _phone = "";
             _error = null;
             _phoneStep = true;
             StateHasChanged();
             return;
         }
+        State.SignIn(user);
         if (OnSignedIn.HasDelegate) await OnSignedIn.InvokeAsync();
     }
 
     private bool _phoneStep;
-    private string _pendingName = "";
+    /// <summary>The sign-in waiting on its phone number — in State only once that is saved.</summary>
+    private LoginResponse? _pendingUser;
 
     /// <summary>At least six digits: a word saved in the phone box does not count.</summary>
     private static bool HasUsablePhone(string? phone) => (phone ?? "").Count(char.IsDigit) >= 6;
 
-    /// <summary>The phone step after a sign-in: save it on the profile, then let the app open.</summary>
+    /// <summary>The phone step of a sign-in: save it on the profile, THEN sign the session in.</summary>
     private async Task SavePhone()
     {
+        if (_pendingUser is not { } user) { _phoneStep = false; return; }
         if (!HasUsablePhone(_phone)) { _error = Lang["auth.needPhone"]; return; }
         _busy = true; _error = null;
         try
         {
-            var name = string.IsNullOrWhiteSpace(_pendingName) ? State.FullName : _pendingName;
-            var (ok, error) = await Api.UpdateProfileAsync(new UpdateProfileRequest(name, _phone.Trim()));
+            var phone = _phone.Trim();
+            var name = string.IsNullOrWhiteSpace(user.FullName) ? user.Email : user.FullName;
+            var (ok, error) = await Api.UpdateProfileAsync(new UpdateProfileRequest(name, phone), user.Token);
             if (!ok) { _error = error ?? Lang["common.wentWrong"]; return; }
-            State.UpdateProfile(name, _phone.Trim());
+            _pendingUser = null;
             _phoneStep = false;
+            State.SignIn(user with { FullName = name, Phone = phone });
             if (OnSignedIn.HasDelegate) await OnSignedIn.InvokeAsync();
         }
         finally { _busy = false; }

@@ -268,6 +268,23 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
         catch (Exception ex) when (ex is HttpRequestException or JsonException) { return (null, lang["common.noServer"]); }
     }
 
+    /// <summary>
+    /// The phone step of a sign-in: the account exists but the session is deliberately not
+    /// in State yet (nothing signed in, nothing stored), so the token rides on the call.
+    /// </summary>
+    public async Task<(bool ok, string? error)> UpdateProfileAsync(UpdateProfileRequest req, string token)
+    {
+        try
+        {
+            using var msg = new HttpRequestMessage(HttpMethod.Put, "api/auth/profile") { Content = JsonContent.Create(req) };
+            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var res = await http.SendAsync(msg);
+            return res.IsSuccessStatusCode ? (true, null) : (false, await SafeReadError(res));
+        }
+        catch (TaskCanceledException) { return (false, lang["common.timedOut"]); }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return (false, lang["common.noServer"]); }
+    }
+
     /// <summary>The app's half: the code the browser handed back plus the app's own verifier → a session.</summary>
     public Task<(LoginResponse? user, string? error)> AppHandoffRedeemAsync(string code, string verifier) =>
         PostForAsync<LoginResponse>("api/auth/app-handoff/redeem", new AppHandoffRedeemRequest(code, verifier), authCall: true);
