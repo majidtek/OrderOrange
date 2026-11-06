@@ -572,9 +572,10 @@
     private DateTime _grokDownUntil = DateTime.MinValue;
 
     /// <summary>
-    /// One turn through Grok with this store's MCP tools. The answer is printed as the
-    /// bot's line; every tool it used is listed underneath as a row, so a number can be
-    /// checked and an action (open sign, sold-out) is visible. False = unavailable.
+    /// One turn through Grok with this store's MCP tools. Only the answer is printed as
+    /// the bot's line: the tools it called (list_orders, get_order … with their JSON) used
+    /// to be listed underneath, which read as noise (Majed 2026-11-06: "ai chat bot show"
+    /// with a screenshot of those rows). False = unavailable.
     /// </summary>
     private async Task<bool> TryGrokAsync(string raw)
     {
@@ -594,16 +595,7 @@
             return false;
         }
         _answeredBy = "grok";
-        _messages.Add(new Msg
-        {
-            FromBot = true,
-            Text = reply.Answer.Trim(),
-            Rows = reply.ToolCalls.Select(c => new Row(
-                c.Error ? "⚠️" : "🔧",
-                c.Tool,
-                c.Arguments.Length > 90 ? c.Arguments[..90] + "…" : c.Arguments,
-                c.Error ? L["common.error"] : $"{reply.ElapsedMs / 1000.0:0.0}s")).ToList(),
-        });
+        _messages.Add(new Msg { FromBot = true, Text = reply.Answer.Trim() });
         return true;
     }
 
