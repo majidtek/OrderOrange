@@ -35,8 +35,8 @@
 
     <ApplicationTitle>OrderOrange Partner</ApplicationTitle>
     <ApplicationId>com.orderorange.partner</ApplicationId>
-    <ApplicationDisplayVersion>1.2.18</ApplicationDisplayVersion>
-    <ApplicationVersion>25</ApplicationVersion>
+    <ApplicationDisplayVersion>1.2.19</ApplicationDisplayVersion>
+    <ApplicationVersion>26</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>

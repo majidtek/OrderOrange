@@ -1094,6 +1094,18 @@ public static partial class PosBotNlu
             // "میز شماره ۵": the label points one token further along.
             if (NumberLabelWords.Contains(tokens[j]) && j + 1 < tokens.Count) j++;
             var value = tokens[j];
+            // "table T1" / "mesa A3": folding splits a letter/digit seam, so the name
+            // arrives as "t" + "1". Short letters followed by a number are ONE name;
+            // otherwise the table was "t" and the 1 leaked into the dish (Rubens,
+            // 2026-10-31: "2 Beefy balls - Boulettes Table T1" → "did you mean
+            // 'beefy balls boulettes 1'"). Joined before the keyword test: "a" alone
+            // is an article, "a3" is a table.
+            if (value.Length <= 3 && value.All(char.IsLetter) && j + 1 < tokens.Count
+                && tokens[j + 1].All(char.IsDigit))
+            {
+                value += tokens[j + 1];
+                j++;
+            }
             // Plural markers, sentence glue and keywords can't be a table's name.
             // States are matched by STEM, not exact word: "میزها خالین" describes the
             // floor, so "خالین" must not become a table called "خالین".

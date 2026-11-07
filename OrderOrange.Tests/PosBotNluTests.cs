@@ -41,6 +41,29 @@ public class PosBotNluTests
     public void No_table_means_null(string text) =>
         Assert.Null(PosBotNlu.ExtractTable(text).Table);
 
+    // Rubens, 2026-10-31: "2 Beefy balls - Boulettes Table T1" came back as "did you
+    // mean 'beefy balls boulettes 1'" — folding had split T1 into "t" and "1".
+    [Theory]
+    [InlineData("2 Beefy balls - Boulettes Table T1", "t1", "2 beefy balls boulettes")]
+    [InlineData("dos pizzas mesa A3", "a3", "dos pizzas")]
+    [InlineData("close table 4 card", "4", "close card")]
+    public void Lettered_table_names_stay_whole(string text, string table, string rest)
+    {
+        var (found, remainder) = PosBotNlu.ExtractTable(text);
+        Assert.Equal(table, found);
+        Assert.Equal(rest, remainder);
+    }
+
+    [Fact]
+    public void Lettered_table_keeps_the_dish_clean()
+    {
+        var command = PosBotNlu.Parse("2 Beefy balls - Boulettes Table T1");
+        Assert.Equal("t1", command.Table);
+        var want = Assert.Single(command.Items);
+        Assert.Equal(2, want.Qty);
+        Assert.Equal("beefy balls boulettes", want.Query);
+    }
+
     [Fact]
     public void Table_word_and_filler_leave_the_dish_query()
     {
