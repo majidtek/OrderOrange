@@ -681,7 +681,8 @@ public class AdminController(AppDbContext db, ChatStore chat, CatalogStore catal
             var (rating, ratingCount) = ratings.GetValueOrDefault(r.Id);
             return new AdminRestaurantDto(r.Id, r.Name, r.LogoEmoji, r.Cuisine.Name, r.Area,
                 r.Owner.FullName, r.Owner.Email, r.IsApproved, r.IsOpen, r.CommissionPercent,
-                rating, ratingCount, orders, revenue, r.OwnerUserId, r.SuggestedOrder);
+                rating, ratingCount, orders, revenue, r.OwnerUserId, r.SuggestedOrder,
+                r.Owner.Phone, r.Phone);
         }).ToList();
     }
 

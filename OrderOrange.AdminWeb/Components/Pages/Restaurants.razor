@@ -184,12 +184,19 @@
                     <div>
                         <MudText Typo="Typo.body2"><b>@context.Name</b></MudText>
                         <MudText Typo="Typo.caption" Color="Color.Secondary">@L.Data("cuisine", context.Cuisine)</MudText>
+                        @if (!string.IsNullOrWhiteSpace(context.StorePhone))
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">📞 @context.StorePhone</MudText>
+                        }
                     </div>
                 </div>
             </MudTd>
             <MudTd>
                 <MudText Typo="Typo.body2">@context.OwnerName</MudText>
                 <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">@context.OwnerEmail</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">
+                    📱 @(string.IsNullOrWhiteSpace(context.OwnerPhone) ? "—" : context.OwnerPhone)
+                </MudText>
             </MudTd>
             <MudTd>@context.Area</MudTd>
             <MudTd>@(context.RatingCount > 0 ? $"{context.Rating:0.0} ★ ({context.RatingCount})" : "—")</MudTd>

@@ -72,7 +72,11 @@ public record AdminRestaurantDto(
     // Needed by "open as partner" — impersonation is minted against the USER, not the store.
     int OwnerUserId = 0,
     // Position in the customer home's "Suggested" strip; null = not featured.
-    int? SuggestedOrder = null);
+    int? SuggestedOrder = null,
+    // The owner's account phone and the store's public phone — the admin list shows
+    // both so a store can be rung without opening it (Majed 2026-11-07).
+    string OwnerPhone = "",
+    string StorePhone = "");
 
 /// <summary>One row of the admin panel's "Suggested strip" panel, in running order.</summary>
 public record AdminSuggestedDto(int Id, string Name, string LogoEmoji, bool IsApproved, string? LogoPhoto = null, string? Area = null);
