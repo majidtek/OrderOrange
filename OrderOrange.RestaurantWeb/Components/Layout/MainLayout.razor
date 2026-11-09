@@ -77,9 +77,8 @@
             </div>
         }
         <CommandPalette @ref="_palette" />
-        @* The assistant now lives in the layout rather than on the dashboard, so the
-           app-bar spark and its floating button reach it from every page. *@
-        <PosBot @ref="_bot" />
+        @* The order assistant (PosBot) used to sit here with a spark in the app bar;
+           Majed 2026-11-09: "from partner remove ai chatbot". *@
         <MudLayout>
             <MudAppBar Elevation="0" Class="mf-appbar mf-appbar-partner">
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
@@ -158,13 +157,6 @@
                 </button>
                 <MudIconButton Icon="@Icons.Material.Filled.Search" Class="d-flex d-md-none"
                                OnClick="@(() => _palette?.Open())" />
-                @* The spark: the order assistant, reachable from the bar as well as from
-                   its floating button. Same component either way — one conversation, not
-                   two that forget each other. *@
-                <button type="button" class="oo-spark" @onclick="OpenBot"
-                        title="@Lang["pbot.name"]" aria-label="@Lang["pbot.name"]">
-                    <MudIcon Icon="@Icons.Material.Filled.AutoAwesome" />
-                </button>
                 @* Fullscreen toggle — plain onclick so the browser keeps the gesture. *@
                 @* Hidden on phones (the bar ran out of room and pushed the language and account
                    buttons off the edge); the account menu carries it there instead. *@
@@ -560,9 +552,7 @@
         roles.Contains(string.IsNullOrEmpty(State.StoreRole) ? "owner" : State.StoreRole);
 
     private CommandPalette? _palette;
-    private PosBot? _bot;
 
-    private Task OpenBot() => _bot?.OpenAsync() ?? Task.CompletedTask;
 
     // The drawer is an accordion: at most one group open, opening one closes the rest.
     private string? _openGroup;
