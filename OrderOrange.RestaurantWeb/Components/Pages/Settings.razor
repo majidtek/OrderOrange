@@ -133,40 +133,8 @@ else
                             }
                         </MudPaper>
 
-                        @* ---------- The Windows till ----------
-                           Majed 2026-10-02: "in partner add WPF download link". The desktop till
-                           (LocalHandler) prints receipts and kitchen tickets and runs the counter
-                           offline-tolerant; it updates itself from api/till afterwards, so this is
-                           the one download a shop ever makes. *@
-                        <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mt-4 st-till">
-                            <div class="d-flex align-center" style="gap: 12px;">
-                                <MudIcon Icon="@Icons.Material.Filled.DesktopWindows" Color="Color.Primary" Style="font-size: 34px;" />
-                                <div class="flex-grow-1">
-                                    <MudText Typo="Typo.h6" Class="mb-0">@L["till.title"]</MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@L["till.sub"]</MudText>
-                                </div>
-                            </div>
-                            <div class="d-flex flex-wrap align-center mt-4" style="gap: 10px;">
-                                @* The installer when one is published (one file, installs itself); the zip otherwise. *@
-                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download"
-                                           Href="@($"{Api.ApiBase}/api/till/{(_till?.Setup is { Length: > 0 } ? "setup" : "download")}")" Target="_blank" Disabled="@(_till is null)">
-                                    @L["till.download"]
-                                </MudButton>
-                                @if (_till is not null)
-                                {
-                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Default" Class="mf-ltr">
-                                        @string.Format(L["till.version"], _till.Version)
-                                    </MudChip>
-                                }
-                            </div>
-                            @if (_till?.Notes is { Length: > 0 } notes)
-                            {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-3">
-                                    <b>@L["till.notes"]:</b> @notes
-                                </MudText>
-                            }
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L[_till?.Setup is { Length: > 0 } ? "till.reqsSetup" : "till.reqs"]</MudText>
-                        </MudPaper>
+                        @* The separate Windows till (WPF LocalHandler) download card used to sit here;
+                           Majed 2026-11-10: "we do not need this" — the Partner app below replaced it. *@
 
                         @* ---------- The OrderOrange Partner app ----------
                            Majed 2026-10-20: "make it downloadable for windows and android" and "remove
@@ -541,7 +509,6 @@ else
                     [CascadingParameter] private Layout.MainLayout? Shell { get; set; }
 
                     private MyRestaurantDto? _restaurant;
-                    private TillVersionDto? _till;          // the Windows till release on offer
                     private TillVersionDto? _appAndroid;    // the OrderOrange Partner app for Android (APK) on offer
                     private TillVersionDto? _appWindows;    // … and for Windows (zip)
                     private List<RestaurantPhotoDto>? _photos;
@@ -831,7 +798,6 @@ else
                                                                         protected override async Task OnInitializedAsync()
                                                                         {
                                                                             _cuisines = await Api.GetCuisinesAsync();
-                                                                            _till = await Api.GetTillVersionAsync();
                                                                             if (!HostInfo.IsNativeApp)
                                                                             {
                                                                                 _appAndroid = await Api.GetPartnerAppVersionAsync("android");
