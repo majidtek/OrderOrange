@@ -702,14 +702,26 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
 
     // ---------- Restaurant ----------
 
+    /// <summary>
+    /// The live board: this store's unfinished orders from the last three days, plus anything
+    /// scheduled for today or later. Bounded on purpose (2026-11-11): the board used to return
+    /// every order that was never moved past Pending/Ready since the store joined, and the
+    /// tills poll it every few seconds — one busy store's board took 10–40 s per call, kept
+    /// the API at two thirds of a core and made the partner app report the server as down.
+    /// </summary>
     [HttpGet("restaurant/board")]
     [Authorize(Roles = "RestaurantOwner")]
-    public async Task<List<OrderDto>> RestaurantBoard() =>
-        (await FullOrders()
+    public async Task<List<OrderDto>> RestaurantBoard()
+    {
+        var since = DateTime.Today.AddDays(-2);
+        var today = DateTime.Today;
+        return (await FullOrders()
             .Where(o => o.RestaurantId == CurrentRestaurantId && o.Status != OrderStatus.Delivered
-                        && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Rejected)
+                        && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Rejected
+                        && (o.PlacedAt >= since || (o.ScheduledFor != null && o.ScheduledFor >= today)))
             .OrderBy(o => o.PlacedAt).ToListAsync())
         .Select(o => o.ToDto()).ToList();
+    }
 
     /// <summary>
     /// Long poll for the shop's tills: answers the moment anything about this store's orders
