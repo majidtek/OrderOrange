@@ -76,12 +76,15 @@
         @if (_step == 2)
         {
             <MudButton Variant="Variant.Text" OnClick="@(() => { _step = 1; _error = null; Dialog.StateHasChanged(); })" Class="ma-2" Disabled="_busy">@L["common.back"]</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || !_names.ContainsKey("en") || _cuisineId == 0)"
+            @* Always clickable: a greyed-out Finish with no word about why left owners stuck
+               (Majed 2026-11-15: "user can click on finish but show error message"). The click
+               names the missing piece — name or category — in the alert above. *@
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
                        OnClick="SaveBasics" Class="ma-2" StartIcon="@Icons.Material.Filled.Check">@L["region.finish"]</MudButton>
         }
         else
         {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || _country is null || string.IsNullOrWhiteSpace(_currency))"
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
                        OnClick="Save" Class="ma-2" EndIcon="@Icons.Material.Filled.ArrowForward">@L["region.save"]</MudButton>
         }
     </DialogActions>
@@ -187,7 +190,8 @@
 
     private async Task Save()
     {
-        if (_country is null || string.IsNullOrWhiteSpace(_currency)) return;
+        if (_country is null) { _error = L["region.needCountry"]; return; }
+        if (string.IsNullOrWhiteSpace(_currency)) { _error = L["region.needCurrency"]; return; }
         _busy = true;
         _error = null;
         var (ok, error) = await Api.SetMyRegionAsync(new RegionRequest(_country.Code, _currency, _timeZone, _dateFormat, _timeFormat));

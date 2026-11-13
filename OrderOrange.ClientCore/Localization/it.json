@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "I dati della tua attività",
     "region.detailsSub":  "Il nome della tua attività e i numeri che i clienti possono chiamare. Entrambi i numeri sono facoltativi.",
     "region.finish":  "Fine",
+    "region.needCountry":  "Scegli prima il tuo paese.",
+    "region.needCurrency":  "Scegli una valuta o digita il tuo simbolo.",
     "qorder.title":  "Ordine da ritirare",
     "qorder.plate":  "Targa dell'auto",
     "qorder.plateHint":  "Aspetti in auto? Inserisci la targa e ti portiamo l'ordine.",

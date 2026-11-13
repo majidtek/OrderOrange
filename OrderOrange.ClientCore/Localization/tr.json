@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "İşletme bilgileriniz",
     "region.detailsSub":  "İşletmenizin adı ve müşterilerin arayabileceği numaralar. İki numara da isteğe bağlıdır.",
     "region.finish":  "Bitir",
+    "region.needCountry":  "Önce ülkenizi seçin.",
+    "region.needCurrency":  "Bir para birimi seçin veya kendi simgenizi yazın.",
     "qorder.title":  "Gel-al siparişi",
     "qorder.plate":  "Araç plakası",
     "qorder.plateHint":  "Arabada mı bekliyorsunuz? Plakayı yazın, siparişi size getirelim.",

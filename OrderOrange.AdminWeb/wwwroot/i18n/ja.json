@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "お店の情報",
     "region.detailsSub":  "お店の名前と、お客様が電話できる番号です。番号はどちらも任意です。",
     "region.finish":  "完了",
+    "region.needCountry":  "まず国を選んでください。",
+    "region.needCurrency":  "通貨を選ぶか、独自の記号を入力してください。",
     "qorder.title":  "持ち帰り注文",
     "qorder.plate":  "車のナンバー",
     "qorder.plateHint":  "車でお待ちですか？ナンバーを入力すると、注文をお車までお持ちします。",

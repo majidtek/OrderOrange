@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "Os dados do seu negócio",
     "region.detailsSub":  "O nome do seu negócio e os números para os quais os clientes podem ligar. Ambos os números são opcionais.",
     "region.finish":  "Concluir",
+    "region.needCountry":  "Escolha primeiro o seu país.",
+    "region.needCurrency":  "Escolha uma moeda ou digite o seu próprio símbolo.",
     "qorder.title":  "Pedido para levantar",
     "qorder.plate":  "Matrícula do carro",
     "qorder.plateHint":  "À espera no carro? Indique a matrícula e levamos o pedido até si.",

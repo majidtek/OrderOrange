@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "您的商家信息",
     "region.detailsSub":  "商家名称以及顾客可以拨打的号码。两个号码均为可选。",
     "region.finish":  "完成",
+    "region.needCountry":  "请先选择国家。",
+    "region.needCurrency":  "请选择货币或输入自己的符号。",
     "qorder.title":  "自取订单",
     "qorder.plate":  "车牌号码",
     "qorder.plateHint":  "在车里等候？填写车牌，我们把订单送到您车旁。",

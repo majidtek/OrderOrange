@@ -4962,6 +4962,8 @@
     "region.detailsTitle":  "تفاصيل نشاطك التجاري",
     "region.detailsSub":  "اسم نشاطك التجاري والأرقام التي يمكن للعملاء الاتصال بها. كلا الرقمين اختياري.",
     "region.finish":  "إنهاء",
+    "region.needCountry":  "اختر بلدك أولاً.",
+    "region.needCurrency":  "اختر عملة أو اكتب رمزك الخاص.",
     "qorder.title":  "طلب للاستلام",
     "qorder.plate":  "رقم لوحة السيارة",
     "qorder.plateHint":  "تنتظر في سيارتك؟ أضف رقم اللوحة وسنحضر الطلب إليك.",

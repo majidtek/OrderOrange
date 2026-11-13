@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "Les informations de votre commerce",
     "region.detailsSub":  "Le nom de votre commerce et les numéros que les clients peuvent appeler. Les deux numéros sont facultatifs.",
     "region.finish":  "Terminer",
+    "region.needCountry":  "Choisissez d\u0027abord votre pays.",
+    "region.needCurrency":  "Choisissez une devise ou saisissez votre propre symbole.",
     "qorder.title":  "Commande à emporter",
     "qorder.plate":  "Plaque d'immatriculation",
     "qorder.plateHint":  "Vous attendez dans votre voiture ? Indiquez la plaque et nous vous apportons la commande.",

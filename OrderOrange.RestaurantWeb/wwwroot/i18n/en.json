@@ -3869,6 +3869,8 @@
     "region.detailsTitle":  "Your business details",
     "region.detailsSub":  "Your business name and the numbers customers can call. Both numbers are optional.",
     "region.finish":  "Finish",
+    "region.needCountry":  "Choose your country first.",
+    "region.needCurrency":  "Choose a currency or type your own symbol.",
     "qorder.title":  "Order for pickup",
     "qorder.plate":  "Car plate number",
     "qorder.plateHint":  "Waiting in your car? Add the plate and we bring the order out to you.",
