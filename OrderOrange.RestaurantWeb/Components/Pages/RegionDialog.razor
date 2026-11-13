@@ -1,6 +1,7 @@
 @inject ApiClient Api
 @inject LanguageService L
 @inject IJSRuntime JS
+@inject IDialogService Dialogs
 
 @* "Where is your business?" — asked once, right after a business is opened (Majed
    2026-10-02: "after registration show dialog to select country and currency"). The
@@ -78,7 +79,8 @@
             <MudButton Variant="Variant.Text" OnClick="@(() => { _step = 1; _error = null; Dialog.StateHasChanged(); })" Class="ma-2" Disabled="_busy">@L["common.back"]</MudButton>
             @* Always clickable: a greyed-out Finish with no word about why left owners stuck
                (Majed 2026-11-15: "user can click on finish but show error message"). The click
-               names the missing piece — name or category — in the alert above. *@
+               names the missing piece — name or category — in a message box (his follow-up:
+               "in message box"); only a refusal from the server stays in the alert above. *@
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy"
                        OnClick="SaveBasics" Class="ma-2" StartIcon="@Icons.Material.Filled.Check">@L["region.finish"]</MudButton>
         }
@@ -190,8 +192,8 @@
 
     private async Task Save()
     {
-        if (_country is null) { _error = L["region.needCountry"]; return; }
-        if (string.IsNullOrWhiteSpace(_currency)) { _error = L["region.needCurrency"]; return; }
+        if (_country is null) { await Tell(L["region.country"], L["region.needCountry"]); return; }
+        if (string.IsNullOrWhiteSpace(_currency)) { await Tell(L["region.currency"], L["region.needCurrency"]); return; }
         _busy = true;
         _error = null;
         var (ok, error) = await Api.SetMyRegionAsync(new RegionRequest(_country.Code, _currency, _timeZone, _dateFormat, _timeFormat));
@@ -207,13 +209,20 @@
 
     private async Task SaveBasics()
     {
-        if (!_names.ContainsKey("en")) { _error = L["nm.needEn"]; return; }
-        if (_cuisineId == 0) { _error = L["region.pickCategory"]; return; }
+        if (!_names.ContainsKey("en")) { await Tell(L["partner.storeName"], L["nm.needEn"]); return; }
+        if (_cuisineId == 0) { await Tell(L["w.category"], L["region.pickCategory"]); return; }
         _busy = true;
         _error = null;
         var (ok, error) = await Api.SetMyBasicsAsync(new StoreBasicsRequest(_names, _mobile, _phone, _cuisineId));
         _busy = false;
         if (!ok) { _error = error ?? L["common.updateFail"]; return; }
         Dialog.Close(DialogResult.Ok(true));
+    }
+
+    /// <summary>A missing answer is said in a message box on top of this dialog, titled by the field.</summary>
+    private async Task Tell(string title, string message)
+    {
+        _error = null;
+        await Dialogs.ShowMessageBox(title, message, yesText: L["common.close"]);
     }
 }
