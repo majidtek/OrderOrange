@@ -368,7 +368,7 @@ public class AuthController(
                     Description = "",
                     Area = "",
                     Phone = "",
-                    IsOpen = false,
+                    IsOpen = true,     // a new business starts OPEN (Majed 2026-11-15: "by default partner is open not close"); the owner closes it from the dashboard
                     IsApproved = true,    // live at once (Majed 2026-10-16: "after registering automatically make partner active")
                     CreatedAt = DateTime.Now
                 };
@@ -410,7 +410,7 @@ public class AuthController(
             Description = "",
             Area = "",
             Phone = "",
-            IsOpen = false,
+            IsOpen = true,     // a new business starts OPEN (Majed 2026-11-15: "by default partner is open not close"); the owner closes it from the dashboard
             IsApproved = true,    // live at once (Majed 2026-10-16: "after registering automatically make partner active")
             CreatedAt = DateTime.Now
         };
@@ -576,7 +576,7 @@ public class AuthController(
             Phone = req.Phone.Trim(),
             Lat = req.Lat,
             Lng = req.Lng,
-            IsOpen = false,
+            IsOpen = true,     // a new business starts OPEN (Majed 2026-11-15: "by default partner is open not close"); the owner closes it from the dashboard
             IsApproved = true,    // live at once (Majed 2026-10-16: "after registering automatically make partner active")
             CreatedAt = DateTime.Now
         };

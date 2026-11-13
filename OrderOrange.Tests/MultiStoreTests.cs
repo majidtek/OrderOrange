@@ -105,9 +105,9 @@ public class MultiStoreTests : IClassFixture<ApiFactory>
         response.EnsureSuccessStatusCode();
         var created = await response.Content.ReadFromJsonAsync<StoreSummaryDto>();
 
-        // Unapproved and closed: self-service creation, admin-controlled visibility.
-        Assert.False(created!.IsApproved);
-        Assert.False(created.IsOpen);
+        // Live and open at once (Majed 2026-10-16: active after registering; 2026-11-15: open by default).
+        Assert.True(created!.IsApproved);
+        Assert.True(created.IsOpen);
         Assert.Equal(StoreType.Shop, created.StoreType);
 
         var after = await sara.GetFromJsonAsync<List<StoreSummaryDto>>("api/restaurants/my-stores");
