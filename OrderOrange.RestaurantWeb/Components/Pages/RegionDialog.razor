@@ -31,7 +31,8 @@
             @if (_choices.Count > 1)
             {
                 <div class="mt-4">
-                    <CuisinePicker @bind-Value="_cuisineId" Label="@L["w.category"]" Choices="@_choices" />
+                    @* Required answers carry a star, like "English *" above (Majed 2026-11-15). *@
+                    <CuisinePicker @bind-Value="_cuisineId" Label="@($"{L["w.category"]} *")" Choices="@_choices" />
                     <MudText Typo="Typo.caption" Color="Color.Secondary">@L["region.pickCategory"]</MudText>
                 </div>
             }
@@ -46,10 +47,10 @@
         }
         else
         {
-        <CountryPicker Value="@(_country?.Code)" ValueChanged="OnCountry" Label="@L["region.country"]" Class="mb-4" />
+        <CountryPicker Value="@(_country?.Code)" ValueChanged="OnCountry" Label="@($"{L["region.country"]} *")" Class="mb-4" />
 
         <div class="d-flex flex-wrap" style="gap: 12px;">
-            <MudSelect T="string" Value="_currency" ValueChanged="OnCurrency" Label="@L["region.currency"]"
+            <MudSelect T="string" Value="_currency" ValueChanged="OnCurrency" Label="@($"{L["region.currency"]} *")"
                        Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width: 160px; flex: 1;">
                 @foreach (var c in StoreRegions.Currencies)
                 {
