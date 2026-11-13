@@ -3,7 +3,8 @@
 #   -Target staging     : publish what changed since the last build into D:\OrderOrange\_all_build (-Force: everything), deploy to staging, smoke-test
 #   -Target production  : deploy the SAME build to production (backup first), smoke-test
 # appsettings.json files are never overwritten (they live only on the server).
-param([Parameter(Mandatory)][ValidateSet('staging', 'production')][string]$Target, [switch]$Force)
+#   -SkipApi            : leave the running API alone (a portal-only change must not cost the tills a two-minute API restart)
+param([Parameter(Mandatory)][ValidateSet('staging', 'production')][string]$Target, [switch]$Force, [switch]$SkipApi)
 
 $ErrorActionPreference = 'Continue'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
@@ -66,6 +67,7 @@ else {
 }
 
 # ---- API ----
+if ($SkipApi) { Write-Output "$Target api left running (-SkipApi)" } else {
 $exe = Join-Path $apiDir 'OrderOrange.ApiServer.exe'
 robocopy $apiDir "D:\OrderOrange\_backup\$Target-api-live-$stamp" /E /XD logs till /NFL /NDL /NJH /NJS /NP | Out-Null
 # The watchdog task restarts the API within seconds of a stop, and a running API locks its own
@@ -89,6 +91,7 @@ finally {
 }
 & $starter
 Write-Output "$Target api restarted"
+}
 
 # ---- partner + admin hosts (the app pool is whatever IIS has bound to the site) ----
 Import-Module WebAdministration
