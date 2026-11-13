@@ -226,7 +226,7 @@ public class TeamController(AppDbContext db) : ApiControllerBase
         var validUsername = System.Text.RegularExpressions.Regex.IsMatch(email, @"^[a-z0-9][a-z0-9._-]{2,39}$");
         var validEmail = email.Contains('@') && email.Length is >= 5 and <= 120;
         if (!validUsername && !validEmail)
-            return BadRequest(new { message = "Username: 3-40 letters, digits, dots or dashes." });
+            return BadRequest(new { code = "tm.usernameRule", message = "Username: 3-40 letters, digits, dots or dashes." });
         if (await db.StoreMembers.CountAsync(m => m.RestaurantId == CurrentRestaurantId) >= 50)
             return BadRequest(new { message = "This store already has the maximum team size." });
 
@@ -238,10 +238,15 @@ public class TeamController(AppDbContext db) : ApiControllerBase
         {
             var isTeamAccount = existing.Role == UserRole.RestaurantOwner &&
                 !await db.Restaurants.AnyAsync(r => r.OwnerUserId == existing.Id);
+            // The sign-in name is one global column, so a username another account already
+            // holds cannot be given out twice — and the refusal must SAY "username" when the
+            // owner typed one (Majed 2026-11-14: "majed2" was refused as "that email").
             if (!isTeamAccount)
-                return BadRequest(new { message = "That email already has an account." });
+                return BadRequest(validEmail
+                    ? new { code = "tm.emailTaken", args = new[] { email }, message = "That email already has an account." }
+                    : new { code = "tm.usernameTaken", args = new[] { email }, message = $"The username \"{email}\" is already taken — choose another one." });
             if (await db.StoreMembers.AnyAsync(m => m.RestaurantId == CurrentRestaurantId && m.UserId == existing.Id))
-                return BadRequest(new { message = "That person is already on this store's team." });
+                return BadRequest(new { code = "tm.alreadyMember", message = "That person is already on this store's team." });
 
             existing.IsActive = true; // a fresh key revives a parked account
             var attach = new StoreMember

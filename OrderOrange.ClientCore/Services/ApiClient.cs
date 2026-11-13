@@ -217,7 +217,13 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
                             packed += "§" + a.ToString();
                     // Unpack here, once, so EVERY page shows the refusal in the
                     // reader's language — with or without its own ServerError call.
-                    return lang.ServerError(packed) ?? packed;
+                    var unpacked = lang.ServerError(packed);
+                    // A code this build has no translation for yet (an app older than the
+                    // server) falls back to the server's plain sentence, never "tm.x arg".
+                    if ((unpacked is null || unpacked.StartsWith(code.GetString()!, StringComparison.Ordinal))
+                        && root.TryGetProperty("message", out var plain) && plain.ValueKind == JsonValueKind.String)
+                        return plain.GetString()!;
+                    return unpacked ?? packed;
                 }
                 if (root.TryGetProperty("message", out var msg) && msg.ValueKind == JsonValueKind.String)
                     return msg.GetString()!;
