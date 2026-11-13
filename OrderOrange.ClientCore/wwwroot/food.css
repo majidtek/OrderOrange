@@ -13056,6 +13056,13 @@ input[type="tel"] {
 .rg-signin:hover { background: #fdeadb !important; }
 [dir="rtl"] .rg-signin .mud-icon-root { transform: scaleX(-1); }
 
+/* Required answers carry a red star (Majed 2026-11-15). Put class oo-req on a Mud input:
+   the star lands after its floating label, and the hidden legend grows by the same star
+   so the outline's notch stays wide enough. oo-star is the same star beside a caption. */
+.oo-req label.mud-input-label::after { content: " *"; color: #d32f2f; font-weight: 700; }
+.oo-req fieldset.mud-input-outlined-border legend::after { content: " *"; font-weight: 700; }
+.oo-star { color: #d32f2f; font-weight: 700; }
+
 /* v218 — the modern phone field: flag + code on one side, grouped digits on the
    other, one pill, orange focus ring. Always an LTR object. */
 .pf-field {

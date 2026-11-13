@@ -23,6 +23,9 @@
     <DialogContent>
         @if (_step == 2)
         {
+            @* Required answers carry a RED star (Majed 2026-11-15: "add star in field that need
+               enter", "star red"): class oo-req paints it after a field's label, oo-star is the
+               same star beside a section caption. *@
             <MudText Typo="Typo.subtitle2" Class="mb-2">@L["partner.storeName"]</MudText>
             <StoreNameFields @bind-Value="_names" />
             @* The category — never pre-filled (Majed 2026-10-15: "do not make this default,
@@ -31,14 +34,18 @@
             @if (_choices.Count > 1)
             {
                 <div class="mt-4">
-                    @* Required answers carry a star, like "English *" above (Majed 2026-11-15). *@
-                    <CuisinePicker @bind-Value="_cuisineId" Label="@($"{L["w.category"]} *")" Choices="@_choices" />
+                    <CuisinePicker @bind-Value="_cuisineId" Label="@L["w.category"]" Choices="@_choices" Class="oo-req" />
                     <MudText Typo="Typo.caption" Color="Color.Secondary">@L["region.pickCategory"]</MudText>
                 </div>
             }
-            <div class="mt-4 d-flex flex-column" style="gap: 12px;">
-                <PhoneField @bind-Value="_mobile" DefaultCountry="@(_country?.Code)" Label="@($"{L["rg.mobile"]} — {L["nm.optional"]}")" />
-                <PhoneField @bind-Value="_phone" DefaultCountry="@(_country?.Code)" Label="@($"{L["common.phone"]} — {L["nm.optional"]}")" />
+            @* A shop nobody can ring is no use to a customer or to support: ONE of the two
+               numbers is required, whichever the owner has (Majed 2026-11-15: "phone number not
+               optional", "one of phone number user have to add"). *@
+            <MudText Typo="Typo.subtitle2" Class="mt-4">@L["region.phones"] <span class="oo-star">*</span></MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-2">@L["region.phoneOne"]</MudText>
+            <div class="d-flex flex-column" style="gap: 12px;">
+                <PhoneField @bind-Value="_mobile" DefaultCountry="@(_country?.Code)" Label="@L["rg.mobile"]" />
+                <PhoneField @bind-Value="_phone" DefaultCountry="@(_country?.Code)" Label="@L["common.phone"]" />
             </div>
             @if (_error is not null)
             {
@@ -47,10 +54,10 @@
         }
         else
         {
-        <CountryPicker Value="@(_country?.Code)" ValueChanged="OnCountry" Label="@($"{L["region.country"]} *")" Class="mb-4" />
+        <CountryPicker Value="@(_country?.Code)" ValueChanged="OnCountry" Label="@L["region.country"]" Class="mb-4 oo-req" />
 
         <div class="d-flex flex-wrap" style="gap: 12px;">
-            <MudSelect T="string" Value="_currency" ValueChanged="OnCurrency" Label="@($"{L["region.currency"]} *")"
+            <MudSelect T="string" Value="_currency" ValueChanged="OnCurrency" Label="@L["region.currency"]" Class="oo-req"
                        Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width: 160px; flex: 1;">
                 @foreach (var c in StoreRegions.Currencies)
                 {
@@ -212,12 +219,20 @@
     {
         if (!_names.ContainsKey("en")) { await Tell(L["partner.storeName"], L["nm.needEn"]); return; }
         if (_cuisineId == 0) { await Tell(L["w.category"], L["region.pickCategory"]); return; }
+        if (!IsNumber(_mobile) && !IsNumber(_phone)) { await Tell(L["region.phones"], L["region.phoneOne"]); return; }
         _busy = true;
         _error = null;
         var (ok, error) = await Api.SetMyBasicsAsync(new StoreBasicsRequest(_names, _mobile, _phone, _cuisineId));
         _busy = false;
         if (!ok) { _error = error ?? L["common.updateFail"]; return; }
         Dialog.Close(DialogResult.Ok(true));
+    }
+
+    /// <summary>PhoneField emits "+971 5012 3456": a real number has at least six digits after the code.</summary>
+    private static bool IsNumber(string value)
+    {
+        var local = value.Contains(' ') ? value[(value.IndexOf(' ') + 1)..] : value;
+        return local.Count(char.IsDigit) >= 6;
     }
 
     /// <summary>A missing answer is said in a message box on top of this dialog, titled by the field.</summary>

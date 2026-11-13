@@ -36,7 +36,8 @@
                 }
                 <MudTextField Value="@ValueOf(lang.Code)" T="string"
                               ValueChanged="@(v => SetName(lang.Code, v))"
-                              Label="@(lang.NativeName + (lang.Code == "en" && RequireMain ? " *" : $" — {Lang["nm.optional"]}"))"
+                              Label="@(lang.NativeName + (lang.Code == "en" && RequireMain ? "" : $" — {Lang["nm.optional"]}"))"
+                              Class="@(lang.Code == "en" && RequireMain ? "oo-req" : null)"
                               Variant="Variant.Outlined" Margin="Margin.Dense" />
             </div>
             @if (!ShowAll && !Lead.Contains(lang.Code))

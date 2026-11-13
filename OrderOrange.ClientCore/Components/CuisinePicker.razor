@@ -16,8 +16,7 @@
 
 <MudDialog @bind-Visible="_open" Options="_options" Class="mf-lang-dialog">
     <TitleContent>
-        @* A required field's label ends in " *"; the sheet's own title does not carry the star. *@
-        <MudText Typo="Typo.h6" Style="font-weight: 800;">@Label.TrimEnd(' ', '*')</MudText>
+        <MudText Typo="Typo.h6" Style="font-weight: 800;">@Label</MudText>
     </TitleContent>
     <DialogContent>
         <MudTextField @bind-Value="_search" Immediate="true" Clearable="true" AutoFocus="true"
