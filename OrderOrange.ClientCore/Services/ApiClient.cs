@@ -614,6 +614,13 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
     public Task<(BackupLinkDto? data, string? error)> GetBackupLinkAsync(string name) =>
         SendForAsync<BackupLinkDto>(HttpMethod.Post, $"api/admin/backup/files/{Uri.EscapeDataString(name)}/link", new { });
 
+    // ---------- Partner: backup of the store's own data (Excel / Access) ----------
+    public Task<StoreExportStatusDto?> GetStoreBackupAsync() => GetAsync<StoreExportStatusDto>("api/store-backup");
+    public Task<(StoreExportJobDto? data, string? error)> StartStoreBackupAsync(string format) =>
+        SendForAsync<StoreExportJobDto>(HttpMethod.Post, $"api/store-backup/{Uri.EscapeDataString(format)}", new { });
+    /// <summary>The download link of a finished backup; a plain browser link, the key is its pass.</summary>
+    public string StoreBackupUrl(string key) => $"{ApiBase}/api/store-backup/file/{Uri.EscapeDataString(key)}";
+
     /// <summary>Names in more languages, from one name (Grok). Empty dictionary on failure.</summary>
     public Task<(Dictionary<string, string>? data, string? error)> TranslateNamesAsync(TranslateNamesRequest req) =>
         SendForAsync<Dictionary<string, string>>(HttpMethod.Post, "api/assistant/translate", req);

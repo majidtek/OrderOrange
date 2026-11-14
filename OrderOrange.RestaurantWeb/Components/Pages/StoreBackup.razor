@@ -1,0 +1,165 @@
+@page "/backup"
+@implements IDisposable
+@inject ApiClient Api
+@inject LanguageService L
+@inject ISnackbar Snackbar
+
+@* The store's own data as a file the owner keeps: an Excel workbook or an Access
+   database (Majed 2026-11-15: "user can get backup of its data in excel and access").
+   The copy is made in the background on the server — one at a time for the whole
+   platform, read in small pages — so this page only starts it, shows how far it is,
+   and offers the download when it is ready. Leaving the page loses nothing. *@
+
+<PageTitle>Partner — @L["sbk.title"]</PageTitle>
+
+<div class="mb-4">
+    <MudText Typo="Typo.h5" Style="font-weight: 800;">@L["sbk.title"]</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["sbk.sub"]</MudText>
+</div>
+
+<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-4 rounded-lg">
+    @L["sbk.what"] @L["sbk.how"]
+</MudAlert>
+
+@if (_status is null)
+{
+    @if (_failed)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true">@L["sbk.failed"]</MudAlert>
+    }
+    else
+    {
+        <MudProgressCircular Indeterminate="true" Class="mx-auto d-block my-8" />
+    }
+}
+else
+{
+    <MudGrid Spacing="3">
+        @foreach (var format in _status.Formats)
+        {
+            var job = _status.Jobs.FirstOrDefault(j => j.Format == format);
+            var busy = job?.State is "queued" or "running" or "building";
+            var ready = job?.State == "ready" && job.Key is not null;
+            var fresh = ready && job!.FreshUntil is { } until && Fmt.ServerNow < until;
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl" Style="height: 100%;">
+                    <div class="d-flex align-center mb-3" style="gap: 12px;">
+                        <MudAvatar Rounded="true" Style="@($"background: {(format == "mdb" ? "#A4373A" : "#1D6F42")}; color: #fff; font-weight: 800;")">
+                            @(format == "mdb" ? "A" : "X")
+                        </MudAvatar>
+                        <div style="flex: 1;">
+                            <MudText Typo="Typo.h6" Style="font-weight: 800;">@L[format == "mdb" ? "sbk.access" : "sbk.excel"]</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@L[format == "mdb" ? "sbk.accessSub" : "sbk.excelSub"]</MudText>
+                        </div>
+                    </div>
+
+                    @if (busy)
+                    {
+                        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Rounded="true" Class="my-3" />
+                        <MudText Typo="Typo.body2">
+                            @(job!.State switch
+                            {
+                                "queued" => job.Ahead > 0 ? string.Format(L["sbk.queued"], job.Ahead) : L["sbk.starting"],
+                                "building" => L["sbk.building"],
+                                _ => job.Table is null ? L["sbk.starting"] : string.Format(L["sbk.running"], job.Table, job.Rows.ToString("N0")),
+                            })
+                        </MudText>
+                    }
+                    else if (ready)
+                    {
+                        <MudText Typo="Typo.body2" Class="mb-1">
+                            ✅ @string.Format(L["sbk.ready"], Size(job!.SizeBytes), Fmt.DateTimeText(job.ReadyAt))
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-3">
+                            @string.Format(L["sbk.expires"], Fmt.DateTimeText(job.ExpiresAt))
+                        </MudText>
+                        <div class="d-flex flex-wrap" style="gap: 10px;">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download"
+                                       Href="@Api.StoreBackupUrl(job.Key!)" Target="_blank">@L["sbk.download"]</MudButton>
+                            @if (!fresh)
+                            {
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
+                                           Disabled="_starting" OnClick="@(() => Start(format))">@L["sbk.again"]</MudButton>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        @if (job?.State == "failed")
+                        {
+                            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@L[job.Error == "space" ? "sbk.space" : "sbk.failed"]</MudAlert>
+                        }
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CloudDownload"
+                                   Disabled="_starting" OnClick="@(() => Start(format))">@L["sbk.start"]</MudButton>
+                    }
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    private StoreExportStatusDto? _status;
+    private bool _failed;
+    private bool _starting;
+    private CancellationTokenSource? _poll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Refresh();
+        Watch();
+    }
+
+    private async Task Refresh()
+    {
+        var status = await Api.GetStoreBackupAsync();
+        if (status is null) { _failed = _status is null; return; }
+        _failed = false;
+        _status = status;
+    }
+
+    private async Task Start(string format)
+    {
+        _starting = true;
+        var (_, error) = await Api.StartStoreBackupAsync(format);
+        _starting = false;
+        if (error is not null) Snackbar.Add(L.ServerError(error) ?? L["sbk.failed"], Severity.Error);
+        await Refresh();
+        Watch();
+    }
+
+    /// <summary>Polls only while something is being prepared; a quiet page asks nothing.</summary>
+    private void Watch()
+    {
+        if (_poll is not null || _status?.Jobs.Any(j => j.State is "queued" or "running" or "building") != true) return;
+        var cts = _poll = new CancellationTokenSource();
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                while (!cts.IsCancellationRequested
+                       && _status?.Jobs.Any(j => j.State is "queued" or "running" or "building") == true)
+                {
+                    await Task.Delay(2500, cts.Token);
+                    await Refresh();
+                    StateHasChanged();
+                }
+            }
+            catch (OperationCanceledException) { /* the page was left */ }
+            finally
+            {
+                if (ReferenceEquals(_poll, cts)) _poll = null;
+                cts.Dispose();
+            }
+        });
+    }
+
+    private static string Size(long bytes) => bytes switch
+    {
+        >= 1024 * 1024 => $"{bytes / 1024d / 1024d:0.#} MB",
+        >= 1024 => $"{bytes / 1024d:0} KB",
+        _ => $"{bytes} B",
+    };
+
+    public void Dispose() => _poll?.Cancel();
+}
