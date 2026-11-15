@@ -182,18 +182,8 @@
             </nav>
             }
 
-            @* Floating partner door — for shop owners browsing around. It leaves the
-               moment ordering begins: a basket or a checkout page means the customer
-               is BUYING, and nothing may distract from that. *@
-            @* The partner door stands at the FRONT door only — on every other page it
-               crowded the basket and pay bars. *@
-            @if (IsHome && Cart.Count == 0)
-            {
-                <a class="mf-partner-fab" href="https://orderorange.com/guide" target="_blank" rel="noopener">
-                    <span class="ico">🏪</span>
-                    <span class="tx">@Lang["home.partnerFab"]</span>
-                </a>
-            }
+            @* The floating "Join as partner" door used to stand here on the home page;
+               Majed 2026-11-15: "remove this from client". *@
 
             @* Offline AI ordering assistant — floating chat bubble. *@
             @* The assistant stays off the checkout: the customer is paying, and a floating
