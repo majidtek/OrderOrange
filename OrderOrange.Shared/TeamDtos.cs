@@ -237,7 +237,10 @@ public record InvoiceDetailDto(
     bool IsPaid,
     List<InvoiceLineDto> Lines);
 
-public record InvoiceLineDto(int MenuItemId, string Name, decimal UnitPrice, int Quantity, string? Notes);
+/// <summary>Name is the plain product name here; a weighed line carries its Measure and Unit beside it,
+/// so an edited invoice keeps them.</summary>
+public record InvoiceLineDto(int MenuItemId, string Name, decimal UnitPrice, int Quantity, string? Notes,
+    decimal? Measure = null, string? Unit = null);
 
 public record CancelInvoiceRequest(string? Reason);
 

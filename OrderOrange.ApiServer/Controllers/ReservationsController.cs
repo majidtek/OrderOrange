@@ -483,7 +483,7 @@ public class ReservationsController(AppDbContext db, CatalogStore catalog, PushS
             store.Name, RestaurantsController.NamesFromJson(store.NameLocalized),
             MediaLinks.Logo(config, store.Id, store.LogoData),
             table.Name, tab.OpenedAt,
-            tab.Lines.Select(l => new PublicTabLineDto(l.Name, l.Quantity, l.UnitPrice)).ToList(),
+            tab.Lines.Select(l => new PublicTabLineDto(Measures.Label(l.Name, l.Measure, l.Unit), l.Quantity, l.UnitPrice)).ToList(),
             subtotal, store.TaxPercent, tax, subtotal + Pricing.ServiceFee + tax,
             store.Area, store.Street, store.Phone, store.CrNumber, store.VatNumber, design, qr);
     }

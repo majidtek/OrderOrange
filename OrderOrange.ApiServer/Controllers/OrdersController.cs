@@ -377,7 +377,7 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
     /// own discounts — rather than by a second copy that quietly drifts.
     /// </summary>
     private async Task<(List<OrderItem>? Items, string? Problem, int MaxLeadDays)> BuildItemsAsync(
-        Restaurant restaurant, List<PlaceOrderItem> lines, bool enforceWindows)
+        Restaurant restaurant, List<PlaceOrderItem> lines, bool enforceWindows, bool allowMeasure = false)
     {
         // Priced from the CATALOG — the same MongoDB store the customer's menu renders
         // from. Pricing from SQL made every product a partner added after launch
@@ -432,10 +432,23 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             var unit = dish.DiscountPercent > 0
                 ? Math.Round(dish.Price * (1 - dish.DiscountPercent / 100m), 3)
                 : dish.Price;
+            // Sold by weight at the partner's own till: the line carries the measure and is
+            // priced for it. A customer checkout never sets one (allowMeasure is false there).
+            decimal? measure = null;
+            if (allowMeasure && line.Measure is { } asked)
+            {
+                if (!Measures.IsMeasured(dish.Unit))
+                    return (null, $"'{dish.Name}' is not sold by weight.", 0);
+                if (asked <= 0 || asked > Measures.Max)
+                    return (null, "Enter a weight above zero.", 0);
+                measure = Math.Round(asked, 3);
+                unit = Measures.Price(unit, measure.Value);
+            }
             items.Add(new OrderItem
             {
                 MenuItemId = dish.Id, Name = dish.Name, UnitPrice = unit,
-                Quantity = line.Quantity, Notes = line.Notes?.Trim()
+                Quantity = line.Quantity, Notes = line.Notes?.Trim(),
+                Measure = measure, Unit = measure is null ? null : dish.Unit,
             });
         }
 
@@ -494,7 +507,7 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
 
         // No window enforcement at the counter — the shop taking the order by phone is
         // the authority — but a lead-time item still schedules the promised day.
-        var (items, itemProblem, maxLeadDays) = await BuildItemsAsync(restaurant, req.Items, enforceWindows: false);
+        var (items, itemProblem, maxLeadDays) = await BuildItemsAsync(restaurant, req.Items, enforceWindows: false, allowMeasure: true);
         if (itemProblem is not null) return BadRequest(new { message = itemProblem });
 
         // No minimum-order check either — the minimum exists to make delivery worth the
@@ -621,7 +634,7 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             order.Restaurant.Area,
             logo,
             Initials(order.Customer?.FullName),
-            order.Items.Select(i => new PublicBillItemDto(i.Name, i.UnitPrice, i.Quantity)).ToList(),
+            order.Items.Select(i => new PublicBillItemDto(Measures.Label(i.Name, i.Measure, i.Unit), i.UnitPrice, i.Quantity)).ToList(),
             order.Subtotal, order.DeliveryFee, order.ServiceFee, order.Discount, order.Total,
             order.PaymentMethod, order.IsPaid,
             order.Restaurant.CrNumber,

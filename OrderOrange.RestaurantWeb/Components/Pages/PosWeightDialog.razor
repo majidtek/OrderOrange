@@ -1,0 +1,70 @@
+@inject LanguageService L
+
+@* How much of it? Opens when the cashier taps a product that is sold by weight or volume
+   (Majed 2026-11-15: "user can insert decimal like 1.5 kilo"). Types a number, or taps a
+   common amount; the price follows as it is typed. Returns the measure as a decimal. *@
+<MudDialog ContentClass="pt-1">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-weight: 800;">@Name</MudText>
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">@Fmt.Rial(PricePerUnit) / @Measures.Symbol(Unit)</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudTextField T="string" Value="_text" ValueChanged="OnTyped" Immediate="true" Label="@L["pos.weight"]"
+                      Variant="Variant.Outlined" InputMode="DecimalKeys" AutoFocus="true" Class="mf-ltr"
+                      Adornment="Adornment.End" AdornmentText="@Measures.Symbol(Unit)"
+                      OnKeyDown="OnKey" Error="@(_text.Length > 0 && Parsed is null)" />
+        <div class="d-flex flex-wrap mt-3" style="gap: 8px;">
+            @foreach (var quick in Quick)
+            {
+                var amount = quick;
+                <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => Set(amount))">
+                    <span class="mf-ltr">@Measures.Text(amount, Unit)</span>
+                </MudChip>
+            }
+        </div>
+        <MudText Typo="Typo.h5" Align="Align.Center" Class="mt-4 mf-ltr" Style="font-weight: 800;">
+            @(Parsed is { } m ? Fmt.Rial(Measures.Price(PricePerUnit, m)) : "—")
+        </MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())" Class="ma-2">@L["common.cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(Parsed is null)" OnClick="Confirm" Class="ma-2">@L["common.add"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string Unit { get; set; } = "kg";
+    [Parameter] public decimal PricePerUnit { get; set; }
+    /// <summary>The measure already on the ticket, when the cashier is correcting one.</summary>
+    [Parameter] public decimal? Current { get; set; }
+
+    private string _text = "";
+
+    /// <summary>The number pad with a decimal point on phones and tablets ("decimal" is a C# keyword, hence the detour).</summary>
+    private const InputMode DecimalKeys = InputMode.@decimal;
+
+    private decimal? Parsed => Measures.Parse(_text);
+
+    /// <summary>Grams come in hundreds; kilos and liters in quarters.</summary>
+    private decimal[] Quick => Unit == "gram" ? [100m, 250m, 500m, 750m] : [0.25m, 0.5m, 1m, 1.5m, 2m];
+
+    protected override void OnInitialized() =>
+        _text = Current is { } c ? c.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "";
+
+    private void OnTyped(string value) => _text = value ?? "";
+
+    private void Set(decimal amount) =>
+        _text = amount.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") Confirm();
+    }
+
+    private void Confirm()
+    {
+        if (Parsed is { } measure) Dialog.Close(DialogResult.Ok(measure));
+    }
+}

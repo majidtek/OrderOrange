@@ -46,7 +46,7 @@ public static class StockConsumer
                 if (!materials.TryGetValue(line.MaterialId, out var material)) continue;
 
                 var before = material.Quantity;
-                material.Quantity = Math.Max(0, material.Quantity - line.Amount * item.Quantity);
+                material.Quantity = Math.Max(0, material.Quantity - line.Amount * item.Quantity * (item.Measure ?? 1m));
                 material.UpdatedAt = DateTime.Now;
 
                 // Only the CROSSING alerts — a material already below minimum since

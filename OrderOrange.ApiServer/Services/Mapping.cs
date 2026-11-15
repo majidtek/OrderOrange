@@ -37,7 +37,10 @@ public static class Mapping
         o.IsPaid,
         o.PaymentRef,
         o.Review is not null,
-        o.Items.Select(i => new OrderItemDto(i.Id, i.Name, i.UnitPrice, i.Quantity, i.Notes)).ToList(),
+        // A weighed line reads "Tomato 1.5 kg" — in the name, so every screen and every till
+        // already in a shop prints the weight without knowing the field exists.
+        o.Items.Select(i => new OrderItemDto(i.Id, Measures.Label(i.Name, i.Measure, i.Unit), i.UnitPrice, i.Quantity, i.Notes,
+            i.Measure, i.Unit)).ToList(),
         o.Events.OrderBy(e => e.At).Select(e => new OrderEventDto(e.Status, e.At, e.By)).ToList(),
         OrderType: o.OrderType,
         ScheduledFor: o.ScheduledFor,

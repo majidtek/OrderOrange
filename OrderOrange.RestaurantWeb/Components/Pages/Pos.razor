@@ -121,7 +121,7 @@ else if (_menu is not null)
                             <span class="pt-emoji">@(string.IsNullOrWhiteSpace(dish.ImageEmoji) ? "🍽️" : dish.ImageEmoji)</span>
                         }
                         <span class="pt-name">@dish.NameFor(L.Locale)</span>
-                        <span class="pt-price mf-ltr">@Fmt.Rial(dish.FinalPrice)</span>
+                        <span class="pt-price mf-ltr">@Fmt.Rial(dish.FinalPrice)@(Measures.IsMeasured(dish.Unit) ? $" / {Measures.Symbol(dish.Unit)}" : "")</span>
                         @if (_capacity.TryGetValue(dish.Id, out var canMake))
                         {
                             @* The shelf speaks on the tile: how many are still makeable,
@@ -158,9 +158,9 @@ else if (_menu is not null)
                     <div class="pos-line">
                         <span class="step">
                             @* At quantity 1 the minus turns into a bin — one tap strikes the line. *@
-                            <button type="button" class="pm @(saved.Quantity == 1 ? "del" : "")"
-                                    @onclick="@(() => NudgeLine(saved, -1))">
-                                @if (saved.Quantity == 1)
+                            <button type="button" class="pm @(saved.Quantity == 1 || saved.Measure is not null ? "del" : "")"
+                                    @onclick="@(() => NudgeLine(saved, saved.Measure is not null ? -saved.Quantity : -1))">
+                                @if (saved.Quantity == 1 || saved.Measure is not null)
                                 {
                                     <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" Style="width:14px;height:14px;" />
                                 }
@@ -169,8 +169,12 @@ else if (_menu is not null)
                                     <text>−</text>
                                 }
                             </button>
-                            <span class="q">@saved.Quantity</span>
-                            <button type="button" class="pm" @onclick="@(() => NudgeLine(saved, 1))">+</button>
+                            @* A weighed line ("Tomato 1.5 kg") is one weighing: no stepper, the bin strikes it. *@
+                            @if (saved.Measure is null)
+                            {
+                                <span class="q">@saved.Quantity</span>
+                                <button type="button" class="pm" @onclick="@(() => NudgeLine(saved, 1))">+</button>
+                            }
                         </span>
                         <span class="nm">@saved.Name</span>
                         <span class="pr mf-ltr">@Fmt.Rial(saved.UnitPrice * saved.Quantity)</span>
@@ -192,10 +196,11 @@ else if (_menu is not null)
                     var dish = ItemById(entry.Key);
                     if (dish is null) { continue; }
                     var qty = entry.Value;
+                    var weighed = _weights.TryGetValue(entry.Key, out var weight);
                     <div class="pos-line fresh">
                         <span class="step">
-                            <button type="button" class="pm @(qty == 1 ? "del" : "")" @onclick="@(() => Bump(dish, -1))">
-                                @if (qty == 1)
+                            <button type="button" class="pm @(qty == 1 || weighed ? "del" : "")" @onclick="@(() => Bump(dish, -1))">
+                                @if (qty == 1 || weighed)
                                 {
                                     <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" Style="width:14px;height:14px;" />
                                 }
@@ -204,11 +209,20 @@ else if (_menu is not null)
                                     <text>−</text>
                                 }
                             </button>
-                            <span class="q">@qty</span>
-                            <button type="button" class="pm" @onclick="@(() => Bump(dish, 1))">+</button>
+                            @if (weighed)
+                            {
+                                @* Tap the weight to correct it. *@
+                                <button type="button" class="pm mf-ltr" style="width: auto; padding: 0 8px; font-weight: 700;"
+                                        title="@L["pos.weight"]" @onclick="@(() => Bump(dish, 1))">@Measures.Text(weight, dish.Unit)</button>
+                            }
+                            else
+                            {
+                                <span class="q">@qty</span>
+                                <button type="button" class="pm" @onclick="@(() => Bump(dish, 1))">+</button>
+                            }
                         </span>
                         <span class="nm">@dish.NameFor(L.Locale)</span>
-                        <span class="pr mf-ltr">@Fmt.Rial(dish.FinalPrice * qty)</span>
+                        <span class="pr mf-ltr">@Fmt.Rial(PendingPrice(dish, qty))</span>
                         <button type="button" class="pm note @(NoteShown("p" + entry.Key, NoteFor(entry.Key)) ? "on" : "")"
                                 title="@L["pos.kitchenNote"]" @onclick="@(() => ToggleNote("p" + entry.Key))">
                             <MudIcon Icon="@Icons.Material.Filled.EditNote" Style="width:16px;height:16px;" />
@@ -508,6 +522,18 @@ else if (_menu is not null)
 
     /// <summary>Product id → the cashier's kitchen note for that pending line.</summary>
     private Dictionary<int, string> _notes => State.PosNotes;
+
+    /// <summary>Product id → the weight of its pending line, for products sold by kg, gram or liter.</summary>
+    private Dictionary<int, decimal> _weights => State.PosWeights;
+
+    /// <summary>What a pending line will cost: a weighed one is priced for its weight, like the server does.</summary>
+    private decimal PendingPrice(MenuItemDto dish, int qty) =>
+        (_weights.TryGetValue(dish.Id, out var w) ? Measures.Price(dish.FinalPrice, w) : dish.FinalPrice) * qty;
+
+    /// <summary>The pending round in the shape the API takes, weights included.</summary>
+    private List<PlaceOrderItem> PendingItems() =>
+        _pending.Select(p => new PlaceOrderItem(p.Key, p.Value, NoteFor(p.Key),
+            _weights.TryGetValue(p.Key, out var w) ? w : null)).ToList();
 
     /// <summary>Saves (or clears) a pending line's kitchen note.</summary>
     private void SetLineNote(int productId, string? note)
@@ -957,7 +983,7 @@ else if (_menu is not null)
     private const decimal PlatformFee = 0m; // mirrors Pricing.ServiceFee server-side (zero since 2026-08-28)
 
     private decimal PendingSum =>
-        _pending.Sum(p => (ItemById(p.Key)?.FinalPrice ?? 0m) * p.Value);
+        _pending.Sum(p => ItemById(p.Key) is { } dish ? PendingPrice(dish, p.Value) : 0m);
 
     // The ticket previews EXACTLY what paying will bill: saved lines (in table mode)
     // plus the round on screen, the service fee, and VAT at the store's rate.
@@ -983,7 +1009,7 @@ else if (_menu is not null)
         if (State.PosLastTablet is { } wasTablet && wasTablet != Tablet)
         {
             _pending.Clear();
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             _shown = PosSlice;
             _ticketOpen = false;
             _search = "";
@@ -1168,6 +1194,25 @@ else if (_menu is not null)
 
     private async Task Bump(MenuItemDto item, int delta)
     {
+        // Sold by weight or volume: a tap asks HOW MUCH instead of counting one more, and
+        // every weighing is its own line (1.5 kg now, 0.75 kg later are two lines).
+        if (Measures.IsMeasured(item.Unit))
+        {
+            if (delta < 0)
+            {
+                if (_pending.Remove(item.Id)) { _weights.Remove(item.Id); _notes.Remove(item.Id); return; }
+                var last = DraftLines.LastOrDefault(l => l.MenuItemId == item.Id);
+                if (last is not null) Draft(last, 0, last.Notes);
+                return;
+            }
+            if (await AskWeightAsync(item) is { } measure)
+            {
+                _pending[item.Id] = 1;
+                _weights[item.Id] = measure;
+            }
+            return;
+        }
+
         // On an open invoice a dish that is already on it grows in place — tapping the
         // tile again must not start a second line for the same dish. A dish that is
         // still only pending keeps collecting in the pending line.
@@ -1181,6 +1226,22 @@ else if (_menu is not null)
         else _pending[item.Id] = next;
     }
 
+    /// <summary>The "how much?" box for a product sold by kg, gram or liter; null when cancelled.</summary>
+    private async Task<decimal?> AskWeightAsync(MenuItemDto item)
+    {
+        var parameters = new DialogParameters<PosWeightDialog>
+        {
+            { d => d.Name, item.NameFor(L.Locale) },
+            { d => d.Unit, item.Unit },
+            { d => d.PricePerUnit, item.FinalPrice },
+            { d => d.Current, _weights.TryGetValue(item.Id, out var current) ? current : null },
+        };
+        var dialog = await Dialogs.ShowAsync<PosWeightDialog>("", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        var result = await dialog.Result;
+        return result is { Canceled: false, Data: decimal measure } ? measure : null;
+    }
+
     private async Task<bool> SendRound()
     {
         if (_tab is null || !Dirty) return true;
@@ -1190,7 +1251,7 @@ else if (_menu is not null)
         {
             // Edits to saved lines and the new items travel in ONE request, so the till
             // sees one change and the kitchen gets one ticket per save.
-            var items = _pending.Select(p => new PlaceOrderItem(p.Key, p.Value, NoteFor(p.Key))).ToList();
+            var items = PendingItems();
             var edits = HasEdits
                 ? _edits.Select(e => new TabLineEditRequest(e.Key, e.Value.Qty, e.Value.Notes ?? "")).ToList()
                 : null;
@@ -1199,7 +1260,7 @@ else if (_menu is not null)
             _tab = tab;
             _edits.Clear();
             _pending.Clear();
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             return true;
         }
         finally { _busy = false; }
@@ -1244,6 +1305,12 @@ else if (_menu is not null)
         if (result?.Canceled != false || result.Data is not Dictionary<int, int> picked) return;
         foreach (var (id, qty) in picked)
         {
+            // Found by search and sold by weight: it still needs its weight.
+            if (ItemById(id) is { } found && Measures.IsMeasured(found.Unit))
+            {
+                await Bump(found, 1);
+                continue;
+            }
             _pending[id] = _pending.GetValueOrDefault(id) + qty;
         }
     }
@@ -1304,14 +1371,14 @@ else if (_menu is not null)
                 0, _customer?.Id, _customer is null ? L["pos.walkin"].ToString() : null));
             if (tab is null) { _error = error ?? L["common.saveFail"]; return; }
 
-            var items = _pending.Select(p => new PlaceOrderItem(p.Key, p.Value, NoteFor(p.Key))).ToList();
+            var items = PendingItems();
             var (filled, addError) = await Api.AddTabLinesAsync(tab.Id, new AddTabLinesRequest(items));
             if (filled is null) { _error = addError ?? L["common.saveFail"]; return; }
 
             Snackbar.Add(string.Format(L["pos.savedOpen"],
                 filled.CustomerName ?? filled.GuestName ?? ""), Severity.Success);
             _pending.Clear();
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             _customer = null;
             _openTabCount = (await Api.GetTabsAsync())?.Count ?? 0;
         }
@@ -1329,7 +1396,7 @@ else if (_menu is not null)
         {
             var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(_payment, MarkPaid: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             if (_directPrint) await PrintDirect(order);
             // The bill is settled — the till stays open, back in walk-up mode for the next sale.
@@ -1346,15 +1413,15 @@ else if (_menu is not null)
         _error = null;
         try
         {
-            var items = _pending.Select(p => new PlaceOrderItem(p.Key, p.Value, NoteFor(p.Key))).ToList();
+            var items = PendingItems();
             var (order, error) = await Api.PlaceCounterOrderAsync(new PlaceCounterOrderRequest(
                 _customer?.Id ?? 0, _payment, items, MarkPaid: true, CounterSale: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             if (_directPrint) await PrintDirect(order);
             _pending.Clear();
-            _notes.Clear();
+            _notes.Clear(); _weights.Clear();
             _customer = null; // the till stays open — next customer, fresh bill
         }
         finally { _busy = false; }

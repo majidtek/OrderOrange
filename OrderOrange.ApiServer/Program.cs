@@ -244,6 +244,14 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE dbo.StoreTabLines ADD AddedAt datetime2 NOT NULL CONSTRAINT DF_StoreTabLines_AddedAt DEFAULT '2000-01-01';
             IF COL_LENGTH('dbo.StoreTabLines','Source') IS NULL
                 ALTER TABLE dbo.StoreTabLines ADD Source nvarchar(8) NULL;
+            IF COL_LENGTH('dbo.StoreTabLines','Measure') IS NULL
+                ALTER TABLE dbo.StoreTabLines ADD Measure decimal(18,3) NULL;
+            IF COL_LENGTH('dbo.StoreTabLines','Unit') IS NULL
+                ALTER TABLE dbo.StoreTabLines ADD Unit nvarchar(max) NULL;
+            IF COL_LENGTH('dbo.OrderItems','Measure') IS NULL
+                ALTER TABLE dbo.OrderItems ADD Measure decimal(18,3) NULL;
+            IF COL_LENGTH('dbo.OrderItems','Unit') IS NULL
+                ALTER TABLE dbo.OrderItems ADD Unit nvarchar(max) NULL;
             IF COL_LENGTH('dbo.Coupons','Amount') IS NULL
                 ALTER TABLE dbo.Coupons ADD Amount decimal(18,3) NOT NULL CONSTRAINT DF_Coupons_Amount DEFAULT 0;
             IF COL_LENGTH('dbo.Coupons','FirstOrderOnly') IS NULL

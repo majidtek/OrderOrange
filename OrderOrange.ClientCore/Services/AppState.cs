@@ -26,6 +26,12 @@ public class AppState
     public Dictionary<int, string> PosNotes { get; } = [];
 
     /// <summary>
+    /// The weight (or volume) of a pending POS line whose product is sold by kg, gram or
+    /// liter — product id → 1.5. A product with an entry here is one line of quantity 1.
+    /// </summary>
+    public Dictionary<int, decimal> PosWeights { get; } = [];
+
+    /// <summary>
     /// Where the POS tour should resume after a navigation recreates the page
     /// (picking a table moves the till to /pos/{id}). -1 = nothing to resume.
     /// </summary>
@@ -152,6 +158,7 @@ public class AppState
         Token = null;
         PosPending.Clear();
         PosNotes.Clear();
+        PosWeights.Clear();
         PosTourResume = -1;
         UserId = 0;
         FullName = "";

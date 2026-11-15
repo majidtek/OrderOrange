@@ -1,6 +1,7 @@
 namespace OrderOrange.Shared;
 
-public record PlaceOrderItem(int MenuItemId, int Quantity, string? Notes);
+/// <summary>Measure: how much of a product sold by weight or volume (1.5 for "1.5 kg") — the partner's till only.</summary>
+public record PlaceOrderItem(int MenuItemId, int Quantity, string? Notes, decimal? Measure = null);
 
 public record PlaceOrderRequest(
     int RestaurantId,
@@ -16,7 +17,10 @@ public record PlaceOrderRequest(
     // leaves the profile without one, so checkout asks and the server remembers it.
     string? Phone = null);
 
-public record OrderItemDto(int Id, string Name, decimal UnitPrice, int Quantity, string? Notes)
+/// <summary>A weighed line reads "Tomato 1.5 kg" in Name and its UnitPrice is the price of that measure;
+/// Measure and Unit ("kg") say the same in numbers for screens that want them.</summary>
+public record OrderItemDto(int Id, string Name, decimal UnitPrice, int Quantity, string? Notes,
+    decimal? Measure = null, string? Unit = null)
 {
     public decimal LineTotal => UnitPrice * Quantity;
 }

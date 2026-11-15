@@ -80,7 +80,7 @@ public class KdsController(AppDbContext db, KdsStore kds) : ApiControllerBase
                 order.PlacedAt,
                 ticketState,
                 order.Items.Select(i => new KdsLineDto(
-                    i.Id, i.Name, i.Quantity, i.Notes,
+                    i.Id, Measures.Label(i.Name, i.Measure, i.Unit), i.Quantity, i.Notes,
                     routes.TryGetValue(i.MenuItemId, out var st) ? st : null,
                     done.Contains(i.Id))).ToList(),
                 order.Notes,
@@ -122,7 +122,7 @@ public class KdsController(AppDbContext db, KdsStore kds) : ApiControllerBase
                     round.Key,
                     ticketState,
                     round.Select(l => new KdsLineDto(
-                        l.Id, l.Name, l.Quantity, l.Notes,
+                        l.Id, Measures.Label(l.Name, l.Measure, l.Unit), l.Quantity, l.Notes,
                         routes.TryGetValue(l.MenuItemId, out var st) ? st : null,
                         doneLines.Contains(l.Id))).ToList(),
                     null, null,

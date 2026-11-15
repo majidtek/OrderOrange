@@ -1739,6 +1739,7 @@
     "partner.waitShort":  "新規",
     "partner.progShort":  "調理中",
     "pos.kitchenNote":  "厨房へのメモ",
+    "pos.weight":  "重さ・量",
     "nav.posTablet":  "レジ — タブレット",
     "rsv.title":  "テーブルを予約",
     "rsv.notFound":  "このQRコードは無効です",

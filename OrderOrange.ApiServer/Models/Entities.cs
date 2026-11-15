@@ -502,6 +502,14 @@ public class OrderItem
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Sold by weight or volume: how much (1.5) and of what ("kg"). Null on a counted line.
+    /// UnitPrice is then the price of THAT measure, so UnitPrice × Quantity is still the line total.
+    /// (EnsureCreated: columns patched in by Program.cs.)
+    /// </summary>
+    public decimal? Measure { get; set; }
+    public string? Unit { get; set; }
 }
 
 /// <summary>Status timeline entry — powers the customer's live tracking view.</summary>
@@ -1141,6 +1149,14 @@ public class StoreTabLine
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Sold by weight or volume: how much (1.5) and of what ("kg"). Null on a counted line.
+    /// UnitPrice is then the price of THAT measure, so UnitPrice × Quantity is still the line total.
+    /// (EnsureCreated: columns patched in by Program.cs.)
+    /// </summary>
+    public decimal? Measure { get; set; }
+    public string? Unit { get; set; }
 
     /// <summary>When the line was rung up; every line of one round shares the stamp.
     /// Source "qr" = the guest's own phone, null = the staff till.

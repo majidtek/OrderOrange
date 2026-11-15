@@ -1739,6 +1739,7 @@
     "partner.waitShort":  "New",
     "partner.progShort":  "Cooking",
     "pos.kitchenNote":  "Note for kitchen",
+    "pos.weight":  "Weight / amount",
     "nav.posTablet":  "POS — Tablet",
     "rsv.title":  "Reserve a table",
     "rsv.notFound":  "This QR code is not valid",

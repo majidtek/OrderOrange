@@ -91,7 +91,8 @@ public record RoomRectRequest(double X, double Y, double W, double H);
 // ---------- Open invoices (tabs) ----------
 
 /// <summary>One line on an open tab, priced when it was added.</summary>
-public record TabLineDto(int Id, int MenuItemId, string Name, decimal UnitPrice, int Quantity, string? Notes);
+public record TabLineDto(int Id, int MenuItemId, string Name, decimal UnitPrice, int Quantity, string? Notes,
+    decimal? Measure = null, string? Unit = null);   // weighed line: see OrderItemDto
 
 /// <summary>
 /// The open invoice on a table. Totals are computed server-side so the panel shows

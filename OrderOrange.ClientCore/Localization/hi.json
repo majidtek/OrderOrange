@@ -1739,6 +1739,7 @@
     "partner.waitShort":  "नया",
     "partner.progShort":  "तैयारी",
     "pos.kitchenNote":  "रसोई के लिए नोट",
+    "pos.weight":  "वज़न / मात्रा",
     "nav.posTablet":  "POS — टैबलेट",
     "rsv.title":  "टेबल आरक्षित करें",
     "rsv.notFound":  "यह QR कोड मान्य नहीं है",

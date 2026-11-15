@@ -73,7 +73,7 @@ public class InvoicesController(AppDbContext db) : ApiControllerBase
         return new InvoiceDetailDto(o.Id, o.Number, o.PlacedAt, o.Status.ToString(),
             o.Subtotal, o.TaxPercent, o.TaxAmount, o.Total, o.TableName,
             o.Customer.FullName, o.IsPaid,
-            o.Items.Select(i => new InvoiceLineDto(i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, i.Notes)).ToList());
+            o.Items.Select(i => new InvoiceLineDto(i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, i.Notes, i.Measure, i.Unit)).ToList());
     }
 
     // ---------- Cancel ----------
@@ -159,6 +159,8 @@ public class InvoicesController(AppDbContext db) : ApiControllerBase
             {
                 MenuItemId = l.MenuItemId, Name = l.Name.Trim(),
                 UnitPrice = l.UnitPrice, Quantity = l.Quantity, Notes = Trim(l.Notes),
+                Measure = l.Measure is > 0 and <= Measures.Max && Measures.IsMeasured(l.Unit) ? Math.Round(l.Measure.Value, 3) : null,
+                Unit = l.Measure is > 0 and <= Measures.Max && Measures.IsMeasured(l.Unit) ? l.Unit : null,
             }).ToList(),
             Events = { new OrderEvent { Status = o.Status, At = DateTime.Now, By = CurrentUserName } },
         };
@@ -279,7 +281,7 @@ public class InvoicesController(AppDbContext db) : ApiControllerBase
 
     private static InvoiceSnapshotDto Snapshot(Order o, (string By, DateTime At) author) =>
         new(o.Number, author.At, author.By, o.Subtotal, o.TaxAmount, o.Total,
-            o.Items.Select(i => new InvoiceLineDto(i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, i.Notes)).ToList());
+            o.Items.Select(i => new InvoiceLineDto(i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, i.Notes, i.Measure, i.Unit)).ToList());
 
     private static InvoiceSnapshotDto? Parse(string json)
     {

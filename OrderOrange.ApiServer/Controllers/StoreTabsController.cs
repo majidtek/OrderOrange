@@ -162,10 +162,22 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             var unit = dish.DiscountPercent > 0
                 ? Math.Round(dish.Price * (1 - dish.DiscountPercent / 100m), 3)
                 : dish.Price;
+            // Sold by weight: the line carries the measure and is priced for it (see Measures).
+            decimal? measure = null;
+            if (line.Measure is { } asked)
+            {
+                if (!Measures.IsMeasured(dish.Unit))
+                    return BadRequest(new { message = $"'{dish.Name}' is not sold by weight." });
+                if (asked <= 0 || asked > Measures.Max)
+                    return BadRequest(new { message = "Enter a weight above zero." });
+                measure = Math.Round(asked, 3);
+                unit = Measures.Price(unit, measure.Value);
+            }
             tab.Lines.Add(new StoreTabLine
             {
                 MenuItemId = dish.Id, Name = dish.Name, UnitPrice = unit,
                 Quantity = line.Quantity, Notes = line.Notes?.Trim(),
+                Measure = measure, Unit = measure is null ? null : dish.Unit,
                 AddedAt = DateTime.Now,
             });
         }
@@ -268,6 +280,7 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             {
                 MenuItemId = l.MenuItemId, Name = l.Name, UnitPrice = l.UnitPrice,
                 Quantity = l.Quantity, Notes = l.Notes,
+                Measure = l.Measure, Unit = l.Unit,
             }).ToList(),
             Events = { new OrderEvent { Status = OrderStatus.Pending, At = DateTime.Now, By = CurrentUserName } }
         };
@@ -341,7 +354,8 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             tab.StoreCustomerId is { } cid ? lookups.CustomerNames.GetValueOrDefault(cid) : null,
             tab.GuestName,
             tab.OpenedAt,
-            tab.Lines.Select(l => new TabLineDto(l.Id, l.MenuItemId, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
+            tab.Lines.Select(l => new TabLineDto(l.Id, l.MenuItemId, Measures.Label(l.Name, l.Measure, l.Unit), l.UnitPrice, l.Quantity, l.Notes,
+                l.Measure, l.Unit)).ToList(),
             subtotal,
             serviceFee,
             lookups.TaxPercent,

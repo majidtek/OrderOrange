@@ -28,7 +28,7 @@
                             var idx = i;
                             <div class="ied-line">
                                 <div class="inf">
-                                    <b class="nm">@(line.Picked?.NameFor(L.Locale) ?? line.Name)</b>
+                                    <b class="nm">@Measures.Label(line.Picked?.NameFor(L.Locale) ?? line.Name, line.Measure, line.Unit)</b>
                                     <span class="pr">
                                         <MudNumericField T="decimal" @bind-Value="line.UnitPrice" Min="0" Format="0.000"
                                                          Variant="Variant.Text" Margin="Margin.Dense" Class="mf-ltr ied-price"
@@ -136,6 +136,9 @@
         public decimal UnitPrice;
         public int Quantity = 1;
         public string? Notes;
+        /// <summary>A weighed line: how much and of what; UnitPrice is the price of that measure.</summary>
+        public decimal? Measure;
+        public string? Unit;
 
         /// <summary>The menu entry backing this line, once one is picked.</summary>
         public MenuItemDto? Picked;
@@ -169,7 +172,7 @@
     /// <summary>Tap a tile: an item already on the bill counts up, a new one joins it.</summary>
     private void Add(MenuItemDto item)
     {
-        if (_lines.FirstOrDefault(l => l.MenuItemId == item.Id) is { } existing)
+        if (_lines.FirstOrDefault(l => l.MenuItemId == item.Id && l.Measure is null) is { } existing)
         {
             existing.Quantity = Math.Min(99, existing.Quantity + 1);
             return;
@@ -206,7 +209,7 @@
             _lines = _detail.Lines.Select(l => new EditableLine
             {
                 MenuItemId = l.MenuItemId, Name = l.Name, UnitPrice = l.UnitPrice,
-                Quantity = l.Quantity, Notes = l.Notes,
+                Quantity = l.Quantity, Notes = l.Notes, Measure = l.Measure, Unit = l.Unit,
                 Picked = all.FirstOrDefault(m => m.Id == l.MenuItemId),
             }).ToList();
     }
@@ -220,7 +223,7 @@
         }
         _busy = true;
         var req = new ReplaceInvoiceRequest(
-            _lines.Select(l => new InvoiceLineDto(l.MenuItemId, l.Name.Trim(), l.UnitPrice, l.Quantity, l.Notes)).ToList(),
+            _lines.Select(l => new InvoiceLineDto(l.MenuItemId, l.Name.Trim(), l.UnitPrice, l.Quantity, l.Notes, l.Measure, l.Unit)).ToList(),
             _reason,
             _detail!.IsPaid);
         var (ok, error) = await Api.ReplaceInvoiceAsync(Row.Id, req);
