@@ -12,13 +12,16 @@ namespace OrderOrange.ApiServer.Services;
 /// </summary>
 public static class SalesReport
 {
-    /// <summary>Clamps a requested span: whole day by default, end after start, at most 93 days.</summary>
+    /// <summary>
+    /// Clamps a requested span: whole day by default, end after start, at most
+    /// <see cref="ReportLimits.MaxDays"/> (the pages refuse a longer pick before asking).
+    /// </summary>
     public static (DateTime Start, DateTime End) Span(DateTime? date, DateTime? from, DateTime? to)
     {
         var start = from ?? (date ?? DateTime.Today).Date;
         var end = to ?? start.AddDays(1);
         if (end <= start) end = start.AddMinutes(1);
-        if ((end - start).TotalDays > 93) end = start.AddDays(93);
+        if ((end - start).TotalDays > ReportLimits.MaxDays) end = start.AddDays(ReportLimits.MaxDays);
         return (start, end);
     }
 
@@ -78,27 +81,40 @@ public static class SalesReport
     /// <summary>Every store with sales in the span, one summary row each, biggest total first.</summary>
     public static async Task<AllStoresReportDto> AllStoresAsync(AppDbContext db, DateTime start, DateTime end)
     {
-        var rows = await db.Orders
+        // Added up by the database, one row per store: a year across every partner must not
+        // pull every order into the API's memory.
+        const OrderStatus dead = OrderStatus.Cancelled;
+        var sums = await db.Orders
             .Where(o => o.PlacedAt >= start && o.PlacedAt < end)
-            .Select(o => new
+            .GroupBy(o => o.RestaurantId)
+            .Select(g => new
             {
-                o.RestaurantId, o.Total, o.Status, o.TaxAmount, o.Discount, o.DeliveryFee, o.IsPaid,
-                Quantity = o.Items.Sum(i => (int?)i.Quantity) ?? 0,
+                StoreId = g.Key,
+                Live = g.Count(o => o.Status != dead),
+                Dead = g.Count(o => o.Status == dead),
+                Total = g.Sum(o => o.Status != dead ? o.Total : 0m),
+                Tax = g.Sum(o => o.Status != dead ? o.TaxAmount : 0m),
+                Discount = g.Sum(o => o.Status != dead ? o.Discount : 0m),
+                DeliveryFee = g.Sum(o => o.Status != dead ? o.DeliveryFee : 0m),
+                Credit = g.Sum(o => o.Status != dead && !o.IsPaid ? o.Total : 0m),
+                DeadTotal = g.Sum(o => o.Status == dead ? o.Total : 0m),
             })
             .ToListAsync();
-        var storeIds = rows.Select(r => r.RestaurantId).Distinct().ToList();
+        var quantities = await db.OrderItems
+            .Where(i => i.Order.PlacedAt >= start && i.Order.PlacedAt < end && i.Order.Status != dead)
+            .GroupBy(i => i.Order.RestaurantId)
+            .Select(g => new { StoreId = g.Key, Quantity = g.Sum(i => i.Quantity) })
+            .ToDictionaryAsync(q => q.StoreId, q => q.Quantity);
+        var storeIds = sums.Select(r => r.StoreId).ToList();
         var names = await db.Restaurants.Where(r => storeIds.Contains(r.Id))
             .Select(r => new { r.Id, r.Name, r.LogoEmoji }).ToDictionaryAsync(r => r.Id);
 
-        var stores = rows.GroupBy(r => r.RestaurantId).Select(g =>
+        var stores = sums.Select(s =>
         {
-            var live = g.Where(r => r.Status != OrderStatus.Cancelled).ToList();
-            var dead = g.Where(r => r.Status == OrderStatus.Cancelled).ToList();
-            var n = names.GetValueOrDefault(g.Key);
-            return new StoreReportRowDto(g.Key, n?.Name ?? $"#{g.Key}", n?.LogoEmoji ?? "",
-                live.Count, dead.Count, live.Sum(r => r.Quantity), live.Sum(r => r.Total),
-                live.Sum(r => r.TaxAmount), live.Sum(r => r.Discount), live.Sum(r => r.DeliveryFee),
-                live.Where(r => !r.IsPaid).Sum(r => r.Total), dead.Sum(r => r.Total));
+            var n = names.GetValueOrDefault(s.StoreId);
+            return new StoreReportRowDto(s.StoreId, n?.Name ?? $"#{s.StoreId}", n?.LogoEmoji ?? "",
+                s.Live, s.Dead, quantities.GetValueOrDefault(s.StoreId), s.Total,
+                s.Tax, s.Discount, s.DeliveryFee, s.Credit, s.DeadTotal);
         }).OrderByDescending(s => s.Total).ToList();
 
         return new AllStoresReportDto(start, end, stores);

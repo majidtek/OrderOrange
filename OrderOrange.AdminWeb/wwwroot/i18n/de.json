@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "Dieser Monat",
     "drep.custom":  "Benutzerdefiniert",
     "drep.badRange":  "Das Ende muss nach dem Anfang liegen.",
+    "drep.tooLong":  "Wählen Sie einen Zeitraum von höchstens {0} Tagen.",
     "prep.partner":  "Partner",
     "prep.allPartners":  "Alle Partner",
     "prep.partners":  "Partner mit Umsatz",

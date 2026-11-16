@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "本月",
     "drep.custom":  "自定义",
     "drep.badRange":  "结束时间必须晚于开始时间。",
+    "drep.tooLong":  "请选择不超过 {0} 天的时间范围。",
     "prep.partner":  "合作伙伴",
     "prep.allPartners":  "所有合作伙伴",
     "prep.partners":  "有销售的合作伙伴",

@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "Bu ay",
     "drep.custom":  "Özel",
     "drep.badRange":  "Bitiş başlangıçtan sonra olmalı.",
+    "drep.tooLong":  "En fazla {0} günlük bir aralık seçin.",
     "prep.partner":  "İş ortağı",
     "prep.allPartners":  "Tüm iş ortakları",
     "prep.partners":  "Satışı olan ortaklar",

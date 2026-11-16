@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "今月",
     "drep.custom":  "カスタム",
     "drep.badRange":  "終了は開始より後にしてください。",
+    "drep.tooLong":  "期間は最大{0}日までで選んでください。",
     "prep.partner":  "パートナー",
     "prep.allPartners":  "すべてのパートナー",
     "prep.partners":  "売上のあるパートナー",

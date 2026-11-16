@@ -5126,6 +5126,7 @@
     "drep.thisMonth":  "هذا الشهر",
     "drep.custom":  "مخصص",
     "drep.badRange":  "يجب أن تكون النهاية بعد البداية.",
+    "drep.tooLong":  "اختر مدة لا تزيد عن {0} يومًا.",
     "prep.partner":  "الشريك",
     "prep.allPartners":  "كل الشركاء",
     "prep.partners":  "شركاء لديهم مبيعات",

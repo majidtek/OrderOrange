@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "Este mês",
     "drep.custom":  "Personalizado",
     "drep.badRange":  "O fim tem de ser depois do início.",
+    "drep.tooLong":  "Escolha um período de no máximo {0} dias.",
     "prep.partner":  "Parceiro",
     "prep.allPartners":  "Todos os parceiros",
     "prep.partners":  "Parceiros com vendas",

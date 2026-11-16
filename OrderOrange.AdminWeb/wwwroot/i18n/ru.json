@@ -4033,6 +4033,7 @@
     "drep.thisMonth":  "Этот месяц",
     "drep.custom":  "Свой период",
     "drep.badRange":  "Конец должен быть позже начала.",
+    "drep.tooLong":  "Выберите период не длиннее {0} дней.",
     "prep.partner":  "Партнёр",
     "prep.allPartners":  "Все партнёры",
     "prep.partners":  "Партнёры с продажами",

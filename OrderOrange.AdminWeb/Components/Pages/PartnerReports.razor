@@ -152,8 +152,9 @@
         <div class="dr-h mb-2">@L["drep.invoices"] (@one.Rows.Count)</div>
         @if (one.Rows.Count > 0)
         {
+            @* A year of one shop is thousands of invoices: shown a page at a time. *@
             <MudPaper Elevation="0" Outlined="true" Class="rounded-xl" Style="overflow-x: auto;">
-                @foreach (var r in one.Rows)
+                @foreach (var r in one.Rows.Skip(_rowsPage * RowsPerPage).Take(RowsPerPage))
                 {
                     <div class="drep-row @(r.Status == "Cancelled" ? "dead" : "")">
                         <span class="no mf-ascii">@r.Number</span>
@@ -169,6 +170,10 @@
                     </div>
                 }
             </MudPaper>
+            @if (one.Rows.Count > RowsPerPage)
+            {
+                <Pager Page="_rowsPage" Pages="@((one.Rows.Count + RowsPerPage - 1) / RowsPerPage)" PageChanged="@(p => _rowsPage = p)" />
+            }
         }
     }
 </div>
@@ -186,6 +191,8 @@
     private string _toTime = "23:59";
     private bool _loading;
     private string? _error;
+    private const int RowsPerPage = 50;
+    private int _rowsPage;
 
     private AdminRestaurantDto? _selected;
     private int _storeId;
@@ -255,7 +262,10 @@
     {
         _error = null;
         if (To <= From) { _error = L["drep.badRange"]; return; }
+        // The server would cut a longer span short without a word; say so instead.
+        if ((To - From).TotalDays > ReportLimits.MaxDays) { _error = string.Format(L["drep.tooLong"], ReportLimits.MaxDays); return; }
         _loading = true;
+        _rowsPage = 0;
         StateHasChanged();
         try
         {

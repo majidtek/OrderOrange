@@ -246,6 +246,8 @@
     {
         _error = null;
         if (To <= From) { _error = L["drep.badRange"]; return; }
+        // The server would cut a longer span short without a word; say so instead.
+        if ((To - From).TotalDays > ReportLimits.MaxDays) { _error = string.Format(L["drep.tooLong"], ReportLimits.MaxDays); return; }
         _loading = true;
         _report = null;
         _openId = null;

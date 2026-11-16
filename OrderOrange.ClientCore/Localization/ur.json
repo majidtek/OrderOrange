@@ -5126,6 +5126,7 @@
     "drep.thisMonth":  "اس مہینے",
     "drep.custom":  "اپنی مرضی",
     "drep.badRange":  "اختتام آغاز کے بعد ہونا چاہیے۔",
+    "drep.tooLong":  "زیادہ سے زیادہ {0} دن کی مدت چنیں۔",
     "prep.partner":  "پارٹنر",
     "prep.allPartners":  "تمام پارٹنرز",
     "prep.partners":  "فروخت والے پارٹنرز",

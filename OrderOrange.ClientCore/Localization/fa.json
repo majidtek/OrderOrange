@@ -5126,6 +5126,7 @@
     "drep.thisMonth":  "این ماه",
     "drep.custom":  "دلخواه",
     "drep.badRange":  "پایان باید بعد از شروع باشد.",
+    "drep.tooLong":  "بازه‌ای حداکثر {0} روزه انتخاب کنید.",
     "prep.partner":  "شریک",
     "prep.allPartners":  "همهٔ شرکا",
     "prep.partners":  "شرکای دارای فروش",
