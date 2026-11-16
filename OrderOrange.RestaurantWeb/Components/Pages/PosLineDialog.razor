@@ -6,9 +6,11 @@
    • the store switched on "ask quantity and price before adding" in Settings (Majed
      2026-11-16) — the cashier sets how many and, if their role may change prices, at
      what price.
-   The amount takes decimals for EVERY product (Majed 2026-11-16: "decimal not working, it
-   round" — the first version had a whole-number quantity field). A whole number is a plain
-   quantity; a fraction rides on the line as its measure, so tills in the field still read it.
+   The amount is TWO inputs, each with a big up and down button (Majed 2026-11-16: "make add
+   quantity in touch fast and easy, add two input for it, with up and down"): the whole number
+   and the part after the decimal point. One tap up on each gives 1.5; anything else can still
+   be typed. A whole amount of a counted product is a plain quantity; a weight or a fraction
+   rides on the line as its measure, so tills in the field still read whole-number quantities.
    Returns a PosLineChoice; Price is null when the shelf price was left alone. *@
 <MudDialog ContentClass="pt-1">
     <TitleContent>
@@ -18,42 +20,43 @@
         </MudText>
     </TitleContent>
     <DialogContent>
-        <div class="d-flex align-center" style="gap: 10px;">
-            @if (!Measured)
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-1">@(Measured ? L["pos.weight"] : L["pos.qty"])</MudText>
+        <div class="pos-amt" dir="ltr">
+            <div class="pos-amt-col">
+                <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(+1))" aria-label="+">
+                    <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
+                </button>
+                <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="4" value="@_whole"
+                       @oninput="@(e => _whole = Digits(e.Value?.ToString(), 4))" @onkeydown="OnKey" />
+                <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(-1))" aria-label="−">
+                    <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
+                </button>
+            </div>
+            @if (HasFraction)
             {
-                <MudIconButton Icon="@Icons.Material.Filled.Remove" Variant="Variant.Outlined" Color="Color.Primary"
-                               Disabled="@(AmountValue is not > 1)" OnClick="@(() => Step(-1))" />
+                <span class="pos-amt-dot">.</span>
+                <div class="pos-amt-col">
+                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(+1))" aria-label="+">
+                        <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
+                    </button>
+                    <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="3" value="@_fraction" placeholder="0"
+                           @oninput="@(e => _fraction = Digits(e.Value?.ToString(), 3))" @onkeydown="OnKey" />
+                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(-1))" aria-label="−">
+                        <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
+                    </button>
+                </div>
             }
-            <MudTextField T="string" Value="_amount" ValueChanged="@(v => _amount = v ?? "")" Immediate="true"
-                          Label="@(Measured ? L["pos.weight"] : L["pos.qty"])"
-                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" AutoFocus="true" Class="mf-ltr" Style="flex: 1;"
-                          Adornment="@(Measured ? Adornment.End : Adornment.None)" AdornmentText="@Measures.Symbol(Unit)"
-                          OnKeyDown="OnKey" Error="@(_amount.Length > 0 && AmountValue is null)" />
-            @if (!Measured)
+            @if (Measured)
             {
-                <MudIconButton Icon="@Icons.Material.Filled.Add" Variant="Variant.Outlined" Color="Color.Primary"
-                               Disabled="@(AmountValue is null or >= Measures.Max)" OnClick="@(() => Step(+1))" />
+                <span class="pos-amt-unit">@Measures.Symbol(Unit)</span>
             }
         </div>
-        @if (Measured)
-        {
-            <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
-                @foreach (var quick in Quick)
-                {
-                    var amount = quick;
-                    <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                             OnClick="@(() => _amount = Plain(amount))">
-                        <span class="mf-ltr">@Measures.Text(amount, Unit)</span>
-                    </MudChip>
-                }
-            </div>
-        }
 
         @if (AskPrice)
         {
             <MudTextField T="string" Value="_price" ValueChanged="@(v => _price = v ?? "")" Immediate="true"
                           Label="@(Measured ? $"{L["pos.price"]} / {Measures.Symbol(Unit)}" : L["pos.price"])"
-                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" Class="mf-ltr mt-3"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" Class="mf-ltr mt-4"
                           Adornment="Adornment.End" AdornmentText="@Fmt.Symbol" Disabled="@(!CanPrice)"
                           OnKeyDown="OnKey" Error="@(PriceValue is null)"
                           HelperText="@(CanPrice ? null : L["pos.priceLocked"])" />
@@ -73,8 +76,8 @@
         </MudText>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@(() => Dialog.Cancel())" Class="ma-2">@L["common.cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(Total is null)" OnClick="Confirm" Class="ma-2">@L["common.add"]</MudButton>
+        <MudButton OnClick="@(() => Dialog.Cancel())" Class="ma-2" Size="Size.Large">@L["common.cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="@(Total is null)" OnClick="Confirm" Class="ma-2">@L["common.add"]</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -105,37 +108,78 @@
     /// <summary>The largest whole quantity one line carries as a plain quantity.</summary>
     private const int MaxQuantity = 99;
 
-    private string _amount = "";
+    /// <summary>The digits before and after the decimal point, as typed. "1" and "5" are 1.5.</summary>
+    private string _whole = "1";
+    private string _fraction = "";
     private string _price = "";
 
     private bool Measured => Measures.IsMeasured(Unit);
-    private decimal? AmountValue => Measures.Parse(_amount);
+
+    /// <summary>Grams are counted in whole grams, fifty at a tap; everything else has a decimal part.</summary>
+    private bool HasFraction => Unit != "gram";
+    private int WholeStep => Unit == "gram" ? 50 : 1;
+
+    private decimal? AmountValue
+    {
+        get
+        {
+            var text = (_whole.Length == 0 ? "0" : _whole) + (HasFraction && _fraction.Length > 0 ? "." + _fraction : "");
+            return Measures.Parse(text);
+        }
+    }
+
     private decimal? PriceValue => AskPrice ? Measures.ParsePrice(_price) : ShelfPrice;
 
-    /// <summary>Grams come in hundreds; kilos and liters in quarters.</summary>
-    private decimal[] Quick => Unit == "gram" ? [100m, 250m, 500m, 750m] : [0.25m, 0.5m, 1m, 1.5m, 2m];
-
-    /// <summary>The line's money as it will be billed; null while something typed is not a number.</summary>
+    /// <summary>The line's money as it will be billed; null while the amount or the price is not a number above zero.</summary>
     private decimal? Total =>
         PriceValue is { } price && AmountValue is { } amount ? Measures.Price(price, amount) : null;
 
     protected override void OnInitialized()
     {
-        // A weighed product starts empty (the scale decides); a counted one starts at one.
-        _amount = CurrentMeasure is { } m ? Plain(m)
-            : Measured ? ""
-            : Plain(Math.Max(1, CurrentQuantity ?? 1));
+        // Correcting a line starts from what it holds; a new one starts at one (a weighed
+        // product too — one tap up or down from there is the common sale).
+        var start = CurrentMeasure ?? Math.Max(1, CurrentQuantity ?? 1);
+        if (Unit == "gram" && CurrentMeasure is null) start = 100m;
+        var whole = Math.Floor(start);
+        _whole = whole.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        var rest = (start - whole).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        _fraction = HasFraction && rest.Length > 2 ? rest[2..] : "";
         _price = (CurrentPrice ?? ShelfPrice).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private static string Plain(decimal value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
-
-    /// <summary>The − and + beside a counted product: one more, one less, never below what is left of one.</summary>
-    private void Step(int by)
+    /// <summary>Western digits only, whatever keyboard typed them, cut to the field's length.</summary>
+    private static string Digits(string? raw, int max)
     {
-        var next = (AmountValue ?? 0m) + by;
-        if (next <= 0) return;
-        _amount = Plain(Math.Min(next, Measures.Max));
+        var kept = new System.Text.StringBuilder(max);
+        foreach (var c in raw ?? "")
+        {
+            if (kept.Length == max) break;
+            if (c is >= '0' and <= '9') kept.Append(c);
+            else if (c is >= '٠' and <= '٩') kept.Append((char)('0' + (c - '٠')));   // Arabic-Indic
+            else if (c is >= '۰' and <= '۹') kept.Append((char)('0' + (c - '۰')));   // Persian
+        }
+        return kept.ToString();
+    }
+
+    /// <summary>Up and down on the whole number: one more, one less (fifty grams at a time), never below zero.</summary>
+    private void StepWhole(int direction)
+    {
+        var now = int.TryParse(_whole, out var n) ? n : 0;
+        var next = Math.Clamp(now + direction * WholeStep, 0, (int)Measures.Max);
+        _whole = next.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Up and down on the decimal part, a quarter at a time: 0 → .25 → .5 → .75 → 0. A typed
+    /// value in between (.3) moves to the next quarter in that direction.
+    /// </summary>
+    private void StepFraction(int direction)
+    {
+        var now = _fraction.Length == 0 ? 0m
+            : decimal.Parse("0." + _fraction, System.Globalization.CultureInfo.InvariantCulture);
+        var quarters = direction > 0 ? Math.Floor(now * 4) + 1 : Math.Ceiling(now * 4) - 1;
+        var next = ((quarters % 4) + 4) % 4 / 4m;
+        _fraction = next == 0 ? "" : next.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)[2..];
     }
 
     private void OnKey(KeyboardEventArgs e)

@@ -13063,6 +13063,25 @@ input[type="tel"] {
 .oo-req fieldset.mud-input-outlined-border legend::after { content: " *"; font-weight: 700; }
 .oo-star { color: #d32f2f; font-weight: 700; }
 
+/* POS quantity box: two inputs (whole number . decimals), each under and over a big arrow,
+   sized for a finger (Majed 2026-11-16: "make add quantity in touch fast and easy"). */
+.pos-amt { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pos-amt-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 104px; }
+.pos-amt-btn {
+    height: 52px; border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: #f4511e;
+    display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+    box-shadow: 0 4px 12px rgba(244, 81, 30, .28);
+}
+.pos-amt-btn:active { transform: scale(.96); background: #d9431a; }
+.pos-amt-btn .mud-icon-root { font-size: 2.2rem; }
+.pos-amt-in {
+    box-sizing: border-box; height: 60px; width: 100%; border: 2px solid #ded3c2; border-radius: 14px; background: #fff; color: inherit;
+    text-align: center; font: inherit; font-size: 1.9rem; font-weight: 800; outline: none; padding: 0 4px;
+}
+.pos-amt-in:focus { border-color: #f4511e; box-shadow: 0 0 0 4px rgba(255, 90, 0, .1); }
+.pos-amt-dot { font-size: 2.6rem; font-weight: 800; line-height: 1; align-self: center; }
+.pos-amt-unit { font-size: 1.2rem; font-weight: 800; color: #7a6a58; align-self: center; }
+
 /* Partner Settings: the Save button that never scrolls away — bottom LEFT, green
    (Majed 2026-11-16). Below dialogs and snackbars, above the page. */
 .st-save-fab.mud-button-root {
