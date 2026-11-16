@@ -13063,6 +13063,17 @@ input[type="tel"] {
 .oo-req fieldset.mud-input-outlined-border legend::after { content: " *"; font-weight: 700; }
 .oo-star { color: #d32f2f; font-weight: 700; }
 
+/* Partner Settings: the Save button that never scrolls away — bottom LEFT, green
+   (Majed 2026-11-16). Below dialogs and snackbars, above the page. */
+.st-save-fab.mud-button-root {
+    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1250;
+    border-radius: 999px; padding: 12px 24px; font-weight: 800;
+    background-color: #2e7d32; color: #fff;
+    box-shadow: 0 10px 26px rgba(46, 125, 50, .42);
+}
+.st-save-fab.mud-button-root:hover { background-color: #256b29; }
+.st-save-fab.mud-button-root:disabled { background-color: #9bbf9d; color: #fff; box-shadow: none; }
+
 /* v218 — the modern phone field: flag + code on one side, grouped digits on the
    other, one pill, orange focus ring. Always an LTR object. */
 .pf-field {

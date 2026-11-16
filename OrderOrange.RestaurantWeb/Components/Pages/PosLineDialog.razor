@@ -55,8 +55,17 @@
                           HelperText="@(CanPrice ? null : L["pos.priceLocked"])" />
         }
 
+        @* Fmt.Rial returns markup (the currency sign is a drawing). It must be rendered on its
+           own: inside a ?: with a string it turned into its text and the box showed raw SVG code. *@
         <MudText Typo="Typo.h5" Align="Align.Center" Class="mt-4 mf-ltr" Style="font-weight: 800;">
-            @(Total is { } total ? Fmt.Rial(total) : "—")
+            @if (Total is { } total)
+            {
+                @Fmt.Rial(total)
+            }
+            else
+            {
+                <text>—</text>
+            }
         </MudText>
     </DialogContent>
     <DialogActions>

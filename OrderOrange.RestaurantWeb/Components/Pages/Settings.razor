@@ -439,12 +439,20 @@ else
                             <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-2" OnClick="SaveHours"
                                 StartIcon="@Icons.Material.Filled.Schedule" Disabled="_savingHours">@L["partner.saveHours"]</MudButton>
                             </MudPaper>
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="mt-4"
+                            <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Large" Class="mt-4"
                                 OnClick="Save" Disabled="_saving" StartIcon="@Icons.Material.Filled.Save">
                                 @L["common.save"]
                             </MudButton>
                         </MudItem>
                     </MudGrid>
+
+                    @* The same Save, always in sight: this page is long and its only save button sat
+                       far down the second column (Majed 2026-11-16: "save button not clear for user,
+                       make it fixed", "on left", "use green color for it"). *@
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Large" Class="st-save-fab"
+                               OnClick="Save" Disabled="_saving" StartIcon="@Icons.Material.Filled.Save">
+                        @L["common.save"]
+                    </MudButton>
 
                     @* ---------- Store photo gallery — customers see these as the banner slideshow ---------- *@
                     <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mt-4">
