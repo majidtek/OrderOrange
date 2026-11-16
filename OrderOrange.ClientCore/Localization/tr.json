@@ -3823,6 +3823,7 @@
     "till.version":  "Sürüm {0}",
     "till.notes":  "Yenilikler",
     "till.reqs":  "Windows 10 veya üstü. Zip'i açın, LocalHandler'ı çalıştırın, ortak hesabınızla giriş yapın.",
+    "papp.nav":  "Uygulamayı indir",
     "papp.title":  "OrderOrange İş Ortağı uygulaması",
     "papp.sub":  "Bu portal; Android tablet, POS terminali ve Windows PC için uygulama olarak — yazıcılarınız içinde: mutfak ve bar fişleri, adisyonlar ve masa turları kendiliğinden basılır.",
     "papp.android":  "Android için indir",

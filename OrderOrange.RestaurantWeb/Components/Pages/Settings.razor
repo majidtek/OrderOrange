@@ -136,58 +136,26 @@ else
                         @* The separate Windows till (WPF LocalHandler) download card used to sit here;
                            Majed 2026-11-10: "we do not need this" — the Partner app below replaced it. *@
 
-                        @* ---------- The OrderOrange Partner app ----------
-                           Majed 2026-10-20: "make it downloadable for windows and android" and "remove
-                           till android". This very portal as an app for Android and Windows, with the
-                           shop's printers built in (kitchen/bar tickets, receipts, open-table rounds) —
-                           it replaces the separate Android till. Inside the app this card opens the
-                           Printers screen instead of offering a download. *@
-                        <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mt-4 st-till">
-                            <div class="d-flex align-center" style="gap: 12px;">
-                                <MudIcon Icon="@(HostInfo.IsNativeApp ? Icons.Material.Filled.Print : Icons.Material.Filled.Devices)" Color="Color.Primary" Style="font-size: 34px;" />
-                                <div class="flex-grow-1">
-                                    <MudText Typo="Typo.h6" Class="mb-0">@L[HostInfo.IsNativeApp ? "papp.printers" : "papp.title"]</MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@L[HostInfo.IsNativeApp ? "papp.printersSub" : "papp.sub"]</MudText>
+                        @* ---------- Printers (inside the OrderOrange Partner app only) ----------
+                           The app's download card used to sit here for the browser; Majed 2026-11-16:
+                           "add download in separate menu and page" — it is the Download page now
+                           (AppDownload.razor, /download). Inside the app this card opens the Printers screen. *@
+                        @if (HostInfo.IsNativeApp)
+                        {
+                            <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl mt-4 st-till">
+                                <div class="d-flex align-center" style="gap: 12px;">
+                                    <MudIcon Icon="@Icons.Material.Filled.Print" Color="Color.Primary" Style="font-size: 34px;" />
+                                    <div class="flex-grow-1">
+                                        <MudText Typo="Typo.h6" Class="mb-0">@L["papp.printers"]</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@L["papp.printersSub"]</MudText>
+                                    </div>
                                 </div>
-                            </div>
-                            @if (HostInfo.IsNativeApp)
-                            {
                                 <div class="d-flex flex-wrap align-center mt-4" style="gap: 10px;">
                                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print"
                                                OnClick="@(() => Nav.NavigateTo("/device/printers"))">@L["papp.open"]</MudButton>
                                 </div>
-                            }
-                            else
-                            {
-                                <div class="d-flex flex-wrap align-center mt-4" style="gap: 10px;">
-                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Android"
-                                               Href="@($"{Api.ApiBase}/api/till/partner/android/download")" Target="_blank" Disabled="@(_appAndroid is null)">
-                                        @L["papp.android"]
-                                    </MudButton>
-                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.DesktopWindows"
-                                               Href="@($"{Api.ApiBase}/api/till/partner/windows/download")" Target="_blank" Disabled="@(_appWindows is null)">
-                                        @L["papp.windows"]
-                                    </MudButton>
-                                    @if ((_appAndroid ?? _appWindows) is { } v)
-                                    {
-                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Default" Class="mf-ltr">
-                                            @string.Format(L["till.version"], v.Version)
-                                        </MudChip>
-                                    }
-                                    else
-                                    {
-                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Warning">@L["till.android.soon"]</MudChip>
-                                    }
-                                </div>
-                                @if ((_appAndroid ?? _appWindows)?.Notes is { Length: > 0 } pnotes)
-                                {
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-3">
-                                        <b>@L["till.notes"]:</b> @pnotes
-                                    </MudText>
-                                }
-                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L["papp.reqs"]</MudText>
-                            }
-                        </MudPaper>
+                            </MudPaper>
+                        }
 
                         @* Where the shop stands is its own subject — a map deserves its own card,
                         not a footnote under the phone numbers. *@
@@ -523,8 +491,6 @@ else
                     [CascadingParameter] private Layout.MainLayout? Shell { get; set; }
 
                     private MyRestaurantDto? _restaurant;
-                    private TillVersionDto? _appAndroid;    // the OrderOrange Partner app for Android (APK) on offer
-                    private TillVersionDto? _appWindows;    // … and for Windows (zip)
                     private List<RestaurantPhotoDto>? _photos;
                         private bool _uploadingPhoto;
 
@@ -813,11 +779,6 @@ else
                                                                         protected override async Task OnInitializedAsync()
                                                                         {
                                                                             _cuisines = await Api.GetCuisinesAsync();
-                                                                            if (!HostInfo.IsNativeApp)
-                                                                            {
-                                                                                _appAndroid = await Api.GetPartnerAppVersionAsync("android");
-                                                                                _appWindows = await Api.GetPartnerAppVersionAsync("windows");
-                                                                            }
                                                                             _zones = await Api.GetTimeZonesAsync() ?? [];
                                                                             _hours = (await Api.GetMyHoursAsync() ?? []).Select(d => new HoursRow
                                                                             {

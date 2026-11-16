@@ -3823,6 +3823,7 @@
     "till.version":  "版本 {0}",
     "till.notes":  "更新内容",
     "till.reqs":  "Windows 10 或更高版本。解压后运行 LocalHandler，用合作伙伴账号登录。",
+    "papp.nav":  "下载应用",
     "papp.title":  "OrderOrange 合作伙伴应用",
     "papp.sub":  "本门户的应用版，适用于 Android 平板、POS 终端和 Windows 电脑，内置打印：厨房/吧台单、小票和加单自动打印。",
     "papp.android":  "下载 Android 版",

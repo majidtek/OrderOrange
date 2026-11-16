@@ -1,0 +1,86 @@
+@page "/download"
+@inject ApiClient Api
+@inject LanguageService L
+
+@* The OrderOrange Partner app, on a page of its own with its own menu entry (Majed
+   2026-11-16: "add download in separate menu and page" — it used to be a card in the
+   middle of Settings, where nobody looked for an app). One card per platform, each with
+   the version on offer and what is new in it. Inside the app itself the menu entry is
+   hidden: an app has no use for its own download. *@
+
+<PageTitle>Partner — @L["papp.nav"]</PageTitle>
+
+<div class="mb-4">
+    <MudText Typo="Typo.h5" Style="font-weight: 800;">@L["papp.title"]</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["papp.sub"]</MudText>
+</div>
+
+@if (!_loaded)
+{
+    <MudProgressCircular Indeterminate="true" Class="mx-auto d-block my-8" />
+}
+else
+{
+    <MudGrid Spacing="3">
+        @foreach (var p in Platforms)
+        {
+            var platform = p;
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="0" Outlined="true" Class="pa-5 rounded-xl" Style="height: 100%;">
+                    <div class="d-flex align-center mb-3" style="gap: 12px;">
+                        <MudAvatar Rounded="true" Color="Color.Primary" Variant="Variant.Filled">
+                            <MudIcon Icon="@platform.Icon" />
+                        </MudAvatar>
+                        <div style="flex: 1;">
+                            <MudText Typo="Typo.h6" Style="font-weight: 800;">@platform.Name</MudText>
+                            @if (platform.Version is { } v)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">@string.Format(L["till.version"], v.Version)</MudText>
+                            }
+                        </div>
+                    </div>
+
+                    @if (platform.Version is { } ready)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                                   StartIcon="@Icons.Material.Filled.Download"
+                                   Href="@($"{Api.ApiBase}/api/till/partner/{platform.Key}/download")" Target="_blank">
+                            @L[platform.Key == "android" ? "papp.android" : "papp.windows"]
+                        </MudButton>
+                        @if (ready.Notes is { Length: > 0 } notes)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-3">
+                                <b>@L["till.notes"]:</b> @notes
+                            </MudText>
+                        }
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Warning">@L["till.android.soon"]</MudChip>
+                    }
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-4 rounded-lg">@L["papp.reqs"]</MudAlert>
+}
+
+@code {
+    private sealed record Platform(string Key, string Name, string Icon, TillVersionDto? Version);
+
+    private List<Platform> Platforms = [];
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var android = Api.GetPartnerAppVersionAsync("android");
+        var windows = Api.GetPartnerAppVersionAsync("windows");
+        Platforms =
+        [
+            new("android", "Android", Icons.Material.Filled.Android, await android),
+            new("windows", "Windows", Icons.Material.Filled.DesktopWindows, await windows),
+        ];
+        _loaded = true;
+    }
+}

@@ -3823,6 +3823,7 @@
     "till.version":  "Version {0}",
     "till.notes":  "Neu in dieser Version",
     "till.reqs":  "Windows 10 oder neuer. Entpacken, LocalHandler starten, mit dem Partnerkonto anmelden.",
+    "papp.nav":  "App herunterladen",
     "papp.title":  "OrderOrange Partner-App",
     "papp.sub":  "Dieses Portal als App für Android-Tablets, Kassenterminals und Windows-PCs — mit eingebauten Druckern: Küchen- und Barbons, Belege und Tischrunden drucken von selbst.",
     "papp.android":  "Für Android herunterladen",

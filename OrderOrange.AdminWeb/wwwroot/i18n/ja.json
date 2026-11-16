@@ -3823,6 +3823,7 @@
     "till.version":  "バージョン {0}",
     "till.notes":  "更新内容",
     "till.reqs":  "Windows 10以降。解凍してLocalHandlerを起動し、パートナーアカウントでサインインしてください。",
+    "papp.nav":  "アプリをダウンロード",
     "papp.title":  "OrderOrange パートナーアプリ",
     "papp.sub":  "このポータルを Android タブレット・POS 端末・Windows PC 向けアプリに。プリンター内蔵：キッチン/バー伝票、レシート、テーブルの追加注文が自動で印刷されます。",
     "papp.android":  "Android 版をダウンロード",

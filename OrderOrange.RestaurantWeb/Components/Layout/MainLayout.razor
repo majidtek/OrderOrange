@@ -390,6 +390,8 @@
             new("nav.tableChats", "/table-chats", Icons.Material.Filled.ChatBubbleOutline, Badge: () => _chatUnread),
             new("nav.support", "/support", Icons.Material.Filled.SupportAgent, () => Can(Perm.Support)),
             new("achat.title", "/admin-chat", Icons.Material.Filled.HeadsetMic, Badge: () => _adminUnread),
+            // The Partner app for Android and Windows; pointless inside the app itself.
+            new("papp.nav", "/download", Icons.Material.Filled.InstallMobile, () => !HostInfo.IsNativeApp),
         ]),
         new("nav.operations", Icons.Material.Filled.PointOfSale,
         [
