@@ -3,52 +3,22 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @inject LanguageService L
+@inject IDialogService Dialogs
 @implements IDisposable
 
 @* Who joined the platform: a new shop, a new customer, a new rider. Polled every 30 seconds
    while the panel is open, and pushed to this device by the server when it is closed. *@
 
-<MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
-         ListClass="jb-list" Class="jb" Dense="true" OpenChanged="OnOpenChanged">
-    <ActivatorContent>
-        <span class="jb-wrap">
-            <MudIconButton Icon="@Icons.Material.Filled.NotificationsNone" Color="Color.Inherit" />
-            @if (_unread > 0)
-            {
-                <span class="jb-count">@(_unread > 99 ? "99+" : _unread.ToString())</span>
-            }
-        </span>
-    </ActivatorContent>
-    <ChildContent>
-        <div class="jb-head">
-            <span>@L["joins.title"]</span>
-            @if (_unread > 0)
-            {
-                <span class="jb-new">@_unread</span>
-            }
-        </div>
-
-        @if (_items.Count == 0)
-        {
-            <div class="jb-empty">@L["joins.empty"]</div>
-        }
-        else
-        {
-            @foreach (var a in _items.Take(20))
-            {
-                var alert = a;
-                <button type="button" class="jb-row @(alert.Read ? "" : "un")" @onclick="@(() => Go(alert))">
-                    <span class="jb-ic @alert.Kind">@Mark(alert.Kind)</span>
-                    <span class="jb-txt">
-                        <span class="t">@Headline(alert)</span>
-                        <span class="b">@alert.Body</span>
-                    </span>
-                    <span class="jb-when">@When(alert.CreatedAt)</span>
-                </button>
-            }
-        }
-    </ChildContent>
-</MudMenu>
+@* A tap opens the list as a dialog with tabs by kind (Majed 2026-11-16: "in dialog, with
+   tabs separate"); it used to be a small drop-down menu. *@
+<span class="jb-wrap">
+    <MudIconButton Icon="@Icons.Material.Filled.NotificationsNone" Color="Color.Inherit"
+                   title="@L["joins.title"]" OnClick="OpenAsync" />
+    @if (_unread > 0)
+    {
+        <span class="jb-count">@(_unread > 99 ? "99+" : _unread.ToString())</span>
+    }
+</span>
 
 @code {
     private List<AdminAlertDto> _items = [];
@@ -104,18 +74,28 @@
         catch { }
     }
 
-    /// <summary>Opening the panel clears the count and refreshes the list.</summary>
-    private async Task OnOpenChanged(bool open)
+    /// <summary>
+    /// Opening clears the count and shows the fresh list. The dialog gets the list as it was
+    /// BEFORE the clearing, so this one look still shows which rows were new.
+    /// </summary>
+    private async Task OpenAsync()
     {
-        if (!open) return;
         await LoadAsync();
-        if (_unread == 0) return;
-        try { await Api.AdminAlertsReadAsync(); } catch { return; }
-        _unread = 0;
-        _items = _items.Select(i => i with { Read = true }).ToList();
+        var shown = _items.ToList();
+        if (_unread > 0)
+        {
+            try
+            {
+                await Api.AdminAlertsReadAsync();
+                _unread = 0;
+                _items = _items.Select(i => i with { Read = true }).ToList();
+            }
+            catch { /* still show the list; the count clears on the next open */ }
+        }
+        var parameters = new DialogParameters<AdminAlertsDialog> { { d => d.Items, shown } };
+        await Dialogs.ShowAsync<AdminAlertsDialog>("", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true, CloseOnEscapeKey = true });
     }
-
-    private void Go(AdminAlertDto alert) => Nav.NavigateTo(alert.Url ?? "/users");
 
     /// <summary>
     /// Registers this browser for real push, so a sign-up reaches the phone with the admin

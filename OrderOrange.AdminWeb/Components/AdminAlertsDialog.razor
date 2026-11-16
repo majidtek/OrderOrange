@@ -1,0 +1,107 @@
+@inject NavigationManager Nav
+@inject LanguageService L
+
+@* The admin bell's list as a proper dialog, its alerts split into tabs by kind (Majed
+   2026-11-16: "in dialog, with tabs separate" — it used to be a small drop-down menu).
+   Unread rows keep their highlight for this one look; the bell itself is already cleared. *@
+
+<MudDialog>
+    <TitleContent>🔔 @L["joins.title"]</TitleContent>
+    <DialogContent>
+        <div class="nb-dlg">
+            <div class="nb-tabs">
+                @foreach (var key in Tabs)
+                {
+                    var tab = key;
+                    var count = tab == "all" ? Items.Count : Items.Count(i => InTab(i.Kind, tab));
+                    var unread = tab == "all" ? Items.Count(i => !i.Read) : Items.Count(i => !i.Read && InTab(i.Kind, tab));
+                    <button type="button" class="@(_tab == tab ? "on" : "")" @onclick="@(() => _tab = tab)">
+                        @Mark(tab) @L[$"joins.tab.{tab}"]
+                        @if (count > 0)
+                        {
+                            <i>@(unread > 0 ? unread : count)</i>
+                        }
+                    </button>
+                }
+            </div>
+
+            @if (Visible.Count == 0)
+            {
+                <div class="jb-empty">@L["joins.empty"]</div>
+            }
+            else
+            {
+                <div class="nb-list">
+                    @foreach (var a in Visible)
+                    {
+                        var alert = a;
+                        <button type="button" class="jb-row @(alert.Read ? "" : "un")" @onclick="@(() => Go(alert))">
+                            <span class="jb-ic @alert.Kind">@Mark(alert.Kind)</span>
+                            <span class="jb-txt">
+                                <span class="t">@Headline(alert.Kind)</span>
+                                <span class="b">@alert.Body</span>
+                            </span>
+                            <span class="jb-when">@When(alert.CreatedAt)</span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())">@L["common.close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public List<AdminAlertDto> Items { get; set; } = [];
+
+    private static readonly string[] Tabs = ["all", "business", "user", "driver", "order", "mail"];
+    private string _tab = "all";
+
+    private List<AdminAlertDto> Visible =>
+        (_tab == "all" ? Items : Items.Where(i => InTab(i.Kind, _tab))).Take(200).ToList();
+
+    /// <summary>Anything that is not a shop, a rider, an order or a mail is a person who joined.</summary>
+    private static bool InTab(string kind, string tab) => tab switch
+    {
+        "user" => kind is not ("business" or "driver" or "order" or "mail"),
+        _ => kind == tab,
+    };
+
+    private void Go(AdminAlertDto alert)
+    {
+        Dialog.Close();
+        Nav.NavigateTo(alert.Url ?? "/users");
+    }
+
+    private string Headline(string kind) => kind switch
+    {
+        "business" => L["joins.business"],
+        "driver" => L["joins.driver"],
+        "mail" => L["joins.mail"],
+        "order" => L["joins.order"],
+        _ => L["joins.user"],
+    };
+
+    private static string Mark(string kind) => kind switch
+    {
+        "all" => "☰",
+        "business" => "🏪",
+        "driver" => "🛵",
+        "mail" => "📧",
+        "order" => "🛎",
+        _ => "🙂",
+    };
+
+    /// <summary>"4 m", "3 h", "2 d" — enough to know whether this is news.</summary>
+    private string When(DateTime utc)
+    {
+        var span = DateTime.UtcNow - utc;
+        if (span < TimeSpan.FromMinutes(1)) return L["joins.now"];
+        if (span < TimeSpan.FromHours(1)) return $"{(int)span.TotalMinutes} {L["joins.m"]}";
+        if (span < TimeSpan.FromDays(1)) return $"{(int)span.TotalHours} {L["joins.h"]}";
+        return $"{(int)span.TotalDays} {L["joins.d"]}";
+    }
+}
