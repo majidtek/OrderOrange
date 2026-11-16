@@ -13179,16 +13179,25 @@ input[type="tel"] {
 .pld-btn.go:disabled { background: #f1c7b6; box-shadow: none; cursor: default; transform: none; }
 .pld-btn.go:disabled::after { display: none; }
 
-/* Partner Settings: the Save button that never scrolls away — bottom LEFT, green
-   (Majed 2026-11-16). Below dialogs and snackbars, above the page. */
-.st-save-fab.mud-button-root {
-    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1250;
-    border-radius: 999px; padding: 12px 24px; font-weight: 800;
-    background-color: #2e7d32; color: #fff;
-    box-shadow: 0 10px 26px rgba(46, 125, 50, .42);
+/* Partner Settings: ONE Save, on a slim frosted bar fixed to the bottom of the screen, at the
+   left, green (Majed 2026-11-16). position:fixed is relative to the nearest transformed
+   ancestor, and .pg-anim carries a transform while a page arrives — so on this page that
+   animation stands down, the same way it does for the tour and the tablet POS. */
+.pg-anim:has(.st-savebar) { animation: none !important; transform: none !important; }
+.st-page { padding-bottom: 96px; }
+.st-savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1250; direction: ltr;
+    display: flex; justify-content: flex-start; align-items: center;
+    padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 252, 247, .88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid #eadfce; box-shadow: 0 -8px 24px rgba(60, 40, 20, .08);
 }
-.st-save-fab.mud-button-root:hover { background-color: #256b29; }
-.st-save-fab.mud-button-root:disabled { background-color: #9bbf9d; color: #fff; box-shadow: none; }
+.st-savebar .st-savebtn.mud-button-root {
+    min-width: 150px; border-radius: 14px; padding: 10px 26px; font-weight: 800;
+    background-color: #2e7d32; color: #fff; box-shadow: 0 8px 20px rgba(46, 125, 50, .35);
+}
+.st-savebar .st-savebtn.mud-button-root:hover { background-color: #256b29; }
+.st-savebar .st-savebtn.mud-button-root:disabled { background-color: #9bbf9d; color: #fff; box-shadow: none; }
 
 /* v218 — the modern phone field: flag + code on one side, grouped digits on the
    other, one pill, orange focus ring. Always an LTR object. */
