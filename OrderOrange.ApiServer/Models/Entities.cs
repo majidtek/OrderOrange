@@ -229,6 +229,10 @@ public class Restaurant
     /// <summary>POS: saving or closing an invoice also sends it straight to the printer.</summary>
     public bool DirectPrint { get; set; }
 
+    /// <summary>POS: tapping a product first opens a box to set its quantity and price
+    /// (Majed 2026-11-16). (EnsureCreated: column patched in by Program.cs.)</summary>
+    public bool PosAskOnAdd { get; set; }
+
     /// <summary>Kitchen-ticket language (ISO code); "" = as ordered. (EnsureCreated: column patched in by Program.cs.)</summary>
     public string KitchenLanguage { get; set; } = "";
 

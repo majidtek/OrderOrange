@@ -89,7 +89,7 @@ else if (_menu is not null)
                     // What is already on THIS open invoice, so reopening a table shows the counts.
                     var savedQty = DraftLines.Where(l => l.MenuItemId == dish.Id).Sum(l => l.Quantity);
                     var qty = pendingQty + savedQty;
-                    <button type="button" class="pos-tile @(qty > 0 ? "on" : "")" @onclick="@(() => Bump(dish, 1))">
+                    <button type="button" class="pos-tile @(qty > 0 ? "on" : "")" @onclick="@(() => Tap(dish))">
                         @if (qty > 0)
                         {
                             <span class="pt-badge">@qty</span>
@@ -526,14 +526,25 @@ else if (_menu is not null)
     /// <summary>Product id → the weight of its pending line, for products sold by kg, gram or liter.</summary>
     private Dictionary<int, decimal> _weights => State.PosWeights;
 
-    /// <summary>What a pending line will cost: a weighed one is priced for its weight, like the server does.</summary>
-    private decimal PendingPrice(MenuItemDto dish, int qty) =>
-        (_weights.TryGetValue(dish.Id, out var w) ? Measures.Price(dish.FinalPrice, w) : dish.FinalPrice) * qty;
+    /// <summary>Product id → the cashier's own unit price for its pending line; absent = the shelf price.</summary>
+    private Dictionary<int, decimal> _prices => State.PosPrices;
+
+    /// <summary>The store's Settings switch: a tapped product first asks for its quantity and price.</summary>
+    private bool _askOnAdd;
+
+    /// <summary>What a pending line will cost: the cashier's price if one was set, and a weighed line
+    /// priced for its weight — the same sum the server does.</summary>
+    private decimal PendingPrice(MenuItemDto dish, int qty)
+    {
+        var unit = _prices.TryGetValue(dish.Id, out var own) ? own : dish.FinalPrice;
+        return (_weights.TryGetValue(dish.Id, out var w) ? Measures.Price(unit, w) : unit) * qty;
+    }
 
     /// <summary>The pending round in the shape the API takes, weights included.</summary>
     private List<PlaceOrderItem> PendingItems() =>
         _pending.Select(p => new PlaceOrderItem(p.Key, p.Value, NoteFor(p.Key),
-            _weights.TryGetValue(p.Key, out var w) ? w : null)).ToList();
+            _weights.TryGetValue(p.Key, out var w) ? w : null,
+            _prices.TryGetValue(p.Key, out var own) ? own : null)).ToList();
 
     /// <summary>Saves (or clears) a pending line's kitchen note.</summary>
     private void SetLineNote(int productId, string? note)
@@ -1009,7 +1020,7 @@ else if (_menu is not null)
         if (State.PosLastTablet is { } wasTablet && wasTablet != Tablet)
         {
             _pending.Clear();
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             _shown = PosSlice;
             _ticketOpen = false;
             _search = "";
@@ -1054,6 +1065,7 @@ else if (_menu is not null)
             // The shop chose in Settings which ending its save button offers first.
             _defaultKeepOpen = mine?.PosDefaultOpen ?? true;
             _directPrint = mine?.DirectPrint ?? false;
+            _askOnAdd = mine?.PosAskOnAdd ?? false;
             _keepOpen = _defaultKeepOpen;
             _prefsLoaded = true;
         }
@@ -1192,6 +1204,14 @@ else if (_menu is not null)
         }
     }
 
+    /// <summary>
+    /// A tap on a product tile. Normally one more of it; but a product sold by weight, or any
+    /// product when the store switched on "ask quantity and price before adding" (Majed
+    /// 2026-11-16), first opens the box where the cashier sets how much and at what price.
+    /// </summary>
+    private Task Tap(MenuItemDto item) =>
+        _askOnAdd || Measures.IsMeasured(item.Unit) ? AskLineAsync(item) : Bump(item, 1);
+
     private async Task Bump(MenuItemDto item, int delta)
     {
         // Sold by weight or volume: a tap asks HOW MUCH instead of counting one more, and
@@ -1200,16 +1220,12 @@ else if (_menu is not null)
         {
             if (delta < 0)
             {
-                if (_pending.Remove(item.Id)) { _weights.Remove(item.Id); _notes.Remove(item.Id); return; }
+                if (_pending.Remove(item.Id)) { _weights.Remove(item.Id); _prices.Remove(item.Id); _notes.Remove(item.Id); return; }
                 var last = DraftLines.LastOrDefault(l => l.MenuItemId == item.Id);
                 if (last is not null) Draft(last, 0, last.Notes);
                 return;
             }
-            if (await AskWeightAsync(item) is { } measure)
-            {
-                _pending[item.Id] = 1;
-                _weights[item.Id] = measure;
-            }
+            await AskLineAsync(item);
             return;
         }
 
@@ -1222,24 +1238,36 @@ else if (_menu is not null)
             if (saved is not null) { await NudgeLine(saved, delta); return; }
         }
         var next = _pending.GetValueOrDefault(item.Id) + delta;
-        if (next <= 0) _pending.Remove(item.Id);
+        if (next <= 0) { _pending.Remove(item.Id); _prices.Remove(item.Id); }
         else _pending[item.Id] = next;
     }
 
-    /// <summary>The "how much?" box for a product sold by kg, gram or liter; null when cancelled.</summary>
-    private async Task<decimal?> AskWeightAsync(MenuItemDto item)
+    /// <summary>
+    /// The quantity / weight / price box for one product. What comes back REPLACES the
+    /// product's pending line (tapping it again is how the cashier corrects it).
+    /// </summary>
+    private async Task AskLineAsync(MenuItemDto item)
     {
-        var parameters = new DialogParameters<PosWeightDialog>
+        var measured = Measures.IsMeasured(item.Unit);
+        var parameters = new DialogParameters<PosLineDialog>
         {
             { d => d.Name, item.NameFor(L.Locale) },
             { d => d.Unit, item.Unit },
-            { d => d.PricePerUnit, item.FinalPrice },
-            { d => d.Current, _weights.TryGetValue(item.Id, out var current) ? current : null },
+            { d => d.ShelfPrice, item.FinalPrice },
+            { d => d.AskPrice, _askOnAdd },
+            { d => d.CanPrice, Perm.Allows(State.StoreRole, State.Perms, Perm.Discounts) },
+            { d => d.CurrentQuantity, _pending.TryGetValue(item.Id, out var had) ? had : null },
+            { d => d.CurrentMeasure, _weights.TryGetValue(item.Id, out var weight) ? weight : null },
+            { d => d.CurrentPrice, _prices.TryGetValue(item.Id, out var own) ? own : null },
         };
-        var dialog = await Dialogs.ShowAsync<PosWeightDialog>("", parameters,
+        var dialog = await Dialogs.ShowAsync<PosLineDialog>("", parameters,
             new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
         var result = await dialog.Result;
-        return result is { Canceled: false, Data: decimal measure } ? measure : null;
+        if (result is not { Canceled: false, Data: PosLineDialog.PosLineChoice choice }) return;
+
+        _pending[item.Id] = choice.Quantity;
+        if (measured && choice.Measure is { } m) _weights[item.Id] = m; else _weights.Remove(item.Id);
+        if (choice.Price is { } price) _prices[item.Id] = price; else _prices.Remove(item.Id);
     }
 
     private async Task<bool> SendRound()
@@ -1260,7 +1288,7 @@ else if (_menu is not null)
             _tab = tab;
             _edits.Clear();
             _pending.Clear();
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             return true;
         }
         finally { _busy = false; }
@@ -1305,10 +1333,11 @@ else if (_menu is not null)
         if (result?.Canceled != false || result.Data is not Dictionary<int, int> picked) return;
         foreach (var (id, qty) in picked)
         {
-            // Found by search and sold by weight: it still needs its weight.
-            if (ItemById(id) is { } found && Measures.IsMeasured(found.Unit))
+            // Found by search: a weighed product still needs its weight, and a store that
+            // asks before adding asks here too.
+            if (ItemById(id) is { } found && (_askOnAdd || Measures.IsMeasured(found.Unit)))
             {
-                await Bump(found, 1);
+                await AskLineAsync(found);
                 continue;
             }
             _pending[id] = _pending.GetValueOrDefault(id) + qty;
@@ -1378,7 +1407,7 @@ else if (_menu is not null)
             Snackbar.Add(string.Format(L["pos.savedOpen"],
                 filled.CustomerName ?? filled.GuestName ?? ""), Severity.Success);
             _pending.Clear();
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             _customer = null;
             _openTabCount = (await Api.GetTabsAsync())?.Count ?? 0;
         }
@@ -1396,7 +1425,7 @@ else if (_menu is not null)
         {
             var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(_payment, MarkPaid: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             if (_directPrint) await PrintDirect(order);
             // The bill is settled — the till stays open, back in walk-up mode for the next sale.
@@ -1417,11 +1446,11 @@ else if (_menu is not null)
             var (order, error) = await Api.PlaceCounterOrderAsync(new PlaceCounterOrderRequest(
                 _customer?.Id ?? 0, _payment, items, MarkPaid: true, CounterSale: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             if (_directPrint) await PrintDirect(order);
             _pending.Clear();
-            _notes.Clear(); _weights.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             _customer = null; // the till stays open — next customer, fresh bill
         }
         finally { _busy = false; }

@@ -258,6 +258,8 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE dbo.Coupons ADD FirstOrderOnly bit NOT NULL CONSTRAINT DF_Coupons_FirstOrderOnly DEFAULT 0;
             IF COL_LENGTH('dbo.Coupons','MaxDiscount') IS NULL
                 ALTER TABLE dbo.Coupons ADD MaxDiscount decimal(18,3) NOT NULL CONSTRAINT DF_Coupons_MaxDiscount DEFAULT 0;
+            IF COL_LENGTH('dbo.Restaurants','PosAskOnAdd') IS NULL
+                ALTER TABLE dbo.Restaurants ADD PosAskOnAdd bit NOT NULL CONSTRAINT DF_Restaurants_PosAskOnAdd DEFAULT 0;
             IF COL_LENGTH('dbo.Restaurants','KitchenLanguage') IS NULL
                 ALTER TABLE dbo.Restaurants ADD KitchenLanguage nvarchar(8) NOT NULL CONSTRAINT DF_Restaurants_KitchenLanguage DEFAULT '';
             """);

@@ -42,7 +42,21 @@ public static class Measures
     /// Reads what a cashier typed — "1.5", "1,5", "١٫٥", ".750" — into a measure.
     /// Null when it is not a number above zero and within <see cref="Max"/>.
     /// </summary>
-    public static decimal? Parse(string? text)
+    public static decimal? Parse(string? text) =>
+        Number(text) is { } value && value > 0 && value <= Max ? Math.Round(value, 3) : null;
+
+    /// <summary>The largest price a cashier may type for one unit.</summary>
+    public const decimal MaxPrice = 100_000m;
+
+    /// <summary>
+    /// A price the cashier typed, in the same forgiving way; zero is a price (a free item).
+    /// Null when it is not a number from 0 to <see cref="MaxPrice"/>.
+    /// </summary>
+    public static decimal? ParsePrice(string? text) =>
+        Number(text) is { } value && value >= 0 && value <= MaxPrice ? Math.Round(value, 3) : null;
+
+    /// <summary>Western, Arabic-Indic or Persian digits with any decimal mark; null when it is not a plain number.</summary>
+    private static decimal? Number(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         var chars = new char[text.Length];
@@ -57,8 +71,7 @@ public static class Measures
             else return null;
         }
         return decimal.TryParse(new string(chars, 0, n), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)
-               && value > 0 && value <= Max
-            ? Math.Round(value, 3)
+            ? value
             : null;
     }
 }

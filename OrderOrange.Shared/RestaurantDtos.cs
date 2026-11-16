@@ -235,7 +235,9 @@ public record MyRestaurantDto(
     string TimeZone = "", string DateFormat = "", string TimeFormat = "",
     // UTC offsets right now: the shop's zone and the server's own (every API timestamp is
     // on the server's wall clock). Null on an older API.
-    int? StoreOffsetMinutes = null, int? ServerOffsetMinutes = null);
+    int? StoreOffsetMinutes = null, int? ServerOffsetMinutes = null,
+    // POS: tapping a product first opens a box to set its quantity and price.
+    bool PosAskOnAdd = false);
 
 public record QrTextRequest(string? Text);
 
@@ -323,7 +325,10 @@ public record UpdateRestaurantRequest(
     // ISO 3166 country the shop trades in. Empty = leave the stored one unchanged.
     string Country = "",
     // The shop's clock; empty = unchanged.
-    string TimeZone = "", string DateFormat = "", string TimeFormat = "");
+    string TimeZone = "", string DateFormat = "", string TimeFormat = "",
+    // POS: ask quantity and price before a product joins the bill. Null = leave as stored,
+    // so an older app that never sends it cannot switch the shop's choice off.
+    bool? PosAskOnAdd = null);
 
 /// <summary>A spot on the map, read from a pin or a pasted Google Maps link.</summary>
 public record MapPointDto(double Lat, double Lng);

@@ -31,6 +31,9 @@ public class AppState
     /// </summary>
     public Dictionary<int, decimal> PosWeights { get; } = [];
 
+    /// <summary>The cashier's own unit price for a pending POS line — product id → price; absent = shelf price.</summary>
+    public Dictionary<int, decimal> PosPrices { get; } = [];
+
     /// <summary>
     /// Where the POS tour should resume after a navigation recreates the page
     /// (picking a table moves the till to /pos/{id}). -1 = nothing to resume.
@@ -159,6 +162,7 @@ public class AppState
         PosPending.Clear();
         PosNotes.Clear();
         PosWeights.Clear();
+        PosPrices.Clear();
         PosTourResume = -1;
         UserId = 0;
         FullName = "";

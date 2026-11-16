@@ -1,7 +1,9 @@
 namespace OrderOrange.Shared;
 
-/// <summary>Measure: how much of a product sold by weight or volume (1.5 for "1.5 kg") — the partner's till only.</summary>
-public record PlaceOrderItem(int MenuItemId, int Quantity, string? Notes, decimal? Measure = null);
+/// <summary>Measure: how much of a product sold by weight or volume (1.5 for "1.5 kg") — the partner's till only.
+/// Price: the cashier's own price for one unit (one piece, one kg), instead of the shelf price —
+/// the partner's till only, and only for a role that may change prices.</summary>
+public record PlaceOrderItem(int MenuItemId, int Quantity, string? Notes, decimal? Measure = null, decimal? Price = null);
 
 public record PlaceOrderRequest(
     int RestaurantId,

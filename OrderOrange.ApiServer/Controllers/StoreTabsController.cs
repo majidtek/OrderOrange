@@ -162,6 +162,14 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             var unit = dish.DiscountPercent > 0
                 ? Math.Round(dish.Price * (1 - dish.DiscountPercent / 100m), 3)
                 : dish.Price;
+            // The cashier's own price for one unit, typed in the POS box. Changing a price is
+            // the Discounts key; a price equal to the shelf price is no change at all.
+            if ( line.Price is { } own && Math.Round(own, 3) != unit)
+            {
+                if (own < 0 || own > Measures.MaxPrice) return BadRequest(new { message = "Enter a valid price." });
+                if (!Can(Perm.Discounts)) return BadRequest(new { message = "Your role does not allow changing prices." });
+                unit = Math.Round(own, 3);
+            }
             // Sold by weight: the line carries the measure and is priced for it (see Measures).
             decimal? measure = null;
             if (line.Measure is { } asked)

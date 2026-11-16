@@ -993,7 +993,8 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
             r.SmtpHost, r.SmtpPort, r.SmtpUser, r.SmtpPassword, r.SmtpFrom, r.QrCardText,
             r.DishStockPhotos, r.KitchenLanguage, storePrefs.Currency, storePrefs.Country,
             storePrefs.TimeZone, storePrefs.DateFormat, storePrefs.TimeFormat,
-            ZoneOffsetMinutes(storePrefs.TimeZone), ServerOffsetMinutes());
+            ZoneOffsetMinutes(storePrefs.TimeZone), ServerOffsetMinutes(),
+            PosAskOnAdd: r.PosAskOnAdd);
     }
 
     /// <summary>The server's own UTC offset right now — the clock every API timestamp is on.</summary>
@@ -1252,6 +1253,7 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         r.TaxPercent = Math.Clamp(req.TaxPercent, 0m, 25m);
         r.PosDefaultOpen = req.PosDefaultOpen;
         r.DirectPrint = req.DirectPrint;
+        if (req.PosAskOnAdd is { } ask) r.PosAskOnAdd = ask;
         r.OnlineReservations = req.OnlineReservations;
         r.DishStockPhotos = req.DishStockPhotos;
         r.KitchenLanguage = (req.KitchenLanguage ?? "").Trim().ToLowerInvariant() is { Length: <= 8 } kl ? kl : "";

@@ -1,0 +1,133 @@
+@inject LanguageService L
+
+@* The box between a tapped product and the bill. Two reasons it opens:
+   • the product is sold by weight or volume — "how much?" (Majed 2026-11-15: "user can
+     insert decimal like 1.5 kilo");
+   • the store switched on "ask quantity and price before adding" in Settings (Majed
+     2026-11-16) — the cashier sets how many and, if their role may change prices, at
+     what price.
+   Returns a PosLineChoice; Price is null when the shelf price was left alone. *@
+<MudDialog ContentClass="pt-1">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-weight: 800;">@Name</MudText>
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">
+            @Fmt.Rial(ShelfPrice)@(Measured ? $" / {Measures.Symbol(Unit)}" : "")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (Measured)
+        {
+            <MudTextField T="string" Value="_measure" ValueChanged="@(v => _measure = v ?? "")" Immediate="true" Label="@L["pos.weight"]"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" AutoFocus="true" Class="mf-ltr"
+                          Adornment="Adornment.End" AdornmentText="@Measures.Symbol(Unit)"
+                          OnKeyDown="OnKey" Error="@(_measure.Length > 0 && MeasureValue is null)" />
+            <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
+                @foreach (var quick in Quick)
+                {
+                    var amount = quick;
+                    <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                             OnClick="@(() => _measure = Plain(amount))">
+                        <span class="mf-ltr">@Measures.Text(amount, Unit)</span>
+                    </MudChip>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="d-flex align-center" style="gap: 10px;">
+                <MudIconButton Icon="@Icons.Material.Filled.Remove" Variant="Variant.Outlined" Color="Color.Primary"
+                               Disabled="@(_quantity <= 1)" OnClick="@(() => _quantity = Math.Max(1, _quantity - 1))" />
+                <MudNumericField T="int" @bind-Value="_quantity" Min="1" Max="99" Label="@L["pos.qty"]" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" HideSpinButtons="true" AutoFocus="true" Class="mf-ltr" Style="flex: 1;"
+                                 OnKeyDown="OnKey" />
+                <MudIconButton Icon="@Icons.Material.Filled.Add" Variant="Variant.Outlined" Color="Color.Primary"
+                               Disabled="@(_quantity >= 99)" OnClick="@(() => _quantity = Math.Min(99, _quantity + 1))" />
+            </div>
+        }
+
+        @if (AskPrice)
+        {
+            <MudTextField T="string" Value="_price" ValueChanged="@(v => _price = v ?? "")" Immediate="true"
+                          Label="@(Measured ? $"{L["pos.price"]} / {Measures.Symbol(Unit)}" : L["pos.price"])"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" Class="mf-ltr mt-3"
+                          Adornment="Adornment.End" AdornmentText="@Fmt.Symbol" Disabled="@(!CanPrice)"
+                          OnKeyDown="OnKey" Error="@(PriceValue is null)"
+                          HelperText="@(CanPrice ? null : L["pos.priceLocked"])" />
+        }
+
+        <MudText Typo="Typo.h5" Align="Align.Center" Class="mt-4 mf-ltr" Style="font-weight: 800;">
+            @(Total is { } total ? Fmt.Rial(total) : "—")
+        </MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())" Class="ma-2">@L["common.cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(Total is null)" OnClick="Confirm" Class="ma-2">@L["common.add"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>What the cashier chose. Measure is set for a weighed product; Price only when it differs from the shelf.</summary>
+    public sealed record PosLineChoice(int Quantity, decimal? Measure, decimal? Price);
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string Unit { get; set; } = "";
+    /// <summary>What the product sells for right now (discount applied), per piece or per kg.</summary>
+    [Parameter] public decimal ShelfPrice { get; set; }
+    /// <summary>Show the price box at all (the store's "ask before adding" switch).</summary>
+    [Parameter] public bool AskPrice { get; set; }
+    /// <summary>May this person change the price? (the Discounts permission)</summary>
+    [Parameter] public bool CanPrice { get; set; }
+    /// <summary>What is already on the ticket for this product, when correcting it.</summary>
+    [Parameter] public int? CurrentQuantity { get; set; }
+    [Parameter] public decimal? CurrentMeasure { get; set; }
+    [Parameter] public decimal? CurrentPrice { get; set; }
+
+    /// <summary>The number pad with a decimal point on phones and tablets ("decimal" is a C# keyword, hence the detour).</summary>
+    private const InputMode DecimalKeys = InputMode.@decimal;
+
+    private int _quantity = 1;
+    private string _measure = "";
+    private string _price = "";
+
+    private bool Measured => Measures.IsMeasured(Unit);
+    private decimal? MeasureValue => Measures.Parse(_measure);
+    private decimal? PriceValue => AskPrice ? Measures.ParsePrice(_price) : ShelfPrice;
+
+    /// <summary>Grams come in hundreds; kilos and liters in quarters.</summary>
+    private decimal[] Quick => Unit == "gram" ? [100m, 250m, 500m, 750m] : [0.25m, 0.5m, 1m, 1.5m, 2m];
+
+    /// <summary>The line's money as it will be billed; null while something typed is not a number.</summary>
+    private decimal? Total
+    {
+        get
+        {
+            if (PriceValue is not { } price) return null;
+            if (!Measured) return _quantity is >= 1 and <= 99 ? price * _quantity : null;
+            return MeasureValue is { } measure ? Measures.Price(price, measure) : null;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _quantity = Math.Clamp(CurrentQuantity ?? 1, 1, 99);
+        _measure = CurrentMeasure is { } m ? Plain(m) : "";
+        _price = (CurrentPrice ?? ShelfPrice).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string Plain(decimal value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") Confirm();
+    }
+
+    private void Confirm()
+    {
+        if (Total is null || PriceValue is not { } price) return;
+        Dialog.Close(DialogResult.Ok(new PosLineChoice(
+            Measured ? 1 : _quantity,
+            Measured ? MeasureValue : null,
+            AskPrice && CanPrice && price != ShelfPrice ? price : null)));
+    }
+}

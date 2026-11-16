@@ -432,6 +432,14 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             var unit = dish.DiscountPercent > 0
                 ? Math.Round(dish.Price * (1 - dish.DiscountPercent / 100m), 3)
                 : dish.Price;
+            // The cashier's own price for one unit, typed in the POS box. Changing a price is
+            // the Discounts key; a price equal to the shelf price is no change at all.
+            if (allowMeasure && line.Price is { } own && Math.Round(own, 3) != unit)
+            {
+                if (own < 0 || own > Measures.MaxPrice) return (null, "Enter a valid price.", 0);
+                if (!Can(Perm.Discounts)) return (null, "Your role does not allow changing prices.", 0);
+                unit = Math.Round(own, 3);
+            }
             // Sold by weight at the partner's own till: the line carries the measure and is
             // priced for it. A customer checkout never sets one (allowMeasure is false there).
             decimal? measure = null;

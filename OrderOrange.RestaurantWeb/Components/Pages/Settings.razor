@@ -303,6 +303,12 @@ else
                             <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
                                 @L["partner.posDefaultOpenHint"]
                             </MudText>
+                            @* A tapped product first asks how many and at what price (Majed 2026-11-16). *@
+                            <MudSwitch Color="Color.Success" T="bool" Size="Size.Small" @bind-Value="_posAskOnAdd" Class="mt-2"
+                                Label="@L["partner.posAsk"]" />
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
+                                @L["partner.posAskHint"]
+                            </MudText>
                             @* The paper follows the money: settle a bill, get a receipt — no extra tap.
                                A PRINTER setting, so it belongs where the printers are: inside the
                                OrderOrange Partner app (Android + Windows). A browser cannot print, and
@@ -732,6 +738,7 @@ else
                                                                         private decimal _taxPercent = 0m;
                                                                         private bool _posDefaultOpen = true;
                                                                         private bool _directPrint;
+    private bool _posAskOnAdd;
                                                                         private string _kitchenLanguage = "";
                                                                         private static readonly (string, string)[] KitchenLanguages =
                                                                         [
@@ -842,6 +849,7 @@ else
                                                                             _posDefaultOpen = _restaurant.PosDefaultOpen;
                                                                             _isOpen = _restaurant.IsOpen;
                                                                             _directPrint = _restaurant.DirectPrint;
+            _posAskOnAdd = _restaurant.PosAskOnAdd;
                                                                             _kitchenLanguage = _restaurant.KitchenLanguage ?? "";
                                                                             _currency = _restaurant.Currency is { Length: > 0 } cur ? cur : Fmt.DefaultSymbol;
                                                                             _country = _restaurant.Country ?? "";
@@ -975,6 +983,7 @@ else
                                                                                 _namesDirty ? _names : null, null, _selfDelivery,
                                                                                 [_cuisineId, .. _extraCuisineIds.Where(id => id != _cuisineId)],
                                                                                 DirectPrint: _directPrint,
+                    PosAskOnAdd: _posAskOnAdd,
                                                                                 VatNumber: _vatNumber,
                                                                                 OnlineReservations: _onlineReservations,
                                                                                 ReservePricePerTable: _reservePricePerTable,
