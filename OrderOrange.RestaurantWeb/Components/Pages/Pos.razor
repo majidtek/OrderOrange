@@ -532,6 +532,9 @@ else if (_menu is not null)
     /// <summary>The store's Settings switch: a tapped product first asks for its quantity and price.</summary>
     private bool _askOnAdd;
 
+    /// <summary>…only for these product groups; empty = every product.</summary>
+    private HashSet<int> _askGroups = [];
+
     /// <summary>What a pending line will cost: the cashier's price if one was set, and a weighed line
     /// priced for its weight — the same sum the server does.</summary>
     private decimal PendingPrice(MenuItemDto dish, int qty)
@@ -1066,6 +1069,7 @@ else if (_menu is not null)
             _defaultKeepOpen = mine?.PosDefaultOpen ?? true;
             _directPrint = mine?.DirectPrint ?? false;
             _askOnAdd = mine?.PosAskOnAdd ?? false;
+            _askGroups = [.. mine?.PosAskCategoryIds ?? []];
             _keepOpen = _defaultKeepOpen;
             _prefsLoaded = true;
         }
@@ -1210,7 +1214,11 @@ else if (_menu is not null)
     /// 2026-11-16), first opens the box where the cashier sets how much and at what price.
     /// </summary>
     private Task Tap(MenuItemDto item) =>
-        _askOnAdd || Measures.IsMeasured(item.Unit) ? AskLineAsync(item) : Bump(item, 1);
+        AsksFor(item) || Measures.IsMeasured(item.Unit) ? AskLineAsync(item) : Bump(item, 1);
+
+    /// <summary>The Settings switch, narrowed to the product groups ticked there (none ticked = every product).</summary>
+    private bool AsksFor(MenuItemDto item) =>
+        _askOnAdd && (_askGroups.Count == 0 || _askGroups.Contains(item.CategoryId));
 
     private async Task Bump(MenuItemDto item, int delta)
     {
@@ -1254,7 +1262,7 @@ else if (_menu is not null)
             { d => d.Name, item.NameFor(L.Locale) },
             { d => d.Unit, item.Unit },
             { d => d.ShelfPrice, item.FinalPrice },
-            { d => d.AskPrice, _askOnAdd },
+            { d => d.AskPrice, AsksFor(item) },
             { d => d.CanPrice, Perm.Allows(State.StoreRole, State.Perms, Perm.Discounts) },
             { d => d.CurrentQuantity, _pending.TryGetValue(item.Id, out var had) ? had : null },
             { d => d.CurrentMeasure, _weights.TryGetValue(item.Id, out var weight) ? weight : null },
@@ -1335,7 +1343,7 @@ else if (_menu is not null)
         {
             // Found by search: a weighed product still needs its weight, and a store that
             // asks before adding asks here too.
-            if (ItemById(id) is { } found && (_askOnAdd || Measures.IsMeasured(found.Unit)))
+            if (ItemById(id) is { } found && (AsksFor(found) || Measures.IsMeasured(found.Unit)))
             {
                 await AskLineAsync(found);
                 continue;

@@ -233,6 +233,10 @@ public class Restaurant
     /// (Majed 2026-11-16). (EnsureCreated: column patched in by Program.cs.)</summary>
     public bool PosAskOnAdd { get; set; }
 
+    /// <summary>…only for products in these groups, "12,15"; empty = every product (Majed 2026-11-16:
+    /// "make the option based on product group", "not for all"). (EnsureCreated: patched in by Program.cs.)</summary>
+    public string PosAskCategoryIds { get; set; } = "";
+
     /// <summary>Kitchen-ticket language (ISO code); "" = as ordered. (EnsureCreated: column patched in by Program.cs.)</summary>
     public string KitchenLanguage { get; set; } = "";
 

@@ -237,7 +237,9 @@ public record MyRestaurantDto(
     // on the server's wall clock). Null on an older API.
     int? StoreOffsetMinutes = null, int? ServerOffsetMinutes = null,
     // POS: tapping a product first opens a box to set its quantity and price.
-    bool PosAskOnAdd = false);
+    bool PosAskOnAdd = false,
+    // …only for these product groups; empty = every product.
+    List<int>? PosAskCategoryIds = null);
 
 public record QrTextRequest(string? Text);
 
@@ -328,7 +330,9 @@ public record UpdateRestaurantRequest(
     string TimeZone = "", string DateFormat = "", string TimeFormat = "",
     // POS: ask quantity and price before a product joins the bill. Null = leave as stored,
     // so an older app that never sends it cannot switch the shop's choice off.
-    bool? PosAskOnAdd = null);
+    bool? PosAskOnAdd = null,
+    // The product groups that ask; empty = every product. Null = leave as stored.
+    List<int>? PosAskCategoryIds = null);
 
 /// <summary>A spot on the map, read from a pin or a pasted Google Maps link.</summary>
 public record MapPointDto(double Lat, double Lng);

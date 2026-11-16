@@ -277,6 +277,28 @@ else
                             <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
                                 @L["partner.posAskHint"]
                             </MudText>
+                            @* Which product groups ask (Majed 2026-11-16: "make the option based on product
+                               group", "not for all"). None ticked = every product, as before. *@
+                            @if (_posAskOnAdd && _groups is { Count: > 0 })
+                            {
+                                <div class="st-askgroups mt-2">
+                                    <MudText Typo="Typo.caption" Style="font-weight: 700;" Class="d-block">@L["partner.posAskGroups"]</MudText>
+                                    <div class="d-flex flex-wrap mt-1" style="gap: 6px;">
+                                        @foreach (var g in _groups)
+                                        {
+                                            var group = g;
+                                            var on = _posAskGroups.Contains(group.Id);
+                                            <MudChip T="int" Size="Size.Small" Color="@(on ? Color.Success : Color.Default)"
+                                                     Variant="@(on ? Variant.Filled : Variant.Outlined)"
+                                                     Icon="@(on ? Icons.Material.Filled.Check : null)"
+                                                     OnClick="@(() => ToggleAskGroup(group.Id))">@group.NameFor(L.Locale)</MudChip>
+                                        }
+                                    </div>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                                        @(_posAskGroups.Count == 0 ? L["partner.posAskAll"] : string.Format(L["partner.posAskSome"], _posAskGroups.Count))
+                                    </MudText>
+                                </div>
+                            }
                             @* The paper follows the money: settle a bill, get a receipt — no extra tap.
                                A PRINTER setting, so it belongs where the printers are: inside the
                                OrderOrange Partner app (Android + Windows). A browser cannot print, and
@@ -713,6 +735,14 @@ else
                                                                         private bool _posDefaultOpen = true;
                                                                         private bool _directPrint;
     private bool _posAskOnAdd;
+    /// <summary>The product groups that ask; empty = every product.</summary>
+    private HashSet<int> _posAskGroups = [];
+    private List<MenuCategoryDto>? _groups;
+
+    private void ToggleAskGroup(int id)
+    {
+        if (!_posAskGroups.Remove(id)) _posAskGroups.Add(id);
+    }
                                                                         private string _kitchenLanguage = "";
                                                                         private static readonly (string, string)[] KitchenLanguages =
                                                                         [
@@ -819,6 +849,9 @@ else
                                                                             _isOpen = _restaurant.IsOpen;
                                                                             _directPrint = _restaurant.DirectPrint;
             _posAskOnAdd = _restaurant.PosAskOnAdd;
+            _posAskGroups = [.. _restaurant.PosAskCategoryIds ?? []];
+            // Real groups only: the negative ids are the template menu of a store with no own products.
+            _groups = (await Api.GetMyMenuBasicAsync() ?? []).Where(c => c.Id > 0).OrderBy(c => c.SortOrder).ToList();
                                                                             _kitchenLanguage = _restaurant.KitchenLanguage ?? "";
                                                                             _currency = _restaurant.Currency is { Length: > 0 } cur ? cur : Fmt.DefaultSymbol;
                                                                             _country = _restaurant.Country ?? "";
@@ -953,6 +986,8 @@ else
                                                                                 [_cuisineId, .. _extraCuisineIds.Where(id => id != _cuisineId)],
                                                                                 DirectPrint: _directPrint,
                     PosAskOnAdd: _posAskOnAdd,
+                    // Only groups that still exist; a deleted group drops out on the next save.
+                    PosAskCategoryIds: _groups is null ? null : _posAskGroups.Where(id => _groups.Any(g => g.Id == id)).ToList(),
                                                                                 VatNumber: _vatNumber,
                                                                                 OnlineReservations: _onlineReservations,
                                                                                 ReservePricePerTable: _reservePricePerTable,

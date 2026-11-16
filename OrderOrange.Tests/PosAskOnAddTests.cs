@@ -110,6 +110,31 @@ public class PosAskOnAddTests : IClassFixture<ApiFactory>
         Assert.False((await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine"))!.PosAskOnAdd);
     }
 
+    [Fact]
+    public async Task TheGroupsThatAsk_AreSaved_KeptByAnOlderApp_AndClearedBackToAll()
+    {
+        var owner = _factory.CreateClient();
+        await owner.SignInAsync("marco@majidfood.com");
+        var mine = await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine");
+        Assert.Empty(mine!.PosAskCategoryIds ?? []);
+
+        UpdateRestaurantRequest Request(List<int>? groups) => new(
+            mine.Name, mine.Description, mine.CuisineId, mine.LogoEmoji, mine.BannerColor, mine.Area, mine.Street, mine.Phone,
+            mine.DeliveryFee, mine.MinOrder, mine.AvgPrepMinutes, mine.StoreType, mine.AllowsPickup, mine.TaxPercent, mine.PosDefaultOpen,
+            PosAskOnAdd: true, PosAskCategoryIds: groups);
+
+        (await owner.PutAsJsonAsync("api/restaurants/mine", Request([12, 15, 12]))).EnsureSuccessStatusCode();
+        Assert.Equal([12, 15], (await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine"))!.PosAskCategoryIds);
+
+        // An app built before this list existed sends nothing for it: the choice stays.
+        (await owner.PutAsJsonAsync("api/restaurants/mine", Request(null))).EnsureSuccessStatusCode();
+        Assert.Equal([12, 15], (await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine"))!.PosAskCategoryIds);
+
+        // Nothing ticked = every product asks again.
+        (await owner.PutAsJsonAsync("api/restaurants/mine", Request([]))).EnsureSuccessStatusCode();
+        Assert.Empty((await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine"))!.PosAskCategoryIds ?? []);
+    }
+
     [Theory]
     [InlineData("0.750", 0.75)]
     [InlineData("0", 0)]
