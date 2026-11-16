@@ -7,7 +7,7 @@
 
 <MudDialog>
     <DialogContent>
-        <StoreNameFields @bind-Value="_names" ShowAll="true" Translate="true" />
+        <StoreNameFields @bind-Value="_names" ShowAll="true" Folded="true" Translate="true" />
         <MudNumericField @bind-Value="_sortOrder" Label="@L["partner.sortOrder"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                          Class="mt-3" HelperText="@L["partner.sortHint"]" />
         @* Per group (Majed 2026-11-16: "make the option based on product group", "it should be

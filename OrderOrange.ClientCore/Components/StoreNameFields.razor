@@ -47,6 +47,15 @@
             }
         </div>
     }
+    @if (ShowAll && Folded && (_expanded || Ordered.Count() > Visible.Count()))
+    {
+        @* Folded: only English stands open, every other language one tap away (Majed 2026-11-16:
+           "other will close, user on click can see", "also Arabic in close panel, just English"). *@
+        <button type="button" class="nf-more" @onclick="@(() => _expanded = !_expanded)">
+            <MudIcon Icon="@(_expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Style="width:16px;height:16px;" />
+            @(_expanded ? Lang["nf.less"] : $"{Lang["nf.more"]} ({Ordered.Count() - Visible.Count()})")
+        </button>
+    }
     @if (!ShowAll && Remaining.Any())
     {
         <button type="button" class="nf-more" @onclick="OpenLanguageDialog">
@@ -62,6 +71,10 @@
     [Parameter] public bool AddressIcon { get; set; }
     /// <summary>Every language stands in the form at once (menu groups) instead of "add language".</summary>
     [Parameter] public bool ShowAll { get; set; }
+    /// <summary>With ShowAll: only English stands open; every other language, Arabic included, is behind "More languages".</summary>
+    [Parameter] public bool Folded { get; set; }
+    private bool _expanded;
+    private static readonly string[] OpenFolded = ["en"];
     /// <summary>Offer "Translate to all languages" (fills only the empty rows).</summary>
     [Parameter] public bool Translate { get; set; }
 
@@ -113,7 +126,11 @@
             .OrderBy(l => l.Code switch { "en" => 0, "ar" => 1, _ => 2 });
 
     private IEnumerable<LanguageService.LanguageOption> Visible =>
-        ShowAll ? Ordered : Ordered.Where(l => Lead.Contains(l.Code) || _added.Contains(l.Code));
+        ShowAll
+            ? (Folded && !_expanded
+                ? Ordered.Where(l => OpenFolded.Contains(l.Code))
+                : Ordered)
+            : Ordered.Where(l => Lead.Contains(l.Code) || _added.Contains(l.Code));
 
     private IEnumerable<LanguageService.LanguageOption> Remaining =>
         Ordered.Where(l => !Lead.Contains(l.Code) && !_added.Contains(l.Code));
