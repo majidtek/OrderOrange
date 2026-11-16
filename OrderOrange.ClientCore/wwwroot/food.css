@@ -13063,24 +13063,80 @@ input[type="tel"] {
 .oo-req fieldset.mud-input-outlined-border legend::after { content: " *"; font-weight: 700; }
 .oo-star { color: #d32f2f; font-weight: 700; }
 
-/* POS quantity box: two inputs (whole number . decimals), each under and over a big arrow,
-   sized for a finger (Majed 2026-11-16: "make add quantity in touch fast and easy"). */
-.pos-amt { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.pos-amt-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 104px; }
+/* POS quantity / price box (PosLineDialog). Majed 2026-11-16: "add two input for it, with up and
+   down" for touch, then "too big and bad ui", then "make ui modern": a soft-cornered sheet with
+   the unit price as a chip, the amount as two slim pickers on a tinted card, the price on its
+   own card, the total on a warm bar, and one wide Add button. */
+.pld.mud-dialog { border-radius: 22px; overflow: hidden; }
+.pld .pld-title { padding: 18px 20px 6px; }
+.pld .pld-body { padding: 8px 20px 4px !important; display: flex; flex-direction: column; gap: 12px; }
+.pld .pld-actions { padding: 12px 20px 20px; gap: 10px; display: grid; grid-template-columns: 1fr 2fr; }
+.pld-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pld-name { font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+.pld-unitprice {
+    flex: none; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+    color: #b8431a; background: #fff1e6; white-space: nowrap;
+}
+.pld-card {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px;
+    border-radius: 16px; background: #faf7f2; border: 1px solid #f0e9df;
+}
+.pld-label { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a7b68; }
+
+.pos-amt { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pos-amt-col {
+    display: flex; flex-direction: column; width: 76px; overflow: hidden; background: #fff;
+    border: 1px solid #e6dccd; border-radius: 14px; box-shadow: 0 1px 2px rgba(60, 40, 20, .05);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.pos-amt-col:focus-within { border-color: #f4511e; box-shadow: 0 0 0 3px rgba(255, 90, 0, .12); }
 .pos-amt-btn {
-    height: 52px; border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: #f4511e;
+    height: 32px; border: 0; cursor: pointer; color: #f4511e; background: transparent;
     display: flex; align-items: center; justify-content: center; touch-action: manipulation;
-    box-shadow: 0 4px 12px rgba(244, 81, 30, .28);
+    transition: background .12s ease;
 }
-.pos-amt-btn:active { transform: scale(.96); background: #d9431a; }
-.pos-amt-btn .mud-icon-root { font-size: 2.2rem; }
+.pos-amt-btn:hover { background: #fff3ea; }
+.pos-amt-btn:active { background: #ffe2cf; }
+.pos-amt-btn .mud-icon-root { font-size: 1.5rem; }
 .pos-amt-in {
-    box-sizing: border-box; height: 60px; width: 100%; border: 2px solid #ded3c2; border-radius: 14px; background: #fff; color: inherit;
-    text-align: center; font: inherit; font-size: 1.9rem; font-weight: 800; outline: none; padding: 0 4px;
+    box-sizing: border-box; height: 42px; width: 100%; border: 0; background: transparent; color: inherit;
+    text-align: center; font: inherit; font-size: 1.45rem; font-weight: 800; outline: none; padding: 0 2px;
+    font-variant-numeric: tabular-nums;
 }
-.pos-amt-in:focus { border-color: #f4511e; box-shadow: 0 0 0 4px rgba(255, 90, 0, .1); }
-.pos-amt-dot { font-size: 2.6rem; font-weight: 800; line-height: 1; align-self: center; }
-.pos-amt-unit { font-size: 1.2rem; font-weight: 800; color: #7a6a58; align-self: center; }
+.pos-amt-in::placeholder { color: #c9bfb0; }
+.pos-amt-dot { font-size: 1.8rem; font-weight: 800; line-height: 1; align-self: center; color: #8a7b68; }
+.pos-amt-unit { font-size: 1rem; font-weight: 800; color: #8a7b68; align-self: center; margin-inline-start: 2px; }
+
+.pld-price { cursor: text; }
+.pld-price-row { display: flex; align-items: baseline; gap: 8px; }
+.pld-price-in {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit;
+    font: inherit; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; padding: 0;
+}
+.pld-cur { font-size: .9rem; font-weight: 700; color: #8a7b68; }
+.pld-price:focus-within { border-color: #f4511e; box-shadow: 0 0 0 3px rgba(255, 90, 0, .12); background: #fff; }
+.pld-price.bad { border-color: #d32f2f; }
+.pld-price.locked { opacity: .75; cursor: default; }
+.pld-hint { font-size: .74rem; color: #8a7b68; }
+
+.pld-total {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-radius: 16px; color: #7a2e0e;
+    background: linear-gradient(135deg, #fff4ea, #ffe3d1);
+}
+.pld-total span { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.pld-total b { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.pld-btn {
+    height: 48px; border-radius: 14px; border: 0; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 800;
+    touch-action: manipulation; transition: transform .08s ease, background .12s ease, box-shadow .12s ease;
+}
+.pld-btn:active { transform: scale(.98); }
+.pld-btn.ghost { background: #f3eee7; color: #5a4d3f; }
+.pld-btn.ghost:hover { background: #ebe3d8; }
+.pld-btn.go { background: #f4511e; color: #fff; box-shadow: 0 8px 20px rgba(244, 81, 30, .3); }
+.pld-btn.go:hover { background: #e2471a; }
+.pld-btn.go:disabled { background: #f1c7b6; box-shadow: none; cursor: default; }
 
 /* Partner Settings: the Save button that never scrolls away — bottom LEFT, green
    (Majed 2026-11-16). Below dialogs and snackbars, above the page. */

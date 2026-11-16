@@ -12,72 +12,84 @@
    be typed. A whole amount of a counted product is a plain quantity; a weight or a fraction
    rides on the line as its measure, so tills in the field still read whole-number quantities.
    Returns a PosLineChoice; Price is null when the shelf price was left alone. *@
-<MudDialog ContentClass="pt-1">
+<MudDialog Class="pld" ContentClass="pld-body" TitleClass="pld-title" ActionsClass="pld-actions">
     <TitleContent>
-        <MudText Typo="Typo.h6" Style="font-weight: 800;">@Name</MudText>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mf-ltr">
-            @Fmt.Rial(ShelfPrice)@(Measured ? $" / {Measures.Symbol(Unit)}" : "")
-        </MudText>
+        <div class="pld-head">
+            <span class="pld-name">@Name</span>
+            <span class="pld-unitprice mf-ltr">@Fmt.Rial(ShelfPrice)@(Measured ? $" / {Measures.Symbol(Unit)}" : "")</span>
+        </div>
     </TitleContent>
     <DialogContent>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-1">@(Measured ? L["pos.weight"] : L["pos.qty"])</MudText>
-        <div class="pos-amt" dir="ltr">
-            <div class="pos-amt-col">
-                <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(+1))" aria-label="+">
-                    <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-                </button>
-                <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="4" value="@_whole"
-                       @oninput="@(e => _whole = Digits(e.Value?.ToString(), 4))" @onkeydown="OnKey" />
-                <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(-1))" aria-label="−">
-                    <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
-                </button>
-            </div>
-            @if (HasFraction)
-            {
-                <span class="pos-amt-dot">.</span>
+        @* How much: the whole number and the decimals, each a compact picker. *@
+        <div class="pld-card">
+            <span class="pld-label">@(Measured ? L["pos.weight"] : L["pos.qty"])</span>
+            <div class="pos-amt" dir="ltr">
                 <div class="pos-amt-col">
-                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(+1))" aria-label="+">
+                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(+1))" aria-label="+">
                         <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
                     </button>
-                    <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="3" value="@_fraction" placeholder="0"
-                           @oninput="@(e => _fraction = Digits(e.Value?.ToString(), 3))" @onkeydown="OnKey" />
-                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(-1))" aria-label="−">
+                    <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="4" value="@_whole"
+                           @oninput="@(e => _whole = Digits(e.Value?.ToString(), 4))" @onkeydown="OnKey" />
+                    <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(-1))" aria-label="−">
                         <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
                     </button>
                 </div>
-            }
-            @if (Measured)
-            {
-                <span class="pos-amt-unit">@Measures.Symbol(Unit)</span>
-            }
+                @if (HasFraction)
+                {
+                    <span class="pos-amt-dot">.</span>
+                    <div class="pos-amt-col">
+                        <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(+1))" aria-label="+">
+                            <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
+                        </button>
+                        <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="3" value="@_fraction" placeholder="0"
+                               @oninput="@(e => _fraction = Digits(e.Value?.ToString(), 3))" @onkeydown="OnKey" />
+                        <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(-1))" aria-label="−">
+                            <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
+                        </button>
+                    </div>
+                }
+                @if (Measured)
+                {
+                    <span class="pos-amt-unit">@Measures.Symbol(Unit)</span>
+                }
+            </div>
         </div>
 
         @if (AskPrice)
         {
-            <MudTextField T="string" Value="_price" ValueChanged="@(v => _price = v ?? "")" Immediate="true"
-                          Label="@(Measured ? $"{L["pos.price"]} / {Measures.Symbol(Unit)}" : L["pos.price"])"
-                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" Class="mf-ltr mt-4"
-                          Adornment="Adornment.End" AdornmentText="@Fmt.Symbol" Disabled="@(!CanPrice)"
-                          OnKeyDown="OnKey" Error="@(PriceValue is null)"
-                          HelperText="@(CanPrice ? null : L["pos.priceLocked"])" />
+            <label class="pld-card pld-price @(CanPrice ? "" : "locked") @(PriceValue is null ? "bad" : "")">
+                <span class="pld-label">@(Measured ? $"{L["pos.price"]} / {Measures.Symbol(Unit)}" : L["pos.price"])</span>
+                <span class="pld-price-row" dir="ltr">
+                    <input class="pld-price-in" inputmode="decimal" autocomplete="off" maxlength="12" value="@_price" disabled="@(!CanPrice)"
+                           @oninput="@(e => _price = e.Value?.ToString() ?? "")" @onkeydown="OnKey" />
+                    <span class="pld-cur">@Fmt.Symbol</span>
+                </span>
+                @if (!CanPrice)
+                {
+                    <span class="pld-hint">@L["pos.priceLocked"]</span>
+                }
+            </label>
         }
 
         @* Fmt.Rial returns markup (the currency sign is a drawing). It must be rendered on its
            own: inside a ?: with a string it turned into its text and the box showed raw SVG code. *@
-        <MudText Typo="Typo.h5" Align="Align.Center" Class="mt-4 mf-ltr" Style="font-weight: 800;">
-            @if (Total is { } total)
-            {
-                @Fmt.Rial(total)
-            }
-            else
-            {
-                <text>—</text>
-            }
-        </MudText>
+        <div class="pld-total">
+            <span>@L["common.total"]</span>
+            <b class="mf-ltr">
+                @if (Total is { } total)
+                {
+                    @Fmt.Rial(total)
+                }
+                else
+                {
+                    <text>—</text>
+                }
+            </b>
+        </div>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@(() => Dialog.Cancel())" Class="ma-2" Size="Size.Large">@L["common.cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Disabled="@(Total is null)" OnClick="Confirm" Class="ma-2">@L["common.add"]</MudButton>
+        <button type="button" class="pld-btn ghost" @onclick="@(() => Dialog.Cancel())">@L["common.cancel"]</button>
+        <button type="button" class="pld-btn go" disabled="@(Total is null)" @onclick="Confirm">@L["common.add"]</button>
     </DialogActions>
 </MudDialog>
 
