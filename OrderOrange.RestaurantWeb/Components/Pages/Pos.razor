@@ -1214,9 +1214,10 @@ else if (_menu is not null)
 
     private async Task Bump(MenuItemDto item, int delta)
     {
-        // Sold by weight or volume: a tap asks HOW MUCH instead of counting one more, and
-        // every weighing is its own line (1.5 kg now, 0.75 kg later are two lines).
-        if (Measures.IsMeasured(item.Unit))
+        // Sold by weight or volume — or a pending line that already carries a fraction
+        // ("× 1.5"): a tap asks HOW MUCH instead of counting one more, and every such amount
+        // is its own line (1.5 kg now, 0.75 kg later are two lines).
+        if (Measures.IsMeasured(item.Unit) || _weights.ContainsKey(item.Id))
         {
             if (delta < 0)
             {
@@ -1248,7 +1249,6 @@ else if (_menu is not null)
     /// </summary>
     private async Task AskLineAsync(MenuItemDto item)
     {
-        var measured = Measures.IsMeasured(item.Unit);
         var parameters = new DialogParameters<PosLineDialog>
         {
             { d => d.Name, item.NameFor(L.Locale) },
@@ -1266,7 +1266,7 @@ else if (_menu is not null)
         if (result is not { Canceled: false, Data: PosLineDialog.PosLineChoice choice }) return;
 
         _pending[item.Id] = choice.Quantity;
-        if (measured && choice.Measure is { } m) _weights[item.Id] = m; else _weights.Remove(item.Id);
+        if (choice.Measure is { } m) _weights[item.Id] = m; else _weights.Remove(item.Id);
         if (choice.Price is { } price) _prices[item.Id] = price; else _prices.Remove(item.Id);
     }
 

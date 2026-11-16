@@ -27,11 +27,17 @@ public static class Measures
         _ => unit ?? "",
     };
 
-    /// <summary>"1.5 kg" — up to three decimals, never trailing zeros.</summary>
-    public static string Text(decimal measure, string? unit) =>
-        $"{measure.ToString("0.###", CultureInfo.InvariantCulture)} {Symbol(unit)}".TrimEnd();
+    /// <summary>
+    /// "1.5 kg" for a product you weigh or pour; "× 1.5" for a counted one sold in a fraction
+    /// (one and a half portions). Up to three decimals, never trailing zeros.
+    /// </summary>
+    public static string Text(decimal measure, string? unit)
+    {
+        var number = measure.ToString("0.###", CultureInfo.InvariantCulture);
+        return IsMeasured(unit) ? $"{number} {Symbol(unit)}" : $"× {number}";
+    }
 
-    /// <summary>The line's name as people read it: "Tomato 1.5 kg"; the plain name when nothing was weighed.</summary>
+    /// <summary>The line's name as people read it: "Tomato 1.5 kg", "Mojito × 1.5"; the plain name when no amount was set.</summary>
     public static string Label(string name, decimal? measure, string? unit) =>
         measure is { } m ? $"{name} {Text(m, unit)}" : name;
 

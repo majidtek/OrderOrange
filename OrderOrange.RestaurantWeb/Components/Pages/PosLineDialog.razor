@@ -6,6 +6,9 @@
    • the store switched on "ask quantity and price before adding" in Settings (Majed
      2026-11-16) — the cashier sets how many and, if their role may change prices, at
      what price.
+   The amount takes decimals for EVERY product (Majed 2026-11-16: "decimal not working, it
+   round" — the first version had a whole-number quantity field). A whole number is a plain
+   quantity; a fraction rides on the line as its measure, so tills in the field still read it.
    Returns a PosLineChoice; Price is null when the shelf price was left alone. *@
 <MudDialog ContentClass="pt-1">
     <TitleContent>
@@ -15,33 +18,34 @@
         </MudText>
     </TitleContent>
     <DialogContent>
+        <div class="d-flex align-center" style="gap: 10px;">
+            @if (!Measured)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.Remove" Variant="Variant.Outlined" Color="Color.Primary"
+                               Disabled="@(AmountValue is not > 1)" OnClick="@(() => Step(-1))" />
+            }
+            <MudTextField T="string" Value="_amount" ValueChanged="@(v => _amount = v ?? "")" Immediate="true"
+                          Label="@(Measured ? L["pos.weight"] : L["pos.qty"])"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" AutoFocus="true" Class="mf-ltr" Style="flex: 1;"
+                          Adornment="@(Measured ? Adornment.End : Adornment.None)" AdornmentText="@Measures.Symbol(Unit)"
+                          OnKeyDown="OnKey" Error="@(_amount.Length > 0 && AmountValue is null)" />
+            @if (!Measured)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.Add" Variant="Variant.Outlined" Color="Color.Primary"
+                               Disabled="@(AmountValue is null or >= Measures.Max)" OnClick="@(() => Step(+1))" />
+            }
+        </div>
         @if (Measured)
         {
-            <MudTextField T="string" Value="_measure" ValueChanged="@(v => _measure = v ?? "")" Immediate="true" Label="@L["pos.weight"]"
-                          Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="DecimalKeys" AutoFocus="true" Class="mf-ltr"
-                          Adornment="Adornment.End" AdornmentText="@Measures.Symbol(Unit)"
-                          OnKeyDown="OnKey" Error="@(_measure.Length > 0 && MeasureValue is null)" />
             <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
                 @foreach (var quick in Quick)
                 {
                     var amount = quick;
                     <MudChip T="string" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                             OnClick="@(() => _measure = Plain(amount))">
+                             OnClick="@(() => _amount = Plain(amount))">
                         <span class="mf-ltr">@Measures.Text(amount, Unit)</span>
                     </MudChip>
                 }
-            </div>
-        }
-        else
-        {
-            <div class="d-flex align-center" style="gap: 10px;">
-                <MudIconButton Icon="@Icons.Material.Filled.Remove" Variant="Variant.Outlined" Color="Color.Primary"
-                               Disabled="@(_quantity <= 1)" OnClick="@(() => _quantity = Math.Max(1, _quantity - 1))" />
-                <MudNumericField T="int" @bind-Value="_quantity" Min="1" Max="99" Label="@L["pos.qty"]" Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" HideSpinButtons="true" AutoFocus="true" Class="mf-ltr" Style="flex: 1;"
-                                 OnKeyDown="OnKey" />
-                <MudIconButton Icon="@Icons.Material.Filled.Add" Variant="Variant.Outlined" Color="Color.Primary"
-                               Disabled="@(_quantity >= 99)" OnClick="@(() => _quantity = Math.Min(99, _quantity + 1))" />
             </div>
         }
 
@@ -75,7 +79,10 @@
 </MudDialog>
 
 @code {
-    /// <summary>What the cashier chose. Measure is set for a weighed product; Price only when it differs from the shelf.</summary>
+    /// <summary>
+    /// What the cashier chose. A whole amount of a counted product is a plain Quantity; a weight,
+    /// or a fraction of anything, is Quantity 1 with a Measure. Price only when it differs from the shelf.
+    /// </summary>
     public sealed record PosLineChoice(int Quantity, decimal? Measure, decimal? Price);
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
@@ -95,36 +102,41 @@
     /// <summary>The number pad with a decimal point on phones and tablets ("decimal" is a C# keyword, hence the detour).</summary>
     private const InputMode DecimalKeys = InputMode.@decimal;
 
-    private int _quantity = 1;
-    private string _measure = "";
+    /// <summary>The largest whole quantity one line carries as a plain quantity.</summary>
+    private const int MaxQuantity = 99;
+
+    private string _amount = "";
     private string _price = "";
 
     private bool Measured => Measures.IsMeasured(Unit);
-    private decimal? MeasureValue => Measures.Parse(_measure);
+    private decimal? AmountValue => Measures.Parse(_amount);
     private decimal? PriceValue => AskPrice ? Measures.ParsePrice(_price) : ShelfPrice;
 
     /// <summary>Grams come in hundreds; kilos and liters in quarters.</summary>
     private decimal[] Quick => Unit == "gram" ? [100m, 250m, 500m, 750m] : [0.25m, 0.5m, 1m, 1.5m, 2m];
 
     /// <summary>The line's money as it will be billed; null while something typed is not a number.</summary>
-    private decimal? Total
-    {
-        get
-        {
-            if (PriceValue is not { } price) return null;
-            if (!Measured) return _quantity is >= 1 and <= 99 ? price * _quantity : null;
-            return MeasureValue is { } measure ? Measures.Price(price, measure) : null;
-        }
-    }
+    private decimal? Total =>
+        PriceValue is { } price && AmountValue is { } amount ? Measures.Price(price, amount) : null;
 
     protected override void OnInitialized()
     {
-        _quantity = Math.Clamp(CurrentQuantity ?? 1, 1, 99);
-        _measure = CurrentMeasure is { } m ? Plain(m) : "";
+        // A weighed product starts empty (the scale decides); a counted one starts at one.
+        _amount = CurrentMeasure is { } m ? Plain(m)
+            : Measured ? ""
+            : Plain(Math.Max(1, CurrentQuantity ?? 1));
         _price = (CurrentPrice ?? ShelfPrice).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static string Plain(decimal value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The − and + beside a counted product: one more, one less, never below what is left of one.</summary>
+    private void Step(int by)
+    {
+        var next = (AmountValue ?? 0m) + by;
+        if (next <= 0) return;
+        _amount = Plain(Math.Min(next, Measures.Max));
+    }
 
     private void OnKey(KeyboardEventArgs e)
     {
@@ -133,10 +145,11 @@
 
     private void Confirm()
     {
-        if (Total is null || PriceValue is not { } price) return;
+        if (Total is null || PriceValue is not { } price || AmountValue is not { } amount) return;
+        var whole = !Measured && amount == Math.Floor(amount) && amount <= MaxQuantity;
         Dialog.Close(DialogResult.Ok(new PosLineChoice(
-            Measured ? 1 : _quantity,
-            Measured ? MeasureValue : null,
+            whole ? (int)amount : 1,
+            whole ? null : amount,
             AskPrice && CanPrice && price != ShelfPrice ? price : null)));
     }
 }

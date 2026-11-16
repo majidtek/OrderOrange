@@ -170,14 +170,13 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
                 if (!Can(Perm.Discounts)) return BadRequest(new { message = "Your role does not allow changing prices." });
                 unit = Math.Round(own, 3);
             }
-            // Sold by weight: the line carries the measure and is priced for it (see Measures).
+            // A weight, or a fraction of a counted product: the line carries the measure and is
+            // priced for it (see Measures).
             decimal? measure = null;
             if (line.Measure is { } asked)
             {
-                if (!Measures.IsMeasured(dish.Unit))
-                    return BadRequest(new { message = $"'{dish.Name}' is not sold by weight." });
                 if (asked <= 0 || asked > Measures.Max)
-                    return BadRequest(new { message = "Enter a weight above zero." });
+                    return BadRequest(new { message = "Enter an amount above zero." });
                 measure = Math.Round(asked, 3);
                 unit = Measures.Price(unit, measure.Value);
             }

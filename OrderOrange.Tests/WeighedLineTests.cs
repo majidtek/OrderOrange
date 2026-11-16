@@ -91,7 +91,7 @@ public class WeighedLineTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task AWeightIsRefused_OnAProductThatIsCounted_OrWhenItIsNotAboveZero()
+    public async Task AnAmountIsRefused_WhenItIsNotAboveZero_AndACountedProductTakesAFraction()
     {
         var (marco, weighed, counted) = await ShopAsync();
 
@@ -99,10 +99,22 @@ public class WeighedLineTests : IClassFixture<ApiFactory>
             new PlaceCounterOrderRequest(0, PaymentMethod.CashOnDelivery, [new PlaceOrderItem(id, 1, null, measure)],
                 MarkPaid: true, CounterSale: true))).StatusCode;
 
-        Assert.Equal(HttpStatusCode.BadRequest, await Sell(counted.Id, 1.5m));
         Assert.Equal(HttpStatusCode.BadRequest, await Sell(weighed.Id, 0m));
         Assert.Equal(HttpStatusCode.BadRequest, await Sell(weighed.Id, -2m));
         Assert.Equal(HttpStatusCode.OK, await Sell(weighed.Id, 0.25m));
+
+        // One and a half of a counted product (Majed 2026-11-16: "decimal not working, it round"):
+        // a whole-number quantity with the fraction as its measure, priced for it.
+        var response = await marco.PostAsJsonAsync("api/orders/counter", new PlaceCounterOrderRequest(
+            0, PaymentMethod.CashOnDelivery, [new PlaceOrderItem(counted.Id, 1, null, 1.5m)], MarkPaid: true, CounterSale: true));
+        response.EnsureSuccessStatusCode();
+        var order = await response.Content.ReadFromJsonAsync<OrderDto>();
+        var line = order!.Items.Single();
+        Assert.Equal($"{counted.Name} × 1.5", line.Name);
+        Assert.Equal(1, line.Quantity);
+        Assert.Equal(1.5m, line.Measure);
+        Assert.Equal(Math.Round(counted.Price * (1 - counted.DiscountPercent / 100m), 3) is var each ? Math.Round(each * 1.5m, 3) : 0m, line.UnitPrice);
+        Assert.Equal(line.UnitPrice, order.Subtotal);
     }
 
     [Theory]

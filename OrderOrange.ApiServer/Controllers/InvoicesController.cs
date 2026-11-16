@@ -159,8 +159,8 @@ public class InvoicesController(AppDbContext db) : ApiControllerBase
             {
                 MenuItemId = l.MenuItemId, Name = l.Name.Trim(),
                 UnitPrice = l.UnitPrice, Quantity = l.Quantity, Notes = Trim(l.Notes),
-                Measure = l.Measure is > 0 and <= Measures.Max && Measures.IsMeasured(l.Unit) ? Math.Round(l.Measure.Value, 3) : null,
-                Unit = l.Measure is > 0 and <= Measures.Max && Measures.IsMeasured(l.Unit) ? l.Unit : null,
+                Measure = l.Measure is > 0 and <= Measures.Max ? Math.Round(l.Measure.Value, 3) : null,
+                Unit = l.Measure is > 0 and <= Measures.Max ? l.Unit : null,
             }).ToList(),
             Events = { new OrderEvent { Status = o.Status, At = DateTime.Now, By = CurrentUserName } },
         };

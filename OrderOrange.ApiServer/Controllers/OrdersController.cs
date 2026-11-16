@@ -440,15 +440,14 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
                 if (!Can(Perm.Discounts)) return (null, "Your role does not allow changing prices.", 0);
                 unit = Math.Round(own, 3);
             }
-            // Sold by weight at the partner's own till: the line carries the measure and is
-            // priced for it. A customer checkout never sets one (allowMeasure is false there).
+            // A weight, or a fraction of a counted product ("× 1.5"), typed at the partner's own
+            // till: the line carries the measure and is priced for it. A customer checkout
+            // never sets one (allowMeasure is false there).
             decimal? measure = null;
             if (allowMeasure && line.Measure is { } asked)
             {
-                if (!Measures.IsMeasured(dish.Unit))
-                    return (null, $"'{dish.Name}' is not sold by weight.", 0);
                 if (asked <= 0 || asked > Measures.Max)
-                    return (null, "Enter a weight above zero.", 0);
+                    return (null, "Enter an amount above zero.", 0);
                 measure = Math.Round(asked, 3);
                 unit = Measures.Price(unit, measure.Value);
             }
