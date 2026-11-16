@@ -109,6 +109,23 @@ Swap 'admin' "$build\admin" $adminSite $adminSiteName
 Swap 'client' "$build\client" $clientSite $clientSiteName
 if ($deliverySite) { Swap 'delivery' "$build\delivery" $deliverySite $deliverySiteName }
 
+# ---- backups: keep the two newest of each site, drop the rest ----
+# Every run saves the live API and sites before replacing them (about 1 GB a run). Unpruned,
+# that filled D: twice (2026-11-06 and 2026-11-15, both mid-deploy). Majed 2026-11-16: "do not
+# make too much backup on d". Two copies are enough to roll back the last two deploys.
+$kept = 0; $dropped = 0
+Get-ChildItem 'D:\OrderOrange\_backup' -Directory -ErrorAction SilentlyContinue |
+    Group-Object { $_.Name -replace '-live-\d{8}-\d{4}$', '' } |
+    ForEach-Object {
+        $newestFirst = @($_.Group | Sort-Object Name -Descending)
+        $kept += [math]::Min(2, $newestFirst.Count)
+        foreach ($old in ($newestFirst | Select-Object -Skip 2)) {
+            Remove-Item -LiteralPath $old.FullName -Recurse -Force -ErrorAction SilentlyContinue
+            $dropped++
+        }
+    }
+Write-Output "backups: kept $kept, removed $dropped old; D: free $([math]::Round((Get-PSDrive D).Free / 1GB, 1)) GB"
+
 # ---- smoke ----
 # Windows PowerShell 5.1 still offers TLS 1.0 by default and Cloudflare refuses it ("connection
 # was closed: unexpected error on a send" on every probe) — ask for TLS 1.2 explicitly.
