@@ -74,7 +74,10 @@ public class StoreBackupTests : IClassFixture<ApiFactory>
         static int Col(IXLWorksheet s, string name) =>
             s.Row(1).CellsUsed().First(c => c.GetString() == name).Address.ColumnNumber;
 
-        var store = book.Worksheet("Restaurant");
+        // The store's own details: a sheet called Partner, and the last one in the book.
+        var store = book.Worksheet("Partner");
+        Assert.Equal("Partner", book.Worksheets.Last().Name);
+        Assert.DoesNotContain(book.Worksheets, s => s.Name == "Restaurant");
         Assert.Equal(1, Rows(store));
         Assert.Equal(storeId, store.Cell(2, Col(store, "Id")).GetValue<int>());
         Assert.DoesNotContain(store.Row(1).CellsUsed(), c => c.GetString().Contains("Password", StringComparison.OrdinalIgnoreCase));

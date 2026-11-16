@@ -96,15 +96,16 @@ public sealed class StoreDataExporter(AppDbContext db, IMongoDatabase mongo)
         long total = 0;
         var plans = BuildPlans();
 
-        // The store's own row, then the catalog, then everything else.
-        foreach (var plan in plans.Where(p => p.Type.ClrType == typeof(Restaurant)))
-            total = await CopyTableAsync(plan, storeId, sink, progress, counts, total, ct);
+        // The catalog first, then the store's records, and the store's own details LAST, on a
+        // sheet called "Partner" (Majed 2026-11-16: "this is partner and last sheet").
         foreach (var doc in Documents.Where(d => d.Lead))
             total = await CopyCollectionAsync(doc.Table, doc.Collection, doc.Doc, doc.StoreField, storeId, sink, progress, counts, total, ct);
         foreach (var plan in plans.Where(p => p.Type.ClrType != typeof(Restaurant)))
             total = await CopyTableAsync(plan, storeId, sink, progress, counts, total, ct);
         foreach (var doc in Documents.Where(d => !d.Lead))
             total = await CopyCollectionAsync(doc.Table, doc.Collection, doc.Doc, doc.StoreField, storeId, sink, progress, counts, total, ct);
+        foreach (var plan in plans.Where(p => p.Type.ClrType == typeof(Restaurant)))
+            total = await CopyTableAsync(plan, storeId, sink, progress, counts, total, ct);
         return counts;
     }
 
@@ -261,7 +262,8 @@ public sealed class StoreDataExporter(AppDbContext db, IMongoDatabase mongo)
 
     private Plan NewPlan(IEntityType t, Action<Plan> scope)
     {
-        var plan = new Plan { Type = t, Name = t.ClrType.Name, Key = SingleIntKey(t) };
+        // Every kind of store is a partner; "Restaurant" read wrong to a grocer or a pharmacy.
+        var plan = new Plan { Type = t, Name = t.ClrType == typeof(Restaurant) ? "Partner" : t.ClrType.Name, Key = SingleIntKey(t) };
         scope(plan);
         var userType = db.Model.FindEntityType(typeof(User));
         // In the order the class declares them (Id, Number, …), not EF's alphabetical one.
