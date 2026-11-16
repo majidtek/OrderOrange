@@ -354,6 +354,8 @@ public class AdminController(AppDbContext db, ChatStore chat, CatalogStore catal
     {
         var start = (from ?? DateTime.Today.AddDays(-29)).Date;
         var end = (to ?? DateTime.Today).Date.AddDays(1); // exclusive upper bound
+        if (end <= start) end = start.AddDays(1);
+        if ((end - start).TotalDays > ReportLimits.MaxDays) end = start.AddDays(ReportLimits.MaxDays);
 
         if (db.Database.IsRelational()) db.Database.SetCommandTimeout(180);
 

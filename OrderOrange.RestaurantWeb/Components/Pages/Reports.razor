@@ -125,7 +125,7 @@
         await Load();
     }
 
-    /// <summary>Custom range from the picker — clamped to one month, like the admin reports.</summary>
+    /// <summary>Custom range from the picker — up to a year (ReportLimits.MaxDays).</summary>
     private async Task OnRangeChanged(DateRange? range)
     {
         if (range?.Start is null || range.End is null)
@@ -136,7 +136,7 @@
         }
         var start = range.Start.Value.Date;
         var end = range.End.Value.Date;
-        if ((end - start).TotalDays > 30) end = start.AddDays(30);
+        if ((end - start).TotalDays >= ReportLimits.MaxDays) end = start.AddDays(ReportLimits.MaxDays - 1);   // a year; was 30 days
         _range = new DateRange(start, end);
         await Load();
     }

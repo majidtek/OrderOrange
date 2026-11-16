@@ -272,7 +272,7 @@
         }
         var start = range.Start.Value.Date;
         var end = range.End.Value.Date;
-        if ((end - start).TotalDays > 30) end = start.AddDays(30);
+        if ((end - start).TotalDays >= ReportLimits.MaxDays) end = start.AddDays(ReportLimits.MaxDays - 1);   // a year; was 30 days
         _range = new DateRange(start, end);
         await Load();
     }

@@ -69,6 +69,41 @@ public class AdminReportSpanTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task PartnerSalesReport_TakesAMonthsLongCustomSpan_ChartedByMonth()
+    {
+        var marco = _factory.CreateClient();
+        var storeId = (await marco.SignInAsync("marco@majidfood.com")).RestaurantId!.Value;
+        int oldId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var order = await db.Orders.Where(o => o.RestaurantId == storeId
+                    && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Rejected)
+                .OrderByDescending(o => o.Id).FirstAsync();
+            order.PlacedAt = DateTime.Today.AddDays(-150).AddHours(12);
+            await db.SaveChangesAsync();
+            oldId = order.Id;
+        }
+
+        var from = DateTime.Today.AddDays(-200);
+        var to = DateTime.Today;
+        var sales = await marco.GetFromJsonAsync<SalesSummaryDto>(
+            $"api/restaurants/mine/report/sales?period=week&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var expected = await db.Orders.CountAsync(o => o.RestaurantId == storeId
+                && o.PlacedAt >= from && o.PlacedAt < to.AddDays(1)
+                && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Rejected);
+            Assert.Equal(expected, sales!.Orders);   // the order 150 days back is counted (it was cut at 30)
+        }
+        var months = (to.Year - from.Year) * 12 + to.Month - from.Month + 1;
+        Assert.Equal(months, sales.Buckets.Count);   // one bar per month, not 200 per day
+        Assert.Equal(sales.Orders, sales.Buckets.Sum(b => b.Orders));
+    }
+
+    [Fact]
     public async Task ASpanLongerThanTheLimit_IsStillCappedAtTheLimit()
     {
         var admin = _factory.CreateClient();

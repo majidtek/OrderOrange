@@ -1804,8 +1804,10 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
 
     /// <summary>
     /// Resolves the report window. A custom from/to range wins over the period
-    /// keyword and is CAPPED AT ONE MONTH (like the admin reports) so a report
-    /// can never pull an unbounded window.
+    /// keyword and is capped at <see cref="ReportLimits.MaxDays"/> (it was one month, which
+    /// cut 1 Jan → 16 Nov short without a word — Majed 2026-11-16). Everything below is
+    /// added up in SQL, so a year costs about what a month did; a span past two months is
+    /// charted by month instead of by day.
     /// </summary>
     private static (DateTime From, DateTime ToExclusive, string Kind, int Days) ResolveRange(
         string period, DateTime? from, DateTime? to)
@@ -1815,8 +1817,9 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         {
             var start = from.Value.Date;
             var end = to.Value.Date;
-            if ((end - start).TotalDays > 30) end = start.AddDays(30);
-            return (start, end.AddDays(1), "range", (int)(end - start).TotalDays + 1);
+            if ((end - start).TotalDays >= ReportLimits.MaxDays) end = start.AddDays(ReportLimits.MaxDays - 1);
+            var days = (int)(end - start).TotalDays + 1;
+            return (start, end.AddDays(1), days > 62 ? "year" : "range", days);
         }
         return period switch
         {
@@ -1859,7 +1862,10 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
             case "year":
                 var byMonth = await GoodOrders(start, toEx).GroupBy(o => new { o.PlacedAt.Year, o.PlacedAt.Month })
                     .Select(g => new { g.Key.Year, g.Key.Month, Count = g.Count(), Sum = g.Sum(o => o.Subtotal) }).ToListAsync();
-                for (var m = 0; m < 12; m++)
+                // Every month the span touches: 12 for the "year" chip, more or fewer for a custom span.
+                var last = toEx.AddDays(-1);
+                var months = (last.Year - start.Year) * 12 + last.Month - start.Month + 1;
+                for (var m = 0; m < months; m++)
                 {
                     var month = start.AddMonths(m);
                     var slot = byMonth.FirstOrDefault(x => x.Year == month.Year && x.Month == month.Month);

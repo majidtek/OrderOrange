@@ -155,11 +155,16 @@ public class AttendanceController(AppDbContext db) : ApiControllerBase
 
         var query = Store.Where(a => a.InAt >= start && a.InAt < end);
         if (userId is > 0) query = query.Where(a => a.UserId == userId);
-        var rows = await query.OrderByDescending(a => a.InAt).Take(2000).ToListAsync();
+        // Every shift in the span counts toward the totals (the span is at most 400 days of one
+        // shop); only the list on screen stops at the newest 2000. It used to be the other way
+        // round for both, so a long span showed too few hours (Majed 2026-11-16: "make sure all
+        // report with date working well").
+        var rows = await query.OrderByDescending(a => a.InAt).ToListAsync();
 
         var staffNames = await NamesByUserAsync();
         var storePin = await db.Restaurants.Where(r => r.Id == CurrentRestaurantId).Select(r => new { r.Lat, r.Lng }).FirstOrDefaultAsync();
-        var dtos = rows.Select(a => ToDto(a, staffNames.GetValueOrDefault(a.UserId), storePin?.Lat, storePin?.Lng)).ToList();
+        var all = rows.Select(a => ToDto(a, staffNames.GetValueOrDefault(a.UserId), storePin?.Lat, storePin?.Lng)).ToList();
+        var dtos = all.Take(2000).ToList();
 
         // Leave: everything still pending (whatever its date), plus what was decided for days inside the range.
         var leaveQuery = Leaves.Where(l => l.Status == "pending" || (l.FromAt < end && l.ToAt >= start));
@@ -168,12 +173,12 @@ public class AttendanceController(AppDbContext db) : ApiControllerBase
             .Select(l => ToDto(l, staffNames.GetValueOrDefault(l.UserId))).ToList();
         var approvedInRange = leaves.Where(l => l.Status == "approved").ToList();
 
-        var people = dtos.Select(d => (d.UserId, d.UserName, d.StaffName))
+        var people = all.Select(d => (d.UserId, d.UserName, d.StaffName))
             .Concat(approvedInRange.Select(l => (l.UserId, l.UserName, l.StaffName)))
             .GroupBy(x => x.UserId)
             .Select(g =>
             {
-                var shifts = dtos.Where(d => d.UserId == g.Key).ToList();
+                var shifts = all.Where(d => d.UserId == g.Key).ToList();
                 var lv = approvedInRange.Where(l => l.UserId == g.Key).ToList();
                 return new AttendancePersonDto(g.Key, g.First().UserName, g.First().StaffName,
                     shifts.Select(d => d.InAt.Date).Distinct().Count(), Math.Round(shifts.Sum(d => d.Hours), 1),

@@ -87,8 +87,9 @@ else
     {
         var from = _range.Start ?? DateTime.Today.AddDays(-29);
         var to = _range.End ?? DateTime.Today;
-        // Reports are capped at one month per run — keeps them instant at big-data scale.
-        if (to > from.AddMonths(1)) { to = from.AddMonths(1); _range = new DateRange(from, to); }
+        // Up to a year per run (was one month; Majed 2026-11-16 "make sure all report with date
+        // working well"). The server adds everything up in SQL and caps at the same number.
+        if ((to - from).TotalDays >= ReportLimits.MaxDays) { to = from.AddDays(ReportLimits.MaxDays - 1); _range = new DateRange(from, to); }
         _report = await Api.GetReportAsync(from, to);
         if (_report is null) return;
 
