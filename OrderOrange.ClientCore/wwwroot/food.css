@@ -13067,8 +13067,12 @@ input[type="tel"] {
    down" for touch, then "too big and bad ui", then "make ui modern": a soft-cornered sheet with
    the unit price as a chip, the amount as two slim pickers on a tinted card, the price on its
    own card, the total on a warm bar, and one wide Add button. */
-.pld.mud-dialog { border-radius: 22px; overflow: hidden; }
-.pld .pld-title { padding: 18px 20px 6px; }
+.pld.mud-dialog {
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(40, 20, 5, .28), 0 4px 14px rgba(40, 20, 5, .12);
+    animation: pld-in .34s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+.pld .pld-title { padding: 18px 20px 10px; background: linear-gradient(180deg, #fff6ee, #fff); }
 .pld .pld-body { padding: 8px 20px 4px !important; display: flex; flex-direction: column; gap: 12px; }
 .pld .pld-actions { padding: 12px 20px 20px; gap: 10px; display: grid; grid-template-columns: 1fr 2fr; }
 .pld-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -13097,7 +13101,12 @@ input[type="tel"] {
 }
 .pos-amt-btn:hover { background: #fff3ea; }
 .pos-amt-btn:active { background: #ffe2cf; }
-.pos-amt-btn .mud-icon-root { font-size: 1.5rem; }
+.pos-amt-btn .mud-icon-root { font-size: 1.5rem; transition: transform .12s ease; }
+.pos-amt-btn:first-child:active .mud-icon-root { transform: translateY(-3px); }
+.pos-amt-btn:last-child:active .mud-icon-root { transform: translateY(3px); }
+.pos-amt-val { overflow: hidden; border-top: 1px solid #f1e9de; border-bottom: 1px solid #f1e9de; }
+.pos-amt-val.up .pos-amt-in { animation: pld-num-up .2s cubic-bezier(.2, .8, .3, 1.2); }
+.pos-amt-val.down .pos-amt-in { animation: pld-num-down .2s cubic-bezier(.2, .8, .3, 1.2); }
 .pos-amt-in {
     box-sizing: border-box; height: 42px; width: 100%; border: 0; background: transparent; color: inherit;
     text-align: center; font: inherit; font-size: 1.45rem; font-weight: 800; outline: none; padding: 0 2px;
@@ -13126,6 +13135,28 @@ input[type="tel"] {
 }
 .pld-total span { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .pld-total b { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* The sections arrive one after another as the box opens. */
+.pld .pld-body > * { animation: pld-rise .36s ease both; }
+.pld .pld-body > *:nth-child(1) { animation-delay: .06s; }
+.pld .pld-body > *:nth-child(2) { animation-delay: .12s; }
+.pld .pld-body > *:nth-child(3) { animation-delay: .18s; }
+.pld .pld-actions { animation: pld-rise .36s ease .22s both; }
+
+.pld .pld-body > .pld-total { background-size: 200% 200%; animation: pld-rise .36s ease both, pld-glow 6s ease-in-out infinite; }
+.pld-total-val { display: inline-block; transform-origin: 100% 50%; animation: pld-tick .28s cubic-bezier(.2, .8, .3, 1.3); }
+[dir="rtl"] .pld-total-val { transform-origin: 0 50%; }
+
+@keyframes pld-in { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes pld-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pld-num-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pld-num-down { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes pld-tick { 0% { opacity: .35; transform: scale(.9); } 60% { opacity: 1; transform: scale(1.07); } 100% { transform: none; } }
+@keyframes pld-sheen { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@keyframes pld-glow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+    .pld.mud-dialog, .pld .pld-body > *, .pld .pld-actions, .pld-total, .pld-total-val,
+    .pos-amt-val .pos-amt-in, .pld-btn.go::after { animation: none !important; }
+}
 
 .pld-btn {
     height: 48px; border-radius: 14px; border: 0; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 800;
@@ -13134,9 +13165,19 @@ input[type="tel"] {
 .pld-btn:active { transform: scale(.98); }
 .pld-btn.ghost { background: #f3eee7; color: #5a4d3f; }
 .pld-btn.ghost:hover { background: #ebe3d8; }
-.pld-btn.go { background: #f4511e; color: #fff; box-shadow: 0 8px 20px rgba(244, 81, 30, .3); }
-.pld-btn.go:hover { background: #e2471a; }
-.pld-btn.go:disabled { background: #f1c7b6; box-shadow: none; cursor: default; }
+.pld-btn.go {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #ff7a3d, #f4511e); box-shadow: 0 10px 24px rgba(244, 81, 30, .34);
+}
+.pld-btn.go:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(244, 81, 30, .42); }
+.pld-btn.go:active { transform: scale(.98); }
+.pld-btn.go::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .38) 50%, transparent 65%);
+    transform: translateX(-130%); animation: pld-sheen 3.2s ease-in-out .6s infinite;
+}
+.pld-btn.go:disabled { background: #f1c7b6; box-shadow: none; cursor: default; transform: none; }
+.pld-btn.go:disabled::after { display: none; }
 
 /* Partner Settings: the Save button that never scrolls away — bottom LEFT, green
    (Majed 2026-11-16). Below dialogs and snackbars, above the page. */

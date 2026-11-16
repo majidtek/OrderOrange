@@ -28,8 +28,12 @@
                     <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(+1))" aria-label="+">
                         <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
                     </button>
-                    <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="4" value="@_whole"
-                           @oninput="@(e => _whole = Digits(e.Value?.ToString(), 4))" @onkeydown="OnKey" />
+                    @* Keyed on the tap count: each tap on an arrow re-creates this wrapper, so the
+                       number slides in from the direction it moved. Typing does not change the key. *@
+                    <div class="pos-amt-val @_wholeWay" @key="_wholeTick">
+                        <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="4" value="@_whole"
+                               @oninput="@(e => _whole = Digits(e.Value?.ToString(), 4))" @onkeydown="OnKey" />
+                    </div>
                     <button type="button" class="pos-amt-btn" @onclick="@(() => StepWhole(-1))" aria-label="−">
                         <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
                     </button>
@@ -41,8 +45,10 @@
                         <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(+1))" aria-label="+">
                             <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" />
                         </button>
-                        <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="3" value="@_fraction" placeholder="0"
-                               @oninput="@(e => _fraction = Digits(e.Value?.ToString(), 3))" @onkeydown="OnKey" />
+                        <div class="pos-amt-val @_fractionWay" @key="_fractionTick">
+                            <input class="pos-amt-in" inputmode="numeric" autocomplete="off" maxlength="3" value="@_fraction" placeholder="0"
+                                   @oninput="@(e => _fraction = Digits(e.Value?.ToString(), 3))" @onkeydown="OnKey" />
+                        </div>
                         <button type="button" class="pos-amt-btn" @onclick="@(() => StepFraction(-1))" aria-label="−">
                             <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" />
                         </button>
@@ -75,7 +81,8 @@
            own: inside a ?: with a string it turned into its text and the box showed raw SVG code. *@
         <div class="pld-total">
             <span>@L["common.total"]</span>
-            <b class="mf-ltr">
+            @* Keyed on the amount: a new total is a new element, so it pulses as it changes. *@
+            <b class="mf-ltr pld-total-val" @key="@(Total?.ToString() ?? "none")">
                 @if (Total is { } total)
                 {
                     @Fmt.Rial(total)
@@ -124,6 +131,10 @@
     private string _whole = "1";
     private string _fraction = "";
     private string _price = "";
+
+    // Which way each number last moved and how many taps it has had — only for the slide animation.
+    private int _wholeTick, _fractionTick;
+    private string _wholeWay = "", _fractionWay = "";
 
     private bool Measured => Measures.IsMeasured(Unit);
 
@@ -179,6 +190,8 @@
         var now = int.TryParse(_whole, out var n) ? n : 0;
         var next = Math.Clamp(now + direction * WholeStep, 0, (int)Measures.Max);
         _whole = next.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _wholeTick++;
+        _wholeWay = direction > 0 ? "up" : "down";
     }
 
     /// <summary>
@@ -192,6 +205,8 @@
         var quarters = direction > 0 ? Math.Floor(now * 4) + 1 : Math.Ceiling(now * 4) - 1;
         var next = ((quarters % 4) + 4) % 4 / 4m;
         _fraction = next == 0 ? "" : next.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)[2..];
+        _fractionTick++;
+        _fractionWay = direction > 0 ? "up" : "down";
     }
 
     private void OnKey(KeyboardEventArgs e)
