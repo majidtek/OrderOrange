@@ -4087,6 +4087,7 @@
     "achat.empty":  "Ici l'équipe d'assistance OrderOrange. Merci d'utiliser OrderOrange. Pour toute question, nous sommes là pour vous.",
     "achat.newMsg":  "Nouveau message d'OrderOrange",
     "pchat.title":  "Chat partenaires",
+    "pchat.newMsg":  "Nouveau message d'un partenaire",
     "pchat.sub":  "Discutez avec n'importe quelle boutique — texte, photos et voix",
     "pchat.search":  "Cherchez une boutique pour démarrer un chat",
     "pchat.startWith":  "Démarrer un chat avec",

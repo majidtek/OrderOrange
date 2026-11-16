@@ -1,0 +1,57 @@
+@inject ApiClient Api
+@inject NavigationManager Nav
+@inject ISnackbar Snack
+@inject IJSRuntime JS
+@inject LanguageService L
+@implements IDisposable
+
+@* Partner chat in the admin top bar (Majed 2026-11-16: "in admin top menu notification add
+   chat notification between me admin and partner"). The count is the same one the drawer
+   shows: store messages no administrator has opened yet. A rise in it is announced once,
+   on screen and as a system notification; a tap opens the partner chat. *@
+
+<span class="jb-wrap" title="@L["pchat.title"]">
+    <MudIconButton Icon="@Icons.Material.Filled.Forum" Color="Color.Inherit"
+                   aria-label="@L["pchat.title"]" OnClick="@(() => Nav.NavigateTo("/partner-chat"))" />
+    @if (_unread > 0)
+    {
+        <span class="jb-count">@(_unread > 99 ? "99+" : _unread.ToString())</span>
+    }
+</span>
+
+@code {
+    private int _unread;
+    private bool _primed;
+    private System.Threading.Timer? _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        _timer = new System.Threading.Timer(
+            async _ => await InvokeAsync(async () => { await RefreshAsync(); StateHasChanged(); }), null, 20000, 20000);
+    }
+
+    private async Task RefreshAsync()
+    {
+        int now;
+        try { now = await Api.GetPartnerChatUnreadAsync(); } catch { return; }
+        var before = _unread;
+        _unread = now;
+
+        // The first count is the backlog: shown on the badge, never announced.
+        if (!_primed) { _primed = true; return; }
+        if (now <= before) return;
+        if (Nav.Uri.Contains("/partner-chat", StringComparison.OrdinalIgnoreCase)) return;   // already reading
+
+        Snack.Add(L["pchat.newMsg"], Severity.Info, o =>
+        {
+            o.Action = L["joins.open"];
+            o.OnClick = _ => { Nav.NavigateTo("/partner-chat"); return Task.CompletedTask; };
+            o.VisibleStateDuration = 10000;
+        });
+        try { await JS.InvokeVoidAsync("mfNotify.show", L["pchat.title"], L["pchat.newMsg"], "/partner-chat"); }
+        catch { /* the badge still counts */ }
+    }
+
+    public void Dispose() => _timer?.Dispose();
+}

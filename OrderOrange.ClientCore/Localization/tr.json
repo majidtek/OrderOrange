@@ -4087,6 +4087,7 @@
     "achat.empty":  "OrderOrange destek ekibi burada. OrderOrange'ı kullandığınız için teşekkürler. Herhangi bir sorunuz varsa buradayız.",
     "achat.newMsg":  "OrderOrange'dan yeni mesaj",
     "pchat.title":  "İş ortağı sohbeti",
+    "pchat.newMsg":  "Bir iş ortağından yeni mesaj",
     "pchat.sub":  "Herhangi bir mağazayla sohbet edin — metin, fotoğraf ve ses",
     "pchat.search":  "Sohbet başlatmak için mağaza arayın",
     "pchat.startWith":  "Sohbet başlat:",
