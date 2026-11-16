@@ -530,10 +530,6 @@ else if (_menu is not null)
     private Dictionary<int, decimal> _prices => State.PosPrices;
 
     /// <summary>The store's Settings switch: a tapped product first asks for its quantity and price.</summary>
-    private bool _askOnAdd;
-
-    /// <summary>…only for these product groups; empty = every product.</summary>
-    private HashSet<int> _askGroups = [];
 
     /// <summary>What a pending line will cost: the cashier's price if one was set, and a weighed line
     /// priced for its weight — the same sum the server does.</summary>
@@ -1068,8 +1064,6 @@ else if (_menu is not null)
             // The shop chose in Settings which ending its save button offers first.
             _defaultKeepOpen = mine?.PosDefaultOpen ?? true;
             _directPrint = mine?.DirectPrint ?? false;
-            _askOnAdd = mine?.PosAskOnAdd ?? false;
-            _askGroups = [.. mine?.PosAskCategoryIds ?? []];
             _keepOpen = _defaultKeepOpen;
             _prefsLoaded = true;
         }
@@ -1216,9 +1210,9 @@ else if (_menu is not null)
     private Task Tap(MenuItemDto item) =>
         AsksFor(item) || Measures.IsMeasured(item.Unit) ? AskLineAsync(item) : Bump(item, 1);
 
-    /// <summary>The Settings switch, narrowed to the product groups ticked there (none ticked = every product).</summary>
+    /// <summary>Set per product group, in the group's own Edit box (Majed 2026-11-16).</summary>
     private bool AsksFor(MenuItemDto item) =>
-        _askOnAdd && (_askGroups.Count == 0 || _askGroups.Contains(item.CategoryId));
+        _menu?.FirstOrDefault(c => c.Id == item.CategoryId)?.AskOnAdd == true;
 
     private async Task Bump(MenuItemDto item, int delta)
     {

@@ -58,6 +58,10 @@ public sealed class MenuCategoryDoc
 
     /// <summary>The category's name in every tongue the partner filled; Name mirrors the canonical one.</summary>
     public Dictionary<string, string>? Names { get; set; }
+
+    /// <summary>POS: a product of this group, when tapped, first opens the quantity and price box
+    /// (Majed 2026-11-16: "make the option based on product group", set in the group's own Edit box).</summary>
+    public bool AskOnAdd { get; set; }
 }
 
 public sealed class MenuItemDoc

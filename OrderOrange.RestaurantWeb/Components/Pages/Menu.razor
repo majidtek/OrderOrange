@@ -86,10 +86,23 @@ else
         @foreach (var category in _menu)
         {
             var c = category;
-            <button type="button" class="pmn-cat-chip @(SelCatId == c.Id ? "on" : "")"
-                    @onclick="@(() => { _selCat = c.Id; _itemPage = 0; })">
+            @* The chosen group's chip carries its own edit and delete (Majed 2026-11-16: "also from
+               here user can edit or delete"). A div, not a button: buttons cannot hold buttons. *@
+            <div role="button" tabindex="0" class="pmn-cat-chip @(SelCatId == c.Id ? "on" : "")"
+                 @onclick="@(() => { _selCat = c.Id; _itemPage = 0; })">
                 @c.NameFor(L.Locale) <i>@c.Items.Count</i>
-            </button>
+                @if (SelCatId == c.Id)
+                {
+                    <span class="pmn-cat-act" role="button" title="@L["common.edit"]" aria-label="@L["common.edit"]"
+                          @onclick="@(() => EditCategory(c))" @onclick:stopPropagation="true">
+                        <MudIcon Icon="@Icons.Material.Filled.Edit" />
+                    </span>
+                    <span class="pmn-cat-act del" role="button" title="@L["common.delete"]" aria-label="@L["common.delete"]"
+                          @onclick="@(() => DeleteCategory(c))" @onclick:stopPropagation="true">
+                        <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" />
+                    </span>
+                }
+            </div>
         }
     </div>
 
@@ -234,7 +247,7 @@ else
     private async Task EditCategory(MenuCategoryDto? category)
     {
         var parameters = new DialogParameters<CategoryDialog> { { d => d.Existing, category } };
-        var dialog = await Dialogs.ShowAsync<CategoryDialog>(category is null ? L["partner.newCategory"] : L["common.edit"], parameters);
+        var dialog = await Dialogs.ShowAsync<CategoryDialog>(category is null ? L["cat.newTitle"] : string.Format(L["cat.editTitle"], category.NameFor(L.Locale)), parameters);
         var result = await dialog.Result;
         if (result?.Canceled == false) await Reload();
     }

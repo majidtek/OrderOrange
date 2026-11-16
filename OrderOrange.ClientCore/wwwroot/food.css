@@ -24130,6 +24130,17 @@ h1 { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
 .pmn-cat-chip:hover { border-color: #FFC49A; background: #FFF9F4; }
 .pmn-cat-chip.on { background: #C24500; border-color: #C24500; color: #fff; }
 .pmn-cat-chip.on i { background: rgba(255,255,255,.22); color: #fff; }
+/* The chosen group's edit and delete, inside its chip (Majed 2026-11-16). */
+.pmn-cat-chip { cursor: pointer; user-select: none; }
+.pmn-cat-act {
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+    margin-inline-start: 2px; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff;
+    transition: background .12s ease, transform .12s ease;
+}
+.pmn-cat-act:first-of-type { margin-inline-start: 6px; }
+.pmn-cat-act .mud-icon-root { font-size: 15px; width: 15px; height: 15px; }
+.pmn-cat-act:hover { background: rgba(255,255,255,.36); transform: scale(1.08); }
+.pmn-cat-act.del:hover { background: #fff; color: #c62828; }
 
 /* The till's page-turn bar sits tight under the tile grid. */
 .pos-pg { margin: 10px 0 2px; }

@@ -153,7 +153,9 @@ public static class ItemAvailability
 }
 
 public record MenuCategoryDto(int Id, string Name, int SortOrder, List<MenuItemDto> Items,
-    Dictionary<string, string>? Names = null)
+    Dictionary<string, string>? Names = null,
+    // POS: tapping a product of this group first opens the quantity and price box.
+    bool AskOnAdd = false)
 {
     /// <summary>The viewer's language first; a missing translation falls back to Arabic, then the canonical name.</summary>
     public string NameFor(string locale) =>
@@ -338,7 +340,8 @@ public record UpdateRestaurantRequest(
 public record MapPointDto(double Lat, double Lng);
 public record MapLinkRequest(string Url);
 
-public record SaveCategoryRequest(string Name, int SortOrder, Dictionary<string, string>? Names = null);
+/// <summary>AskOnAdd null = leave as stored (an app built before the switch existed).</summary>
+public record SaveCategoryRequest(string Name, int SortOrder, Dictionary<string, string>? Names = null, bool? AskOnAdd = null);
 
 /// <summary>
 /// Photo semantics: null = keep the current photo, "" = remove it, data URL = replace it.

@@ -135,6 +135,30 @@ public class PosAskOnAddTests : IClassFixture<ApiFactory>
         Assert.Empty((await owner.GetFromJsonAsync<MyRestaurantDto>("api/restaurants/mine"))!.PosAskCategoryIds ?? []);
     }
 
+    [Fact]
+    public async Task AProductGroup_CarriesItsOwnAskSwitch_AndAnOlderAppLeavesItAlone()
+    {
+        var owner = _factory.CreateClient();
+        await owner.SignInAsync("yuki@majidfood.com");
+        var group = (await owner.GetFromJsonAsync<List<MenuCategoryDto>>("api/menu"))!.First();
+        Assert.False(group.AskOnAdd);
+
+        async Task<bool> Ask() => (await owner.GetFromJsonAsync<List<MenuCategoryDto>>("api/menu?light=true"))!.Single(c => c.Id == group.Id).AskOnAdd;
+
+        (await owner.PutAsJsonAsync($"api/menu/categories/{group.Id}",
+            new SaveCategoryRequest(group.Name, group.SortOrder, group.Names, true))).EnsureSuccessStatusCode();
+        Assert.True(await Ask());
+
+        // An app built before the switch existed sends no AskOnAdd: the group keeps it.
+        (await owner.PutAsJsonAsync($"api/menu/categories/{group.Id}",
+            new SaveCategoryRequest(group.Name, group.SortOrder, group.Names))).EnsureSuccessStatusCode();
+        Assert.True(await Ask());
+
+        (await owner.PutAsJsonAsync($"api/menu/categories/{group.Id}",
+            new SaveCategoryRequest(group.Name, group.SortOrder, group.Names, false))).EnsureSuccessStatusCode();
+        Assert.False(await Ask());
+    }
+
     [Theory]
     [InlineData("0.750", 0.75)]
     [InlineData("0", 0)]

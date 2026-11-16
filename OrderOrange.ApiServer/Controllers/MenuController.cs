@@ -77,6 +77,7 @@ public class MenuController(CatalogStore catalog) : ApiControllerBase
             Name = canonical,
             SortOrder = req.SortOrder,
             Names = names,
+            AskOnAdd = req.AskOnAdd ?? false,
         });
         return NoContent();
     }
@@ -94,6 +95,7 @@ public class MenuController(CatalogStore catalog) : ApiControllerBase
         category.Name = canonical;
         if (names is not null) category.Names = names;
         category.SortOrder = req.SortOrder;
+        if (req.AskOnAdd is { } ask) category.AskOnAdd = ask;
         await catalog.UpdateCategoryAsync(category);
         return NoContent();
     }

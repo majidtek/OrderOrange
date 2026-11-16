@@ -91,7 +91,7 @@ public sealed class CatalogStore
         return categories
             .Select(c => new MenuCategoryDto(c.Id, c.Name, c.SortOrder,
                 (byCategory.GetValueOrDefault(c.Id) ?? [])
-                    .OrderBy(i => i.SortOrder).ThenBy(i => i.Name).Select(i => i.ToDto()).ToList(), c.Names))
+                    .OrderBy(i => i.SortOrder).ThenBy(i => i.Name).Select(i => i.ToDto()).ToList(), c.Names, c.AskOnAdd))
             .Where(c => c.Items.Count > 0)
             .ToList();
     }
@@ -161,7 +161,7 @@ public sealed class CatalogStore
 
         return categories.Select(c => new MenuCategoryDto(c.Id, c.Name, c.SortOrder,
             (byCategory.GetValueOrDefault(c.Id) ?? [])
-                .OrderBy(i => i.SortOrder).ThenBy(i => i.Name).Select(i => i.ToDto()).ToList(), c.Names)).ToList();
+                .OrderBy(i => i.SortOrder).ThenBy(i => i.Name).Select(i => i.ToDto()).ToList(), c.Names, c.AskOnAdd)).ToList();
     }
 
     public Task<MenuItemDoc?> OwnedItemAsync(int id, int restaurantId) =>

@@ -10,6 +10,11 @@
         <StoreNameFields @bind-Value="_names" ShowAll="true" Translate="true" />
         <MudNumericField @bind-Value="_sortOrder" Label="@L["partner.sortOrder"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                          Class="mt-3" HelperText="@L["partner.sortHint"]" />
+        @* Per group (Majed 2026-11-16: "make the option based on product group", "it should be
+           shown here"): tapping one of this group's products at the POS asks for quantity and price. *@
+        <MudSwitch T="bool" @bind-Value="_askOnAdd" Color="Color.Success" Size="Size.Small" Class="mt-3"
+                   Label="@L["partner.posAsk"]" />
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@L["cat.askHint"]</MudText>
         @if (_error is not null)
         {
             <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3">@_error</MudAlert>
@@ -27,6 +32,7 @@
 
     private Dictionary<string, string> _names = [];
     private int _sortOrder = 1;
+    private bool _askOnAdd;
     private string? _error;
     private bool _busy;
 
@@ -38,6 +44,7 @@
             ? new Dictionary<string, string>(Existing.Names)
             : new Dictionary<string, string> { [NameScript.LangOf(Existing.Name)] = Existing.Name };
         _sortOrder = Existing.SortOrder;
+        _askOnAdd = Existing.AskOnAdd;
     }
 
     private async Task Save()
@@ -48,7 +55,7 @@
         try
         {
             var canonical = _names["en"];
-            var request = new SaveCategoryRequest(canonical, _sortOrder, _names);
+            var request = new SaveCategoryRequest(canonical, _sortOrder, _names, _askOnAdd);
             var (ok, error) = Existing is null
                 ? await Api.CreateCategoryAsync(request)
                 : await Api.UpdateCategoryAsync(Existing.Id, request);
