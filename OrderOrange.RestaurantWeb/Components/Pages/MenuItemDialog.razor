@@ -78,7 +78,8 @@
             }
         </MudSelect>
         <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-1">@L["partner.productName"]</MudText>
-        <StoreNameFields @bind-Value="_dishNames" Translate="true" />
+        @* Same as the product group box: English open, the rest under "More languages" (Majed 2026-11-18). *@
+        <StoreNameFields @bind-Value="_dishNames" ShowAll="true" Folded="true" Translate="true" />
         <MudTextField @bind-Value="_description" Label="@L["partner.description"]" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Class="mb-3" />
 
         @* ---------- How it is sold, and what it is made of ---------- *@
