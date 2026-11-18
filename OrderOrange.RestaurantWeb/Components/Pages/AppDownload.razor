@@ -1,6 +1,7 @@
 @page "/download"
 @inject ApiClient Api
 @inject LanguageService L
+@inject AppState State
 
 @* The OrderOrange Partner app, on a page of its own with its own menu entry (Majed
    2026-11-16: "add download in separate menu and page" — it used to be a card in the
@@ -44,7 +45,7 @@ else
                     {
                         <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
                                    StartIcon="@Icons.Material.Filled.Download"
-                                   Href="@($"{Api.ApiBase}/api/till/partner/{platform.Key}/download")" Target="_blank">
+                                   Href="@($"{Api.ApiBase}/api/till/partner/{platform.Key}/download{(State.RestaurantId is int sid ? $"?store={sid}" : "")}")" Target="_blank">
                             @L[platform.Key == "android" ? "papp.android" : "papp.windows"]
                         </MudButton>
                         @if (ready.Notes is { Length: > 0 } notes)

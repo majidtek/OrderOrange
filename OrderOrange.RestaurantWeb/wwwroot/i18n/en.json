@@ -4137,6 +4137,7 @@
     "mail.watch":  "New mail is checked every {0} min and rings the bell.",
     "mail.quoted":  "On {1}, {0} wrote",
     "joins.mail":  "New email",
+    "joins.app":  "App downloaded",
     "achat.welcome":  "👋 Hello! This is the OrderOrange support team. Thank you for using OrderOrange. How can we help you? If you have any questions, we are here for you.",
     "admin.suggestedAdd":  "Add a store to the strip…",
     "admin.suggestedHint":  "Drag a card to change the order, or use the arrows. The first card leads the customer home page.",

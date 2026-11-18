@@ -57,7 +57,7 @@
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public List<AdminAlertDto> Items { get; set; } = [];
 
-    private static readonly string[] Tabs = ["all", "business", "user", "driver", "order", "mail"];
+    private static readonly string[] Tabs = ["all", "business", "user", "driver", "order", "app", "mail"];
     private string _tab = "all";
 
     private List<AdminAlertDto> Visible =>
@@ -66,7 +66,7 @@
     /// <summary>Anything that is not a shop, a rider, an order or a mail is a person who joined.</summary>
     private static bool InTab(string kind, string tab) => tab switch
     {
-        "user" => kind is not ("business" or "driver" or "order" or "mail"),
+        "user" => kind is not ("business" or "driver" or "order" or "mail" or "app"),
         _ => kind == tab,
     };
 
@@ -82,6 +82,7 @@
         "driver" => L["joins.driver"],
         "mail" => L["joins.mail"],
         "order" => L["joins.order"],
+        "app" => L["joins.app"],
         _ => L["joins.user"],
     };
 
@@ -92,6 +93,7 @@
         "driver" => "🛵",
         "mail" => "📧",
         "order" => "🛎",
+        "app" => "📲",
         _ => "🙂",
     };
 

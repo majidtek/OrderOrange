@@ -4137,6 +4137,7 @@
     "mail.watch":  "每 {0} 分钟检查新邮件并响铃。",
     "mail.quoted":  "{1}，{0} 写道",
     "joins.mail":  "新邮件",
+    "joins.app":  "应用已下载",
     "achat.welcome":  "👋 您好！这里是 OrderOrange 客服团队。感谢您使用 OrderOrange。我们能为您做些什么？如有任何问题，我们随时为您服务。",
     "admin.suggestedAdd":  "添加店铺到推荐栏…",
     "admin.suggestedHint":  "拖动卡片或使用箭头调整顺序。第一张卡片在顾客首页排在最前。",

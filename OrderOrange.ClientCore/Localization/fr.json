@@ -4137,6 +4137,7 @@
     "mail.watch":  "Le courrier est vérifié toutes les {0} min et fait sonner la cloche.",
     "mail.quoted":  "Le {1}, {0} a écrit",
     "joins.mail":  "Nouvel e-mail",
+    "joins.app":  "Application téléchargée",
     "achat.welcome":  "👋 Bonjour ! Ici l'équipe d'assistance OrderOrange. Merci d'utiliser OrderOrange. Comment pouvons-nous vous aider ? Pour toute question, nous sommes là pour vous.",
     "admin.suggestedAdd":  "Ajouter une boutique à la bande…",
     "admin.suggestedHint":  "Faites glisser une carte pour changer l'ordre, ou utilisez les flèches. La première carte ouvre la page d'accueil client.",

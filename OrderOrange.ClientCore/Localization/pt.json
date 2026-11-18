@@ -4137,6 +4137,7 @@
     "mail.watch":  "O correio novo é verificado a cada {0} min e toca a campainha.",
     "mail.quoted":  "Em {1}, {0} escreveu",
     "joins.mail":  "Novo e-mail",
+    "joins.app":  "App baixado",
     "achat.welcome":  "👋 Olá! Aqui é a equipa de apoio da OrderOrange. Obrigado por usar a OrderOrange. Como podemos ajudar? Se tiver alguma dúvida, estamos aqui para si.",
     "admin.suggestedAdd":  "Adicionar uma loja à faixa…",
     "admin.suggestedHint":  "Arraste um cartão para mudar a ordem ou use as setas. O primeiro cartão lidera a página inicial do cliente.",

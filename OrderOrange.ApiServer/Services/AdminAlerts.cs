@@ -55,6 +55,32 @@ public sealed class AdminAlerts(IServiceScopeFactory scopes, PushSender push, IL
     public void NewDriver(int userId, string name, string how) =>
         Raise("driver", "New driver", $"{Clean(name)} applied to deliver ({how}).", "/drivers");
 
+    /// <summary>
+    /// Somebody downloaded the OrderOrange Partner app (Majed 2026-11-18: "when user download
+    /// android app or windows app send me notification"). Names the store when the download
+    /// came from a signed-in partner's /download page; otherwise the device and country.
+    /// </summary>
+    public void AppDownload(string platform, int? storeId, string device, string? country, bool update) =>
+        _ = Task.Run(async () =>
+        {
+            string? store = null;
+            if (storeId is int id)
+            {
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    store = await db.Restaurants.Where(r => r.Id == id).Select(r => r.Name).FirstOrDefaultAsync();
+                }
+                catch (Exception ex) { logger.LogWarning(ex, "Store name for app download {Store} not found.", id); }
+            }
+            var app = platform == "android" ? "Android" : "Windows";
+            var who = store is not null ? Clean(store) : "a visitor";
+            var where = string.IsNullOrEmpty(country) ? "" : $" - {country}";
+            Raise("app", update ? $"{app} app updated" : $"{app} app downloaded",
+                $"{who} - {Clean(device)}{where}", "/restaurants");
+        });
+
     /// <summary>New mail in the platform inbox — bell line plus push, links to the mailbox page.</summary>
     public void NewMail(string from, string subject) =>
         Raise("mail", "New email", $"{Clean(from)} — {Clean(subject)}", "/mailbox");

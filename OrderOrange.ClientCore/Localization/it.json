@@ -4137,6 +4137,7 @@
     "mail.watch":  "La posta nuova viene controllata ogni {0} min e suona la campanella.",
     "mail.quoted":  "Il {1}, {0} ha scritto",
     "joins.mail":  "Nuova email",
+    "joins.app":  "App scaricata",
     "achat.welcome":  "👋 Ciao! Siamo il team di assistenza OrderOrange. Grazie per usare OrderOrange. Come possiamo aiutarti? Per qualsiasi domanda, siamo qui per te.",
     "admin.suggestedAdd":  "Aggiungi un negozio alla striscia…",
     "admin.suggestedHint":  "Trascina una scheda per cambiare l'ordine, o usa le frecce. La prima scheda apre la home del cliente.",

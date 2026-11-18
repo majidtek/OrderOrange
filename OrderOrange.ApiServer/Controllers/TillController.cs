@@ -14,7 +14,7 @@ namespace OrderOrange.ApiServer.Controllers;
 [ApiController]
 [Route("api/till")]
 [AllowAnonymous]
-public class TillController(IConfiguration config, IWebHostEnvironment env) : ControllerBase
+public class TillController(IConfiguration config, IWebHostEnvironment env, Services.AdminAlerts alerts) : ControllerBase
 {
     private string Dir => config["Till:Dir"] ?? Path.Combine(env.ContentRootPath, "till");
 
@@ -70,9 +70,51 @@ public class TillController(IConfiguration config, IWebHostEnvironment env) : Co
     }
 
     [HttpGet("partner/{platform}/download")]
-    public IActionResult PartnerAppDownload(string platform) => PartnerManifest(platform) is { } name
-        ? Serve(name, platform == "android" ? "application/vnd.android.package-archive" : "application/zip")
-        : NotFound();
+    public IActionResult PartnerAppDownload(string platform, int? store = null)
+    {
+        if (PartnerManifest(platform) is not { } name) return NotFound();
+        var result = Serve(name, platform == "android" ? "application/vnd.android.package-archive" : "application/zip");
+        if (result is PhysicalFileResult) TellAdmins(platform, store);
+        return result;
+    }
+
+    /// <summary>
+    /// One admin notification per download (Majed 2026-11-18). A download can arrive as
+    /// several range requests, and a phone retries: only the first request of a download
+    /// (no range, or one from byte 0) counts, and the same address + platform is told once
+    /// per ten minutes. The app's own updater (a .NET client, no browser) is an update.
+    /// </summary>
+    private void TellAdmins(string platform, int? store)
+    {
+        var range = Request.Headers.Range.ToString();
+        if (range.Length > 0 && !range.StartsWith("bytes=0-", StringComparison.OrdinalIgnoreCase)) return;
+        var ip = Request.Headers["CF-Connecting-IP"].ToString() is { Length: > 0 } cf ? cf
+               : HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
+        var key = $"{ip}|{platform}";
+        var now = DateTime.UtcNow;
+        lock (RecentDownloads)
+        {
+            foreach (var old in RecentDownloads.Where(kv => now - kv.Value > TimeSpan.FromMinutes(10)).Select(kv => kv.Key).ToList())
+                RecentDownloads.Remove(old);
+            if (RecentDownloads.ContainsKey(key)) return;
+            RecentDownloads[key] = now;
+        }
+        var ua = Request.Headers.UserAgent.ToString();
+        var update = !ua.Contains("Mozilla", StringComparison.OrdinalIgnoreCase);
+        var country = Request.Headers["CF-IPCountry"].ToString();
+        alerts.AppDownload(platform, store, Device(ua), country is { Length: 2 } && country != "XX" ? country : null, update);
+    }
+
+    private static readonly Dictionary<string, DateTime> RecentDownloads = [];
+
+    /// <summary>A few words about the device from its user agent: enough to tell a phone from a PC.</summary>
+    private static string Device(string ua) =>
+        ua.Contains("Android", StringComparison.OrdinalIgnoreCase) ? "Android phone"
+        : ua.Contains("iPhone", StringComparison.OrdinalIgnoreCase) || ua.Contains("iPad", StringComparison.OrdinalIgnoreCase) ? "iPhone/iPad"
+        : ua.Contains("Windows", StringComparison.OrdinalIgnoreCase) ? "Windows PC"
+        : ua.Contains("Mac OS", StringComparison.OrdinalIgnoreCase) ? "Mac"
+        : ua.Length == 0 || !ua.Contains("Mozilla", StringComparison.OrdinalIgnoreCase) ? "the app's own updater"
+        : "browser";
 
     /// <summary>Only the two known platforms map to a manifest — never a name of the caller's choosing.</summary>
     private static string? PartnerManifest(string platform) => platform switch

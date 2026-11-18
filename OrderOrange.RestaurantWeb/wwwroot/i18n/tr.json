@@ -4137,6 +4137,7 @@
     "mail.watch":  "Yeni posta her {0} dk kontrol edilir ve zil çalar.",
     "mail.quoted":  "{1} tarihinde {0} yazdı",
     "joins.mail":  "Yeni e-posta",
+    "joins.app":  "Uygulama indirildi",
     "achat.welcome":  "👋 Merhaba! Biz OrderOrange destek ekibiyiz. OrderOrange'ı kullandığınız için teşekkürler. Size nasıl yardımcı olabiliriz? Herhangi bir sorunuz varsa buradayız.",
     "admin.suggestedAdd":  "Şeride mağaza ekle…",
     "admin.suggestedHint":  "Sırayı değiştirmek için kartı sürükleyin ya da okları kullanın. İlk kart müşteri ana sayfasında öne çıkar.",
