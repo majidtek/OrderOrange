@@ -77,6 +77,7 @@
     "login.enterprompt":  "Enter your email and password.",
     "login.remember":  "Keep me signed in",
     "login.guide":  "Partner guide",
+    "login.help":  "Need help signing in or registering? Email us:",
     "home.greetMorning":  "Good morning",
     "home.greetAfternoon":  "Good afternoon",
     "home.greetEvening":  "Good evening",

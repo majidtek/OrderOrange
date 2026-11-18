@@ -381,6 +381,17 @@
                     @DemoHint
                 </MudText>
             }
+
+            @* Somewhere to turn when signing in or registering goes wrong (Majed 2026-11-18). *@
+            <div class="mf-login-help">
+                <span>@Lang["login.help"]</span>
+                <a href="mailto:info@orderorange.com" class="mf-ltr">info@orderorange.com</a>
+            </div>
+            <style>
+                .mf-login-help{margin-top:16px;text-align:center;font-size:13px;line-height:1.5;color:var(--mud-palette-text-secondary)}
+                .mf-login-help a{display:inline-block;margin-inline-start:4px;font-weight:700;color:var(--mud-palette-primary);text-decoration:none;direction:ltr;unicode-bidi:isolate}
+                .mf-login-help a:hover{text-decoration:underline}
+            </style>
             }
         </MudPaper>
     </MudContainer>
