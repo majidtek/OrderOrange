@@ -884,10 +884,10 @@ public sealed class TillEngine
             changes is not null && changes.TryGetValue(i.Id, out var c) ? $"{i.Id}:{c.From}>{c.To}" : $"{i.Id}x{i.Quantity}"));
 
     /// <summary>The designed bill on the cashier printer, at that printer's paper width. Null on success.</summary>
-    private async Task<PrintService.PrintOutcome> PrintReceiptAsync(OrderDto order, PrinterConfig printer)
+    private async Task<PrintService.PrintOutcome> PrintReceiptAsync(OrderDto order, PrinterConfig printer, bool reprint = false)
     {
         var design = _design with { PaperWidth = printer.Paper };
-        var html = HtmlReceipt.Build(order, _store, design);
+        var html = HtmlReceipt.Build(order, _store, design, reprint);
         var cssWidth = HtmlReceipt.CssWidth(printer.Paper);
         var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
         var err = outcome.Error;
@@ -925,8 +925,47 @@ public sealed class TillEngine
         try
         {
             if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
-            var outcome = await PrintReceiptAsync(order, cashier);
+            var outcome = await PrintReceiptAsync(order, cashier, reprint: true);
             return outcome.Error;
+        }
+        finally { _gate.Release(); Notify(); }
+    }
+
+    /// <summary>
+    /// The kitchen / bar tickets of one order again, asked for by hand from the POS or the
+    /// invoices page (Majed 2026-11-18). Every line to the printers that make it, headed
+    /// REPRINT so the pass does not cook it twice. Like the bill above, outside the claim
+    /// and once-per-run bookkeeping: a person wants this paper on purpose.
+    /// </summary>
+    public async Task<string?> ReprintTicketsAsync(OrderDto order)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (DateTime.UtcNow - _storeLoadedAt > StoreRefresh) { try { await LoadStoreAsync(); } catch { } }
+            var byPrinter = new Dictionary<string, (PrinterConfig Printer, List<OrderItemDto> Items)>();
+            foreach (var item in order.Items)
+                foreach (var p in PrintersFor(item))
+                {
+                    if (!byPrinter.TryGetValue(p.PhysicalKey, out var bucket))
+                        byPrinter[p.PhysicalKey] = bucket = (p, []);
+                    if (!bucket.Items.Any(i => i.Id == item.Id)) bucket.Items.Add(item);
+                }
+            if (byPrinter.Count == 0) return L.T("noKitchenPrinter");
+
+            var strings = TicketStrings.For(_kitchenLang);
+            string? first = null;
+            foreach (var (printer, items) in byPrinter.Values)
+            {
+                var html = KitchenTicket.Html(order, items, printer.Paper, _kitchenDesign, printer.Name,
+                    KitchenNames(items), null, strings, reprint: true);
+                var css = PrintService.TicketCssWidth(printer.Paper);
+                var outcome = await PrintService.TryPrintHtmlAsync(printer, html, css);
+                Record(L.T("ticket") + " ↻", order.Number, printer, outcome.Error);
+                TillLog.Write($"ticket reprint #{order.Number} → {printer.Name} [{printer.Target}] {items.Count} line(s) {outcome.Timing}{(outcome.Error is null ? "" : " FAILED: " + outcome.Error)}");
+                first ??= outcome.Error;
+            }
+            return first;
         }
         finally { _gate.Release(); Notify(); }
     }

@@ -59,6 +59,9 @@ else if (_menu is not null)
                     <input id="pos-code" placeholder="@L["pos.codeHint"]" @bind="_codeEntry" @bind:event="oninput"
                            @onkeydown="OnCodeKeyAsync" @onfocus="@(() => _padOpen = true)" autocomplete="off" />
                 </div>
+                @* Paper already printed, again: a sale's bill or its kitchen tickets, headed REPRINT. *@
+                <MudIconButton Icon="@Icons.Material.Filled.Print" Size="Size.Medium"
+                               OnClick="ShowReprint" title="@L["rp.title"]" />
                 <MudIconButton Icon="@Icons.Material.Filled.Keyboard" Size="Size.Medium"
                                OnClick="@(() => _hkOpen = !_hkOpen)" title="@L["pos.hk.title"]" />
                 <MudIconButton Icon="@Icons.Material.Filled.HelpOutline" Size="Size.Medium" OnClick="@(() => StartTour())" />
@@ -1113,6 +1116,14 @@ else if (_menu is not null)
     /// <summary>Move the sale: onto a table's invoice, or back to a plain counter sale.</summary>
     private void SwitchTo(int? tableId) =>
         Nav.NavigateTo(tableId is { } id ? $"{Base}/{id}" : Base);
+
+    /// <summary>Today's invoices with their bill and kitchen-ticket reprint (Majed 2026-11-18).</summary>
+    private Task ShowReprint() => Dialogs.ShowAsync<PosReprintDialog>("", new DialogOptions
+    {
+        MaxWidth = MaxWidth.Small,
+        FullWidth = true,
+        CloseButton = true,
+    });
 
     /// <summary>All running invoices in one list; picking one moves the till onto it.</summary>
     private async Task ShowOpenTabs()

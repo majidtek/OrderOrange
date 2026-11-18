@@ -92,9 +92,10 @@ public static class HtmlReceipt
 .rcpt.p58 .qrimg.qr-normal{width:92px}
 .rcpt.p58 .qrimg.qr-large{width:118px}
 .rcpt{direction:ltr}
+.rcpt .rprint{font-weight:900;font-size:15px;letter-spacing:1.5px;border:2px solid #111;border-radius:4px;padding:3px 6px;margin:0 0 8px}
 """;
 
-    public static string Build(OrderDto order, StoreProfile store, ReceiptDesignDto d)
+    public static string Build(OrderDto order, StoreProfile store, ReceiptDesignDto d, bool reprint = false)
     {
         bool bilingual = d.LabelStyle == "bilingual";
         string Lb(string en, string ar) => bilingual ? $"{en} / {ar}" : en;
@@ -103,6 +104,11 @@ public static class HtmlReceipt
         var cls = $"rcpt mf-ascii f-{d.Font} s-{d.FontSize} sp-{d.Spacing} hs-{d.HeaderStyle} fr-{d.Frame} ink-{d.Ink} ls-{d.LogoSize}"
                 + (d.PaperWidth == 58 ? " p58" : "");
         b.Append($"<div class=\"{cls}\">");
+
+        // Asked for again by hand from the POS or the invoices page: the bill says so on top
+        // (Majed 2026-11-18: "show in header title this is reprint").
+        if (reprint)
+            b.Append($"<div class=\"c rprint\">*** {Lb("REPRINT", "إعادة طباعة")} ***</div>");
 
         // stamp
         if (d.Stamp == "auto")

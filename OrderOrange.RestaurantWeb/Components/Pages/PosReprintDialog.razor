@@ -1,0 +1,69 @@
+@inject ApiClient Api
+@inject LanguageService L
+
+@* The till's way to paper it already printed: today's invoices, newest first, each with
+   its bill and kitchen-ticket reprint (Majed 2026-11-18). Search by the invoice number. *@
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-weight: 800;">🖨️ @L["rp.title"]</MudText>
+    </TitleContent>
+    <DialogContent>
+        <div class="d-flex align-center mb-3" style="gap: 10px; flex-wrap: wrap;">
+            <MudTextField T="string" Value="_search" ValueChanged="OnSearch" Immediate="true" DebounceInterval="300"
+                          Placeholder="@L["inv.search"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          Style="max-width: 220px;" Class="mf-ltr" />
+            <MudSelect T="int" Value="_days" ValueChanged="OnDays" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width: 150px;">
+                <MudSelectItem T="int" Value="1">@L["inv.today"]</MudSelectItem>
+                <MudSelectItem T="int" Value="7">@string.Format(L["inv.lastDays"], 7)</MudSelectItem>
+            </MudSelect>
+        </div>
+        @if (_rows is null)
+        {
+            <MudProgressCircular Indeterminate="true" Class="mx-auto d-block my-6" />
+        }
+        else if (_rows.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center" Class="my-6">@L["inv.none"]</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Elevation="0">
+                <tbody>
+                    @foreach (var r in _rows)
+                    {
+                        <tr>
+                            <td class="mf-ascii"><b>@r.Number</b></td>
+                            <td>@Fmt.DayMonthTime(r.PlacedAt)</td>
+                            <td>@(r.TableName is { Length: > 0 } ? $"🍽️ {r.TableName}" : "🥡")</td>
+                            <td class="mf-ltr" style="text-align: end;">@Fmt.Rial(r.Total)</td>
+                            <td style="text-align: end;"><ReprintButtons OrderId="r.Id" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    private List<InvoiceRowDto>? _rows;
+    private int _days = 1;
+    private string _search = "";
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task OnSearch(string value) { _search = value ?? ""; await Load(); }
+    private async Task OnDays(int value) { _days = value; await Load(); }
+
+    private async Task Load()
+    {
+        _rows = null;
+        // Cancelled invoices are not paper anyone needs again.
+        _rows = (await Api.GetInvoicesAsync(_days, _search, 0, 50) ?? [])
+            .Where(r => r.Status != "Cancelled").ToList();
+    }
+}

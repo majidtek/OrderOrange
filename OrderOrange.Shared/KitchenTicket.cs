@@ -41,23 +41,23 @@ public sealed record LineChange(int From, int To)
 /// The few words a kitchen ticket prints on its own, in the shop's kitchen language —
 /// so a Farsi kitchen reads "میز" and "فاکتور ویرایش شد", not "Table" and "EDITED".
 /// </summary>
-public sealed record TicketStrings(string Table, string Edited, string New, string Removed, bool Rtl = false)
+public sealed record TicketStrings(string Table, string Edited, string New, string Removed, bool Rtl = false, string Reprint = "REPRINT")
 {
     public static TicketStrings For(string? lang) => (lang ?? "").Trim().ToLowerInvariant() switch
     {
-        "ar" => new("طاولة", "تم تعديل الفاتورة", "جديد", "حُذف", true),
-        "fa" => new("میز", "فاکتور ویرایش شد", "جدید", "حذف شد", true),
-        "ur" => new("میز", "انوائس میں ترمیم", "نیا", "ہٹا دیا", true),
-        "tr" => new("Masa", "FATURA DÜZENLENDİ", "YENİ", "KALDIRILDI"),
-        "hi" => new("टेबल", "बिल संपादित", "नया", "हटाया"),
-        "de" => new("Tisch", "RECHNUNG GEÄNDERT", "NEU", "ENTFERNT"),
-        "es" => new("Mesa", "FACTURA EDITADA", "NUEVO", "ELIMINADO"),
-        "fr" => new("Table", "FACTURE MODIFIÉE", "NOUVEAU", "SUPPRIMÉ"),
-        "it" => new("Tavolo", "CONTO MODIFICATO", "NUOVO", "RIMOSSO"),
-        "ja" => new("テーブル", "伝票変更", "新規", "削除"),
-        "pt" => new("Mesa", "FATURA EDITADA", "NOVO", "REMOVIDO"),
-        "ru" => new("Стол", "СЧЁТ ИЗМЕНЁН", "НОВОЕ", "УДАЛЕНО"),
-        "zh" => new("桌", "账单已修改", "新增", "已删除"),
+        "ar" => new("طاولة", "تم تعديل الفاتورة", "جديد", "حُذف", true, Reprint: "إعادة طباعة"),
+        "fa" => new("میز", "فاکتور ویرایش شد", "جدید", "حذف شد", true, Reprint: "چاپ مجدد"),
+        "ur" => new("میز", "انوائس میں ترمیم", "نیا", "ہٹا دیا", true, Reprint: "دوبارہ پرنٹ"),
+        "tr" => new("Masa", "FATURA DÜZENLENDİ", "YENİ", "KALDIRILDI", Reprint: "TEKRAR BASKI"),
+        "hi" => new("टेबल", "बिल संपादित", "नया", "हटाया", Reprint: "दोबारा प्रिंट"),
+        "de" => new("Tisch", "RECHNUNG GEÄNDERT", "NEU", "ENTFERNT", Reprint: "NACHDRUCK"),
+        "es" => new("Mesa", "FACTURA EDITADA", "NUEVO", "ELIMINADO", Reprint: "REIMPRESIÓN"),
+        "fr" => new("Table", "FACTURE MODIFIÉE", "NOUVEAU", "SUPPRIMÉ", Reprint: "RÉIMPRESSION"),
+        "it" => new("Tavolo", "CONTO MODIFICATO", "NUOVO", "RIMOSSO", Reprint: "RISTAMPA"),
+        "ja" => new("テーブル", "伝票変更", "新規", "削除", Reprint: "再印刷"),
+        "pt" => new("Mesa", "FATURA EDITADA", "NOVO", "REMOVIDO", Reprint: "REIMPRESSÃO"),
+        "ru" => new("Стол", "СЧЁТ ИЗМЕНЁН", "НОВОЕ", "УДАЛЕНО", Reprint: "ПОВТОРНАЯ ПЕЧАТЬ"),
+        "zh" => new("桌", "账单已修改", "新增", "已删除", Reprint: "重新打印"),
         _ => new("Table", "INVOICE EDITED", "NEW", "REMOVED"),
     };
 }
@@ -76,10 +76,10 @@ public static class KitchenTicket
         KitchenDesignDto? design = null, string? stationName = null,
         IReadOnlyDictionary<string, string>? nameOverrides = null,
         IReadOnlyDictionary<int, LineChange>? changes = null,
-        TicketStrings? strings = null) =>
+        TicketStrings? strings = null, bool reprint = false) =>
         Html(order.Number, order.PlacedAt, order.TableName, order.CustomerName, order.Notes,
             items.Select(i => new Line(i.Id, i.Quantity, i.Name, i.Notes)), paperWidth, design, stationName,
-            nameOverrides, changes, strings);
+            nameOverrides, changes, strings, reprint);
 
     /// <summary>The same ticket from plain values — what the partner designer previews with.</summary>
     public static string Html(string number, DateTime placedAt, string? tableName, string? customerName, string? notes,
@@ -87,7 +87,7 @@ public static class KitchenTicket
         KitchenDesignDto? design = null, string? stationName = null,
         IReadOnlyDictionary<string, string>? nameOverrides = null,
         IReadOnlyDictionary<int, LineChange>? changes = null,
-        TicketStrings? strings = null)
+        TicketStrings? strings = null, bool reprint = false)
     {
         var d = design ?? KitchenDesignDto.Default;
         strings ??= TicketStrings.For("");
@@ -100,6 +100,9 @@ public static class KitchenTicket
         var b = new StringBuilder();
         b.Append(CultureInfo.InvariantCulture,
             $"<div class=\"tk sep-{sep} num-{num}{(d.UpperCase ? " up" : "")}\" style=\"zoom:{zoom:0.##};width:{width:0}px\"{(strings.Rtl ? " dir=\"rtl\"" : "")}>");
+        // Asked for again by hand from the POS or the invoices page: the paper says so on
+        // top, so the kitchen does not cook it twice (Majed 2026-11-18).
+        if (reprint) b.Append($"<div class=\"ed rp\">↻ {Enc(strings.Reprint)}</div>");
         if (d.ShowStation && !string.IsNullOrWhiteSpace(stationName))
             b.Append($"<div class=\"st\">{Enc(stationName.Trim())}</div>");
         if (!string.IsNullOrWhiteSpace(d.Header))

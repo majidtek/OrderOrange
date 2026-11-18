@@ -1,0 +1,42 @@
+@inject ApiClient Api
+@inject OrderOrange.RestaurantWeb.Services.ReceiptPrinter Printer
+@inject LanguageService L
+@inject ISnackbar Snackbar
+
+@* One invoice's paper again, by hand: the customer's bill on the cashier printer, or the
+   kitchen / bar tickets on the stations that make its lines. Either comes out headed
+   REPRINT, so nobody takes it for a new order (Majed 2026-11-18). Paper only comes out of
+   the OrderOrange Partner app; in a browser the buttons say so instead of doing nothing. *@
+<span class="rp-btns" style="white-space: nowrap;">
+    <MudIconButton Icon="@Icons.Material.Filled.Receipt" Size="Size.Small" Color="Color.Primary"
+                   title="@L["rp.receipt"]" Disabled="_busy" OnClick="@(() => Go(kitchen: false))" />
+    <MudIconButton Icon="@Icons.Material.Filled.SoupKitchen" Size="Size.Small" Color="Color.Warning"
+                   title="@L["rp.kitchen"]" Disabled="_busy" OnClick="@(() => Go(kitchen: true))" />
+</span>
+
+@code {
+    /// <summary>The invoice (order) id.</summary>
+    [Parameter, EditorRequired] public int OrderId { get; set; }
+
+    private bool _busy;
+
+    private async Task Go(bool kitchen)
+    {
+        if (!(kitchen ? Printer.CanReprintKitchen : Printer.CanReprint))
+        {
+            Snackbar.Add(L["rp.appOnly"], Severity.Info);
+            return;
+        }
+        _busy = true;
+        try
+        {
+            var order = await Api.GetOrderAsync(OrderId);
+            if (order is null) { Snackbar.Add(L["common.wentWrong"], Severity.Error); return; }
+            var err = kitchen ? await Printer.ReprintKitchenAsync(order) : await Printer.ReprintAsync(order);
+            if (err is null) Snackbar.Add($"{order.Number} — {L["rp.done"]}", Severity.Success);
+            else Snackbar.Add(err, Severity.Error);
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _busy = false; }
+    }
+}

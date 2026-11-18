@@ -79,6 +79,8 @@
                     <MudTd Style="white-space: nowrap;">
                         @if (context.Status != "Cancelled")
                         {
+                            @* The bill or the kitchen tickets again, headed REPRINT (Majed 2026-11-18). *@
+                            <ReprintButtons OrderId="context.Id" />
                             @if (CanEdit)
                             {
                                 <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Primary"

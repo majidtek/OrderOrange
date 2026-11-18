@@ -25,6 +25,13 @@ public class ReceiptPrinter
     /// </summary>
     public event Func<OrderDto, Task<string?>>? Reprint;
 
+    /// <summary>The Partner app's handler for an order's kitchen / bar tickets again, headed REPRINT.</summary>
+    public event Func<OrderDto, Task<string?>>? ReprintKitchen;
+
+    /// <summary>True where the reprint buttons can do something: the Partner app with a version that answers.</summary>
+    public bool CanReprint => Reprint is not null;
+    public bool CanReprintKitchen => ReprintKitchen is not null;
+
     /// <summary>True in the Partner app, false in a browser, which cannot print.</summary>
     public bool CanPrint => Fire is not null || Reprint is not null;
 
@@ -32,4 +39,7 @@ public class ReceiptPrinter
 
     /// <summary>The bill for one order, now, on request. Null when printed; otherwise why not.</summary>
     public Task<string?> ReprintAsync(OrderDto order) => Reprint?.Invoke(order) ?? Task.FromResult<string?>(null);
+
+    /// <summary>The order's kitchen tickets, now, on request. Null when printed; otherwise why not.</summary>
+    public Task<string?> ReprintKitchenAsync(OrderDto order) => ReprintKitchen?.Invoke(order) ?? Task.FromResult<string?>(null);
 }

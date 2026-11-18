@@ -151,6 +151,7 @@
         State.Changed += OnSessionChanged;
         Printer.Fire += OnSettled;
         Printer.Reprint += OnReprint;
+        Printer.ReprintKitchen += OnReprintKitchen;
         Engine.Changed += OnEngineChanged;
         Nav.LocationChanged += OnNavigated;
         Updates.Changed += OnEngineChanged;
@@ -214,6 +215,18 @@
         catch (Exception ex) { TillLog.Write($"reprint threw: {ex.Message}"); return ex.Message; }
     }
 
+    /// <summary>An order's kitchen / bar tickets again, asked for from the POS or the invoices page.</summary>
+    private async Task<string?> OnReprintKitchen(OrderDto order)
+    {
+        try
+        {
+            var err = await Engine.ReprintTicketsAsync(order);
+            if (err is not null) TillLog.Write($"ticket reprint #{order.Number}: {err}");
+            return err;
+        }
+        catch (Exception ex) { TillLog.Write($"ticket reprint threw: {ex.Message}"); return ex.Message; }
+    }
+
     /// <summary>
     /// An invoice the portal settled: the bill first, at once, when the store prints direct -
     /// the customer is standing there - and then the kitchen ticket (the poll used to bring
@@ -244,6 +257,7 @@
         State.Changed -= OnSessionChanged;
         Printer.Fire -= OnSettled;
         Printer.Reprint -= OnReprint;
+        Printer.ReprintKitchen -= OnReprintKitchen;
         Engine.Changed -= OnEngineChanged;
         Nav.LocationChanged -= OnNavigated;
         Updates.Changed -= OnEngineChanged;
