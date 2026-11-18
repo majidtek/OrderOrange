@@ -8764,6 +8764,24 @@ input[type="password"],
 
 .pos-tabs-list { display: flex; flex-direction: column; gap: 8px; }
 
+/* A busy evening has 30+ open bills: the list scrolls inside the dialog with a bar you
+   can SEE and drag, and the dialog never runs off the screen (Majed 2026-11-18: "no
+   scrollbar"). Same for the reprint list. */
+.pos-tabs-list, .pos-rp-list {
+    max-height: calc(100vh - 230px);
+    max-height: calc(100dvh - 230px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 6px;
+    scrollbar-width: auto;
+    scrollbar-color: #e0a36b #f6ece2;
+}
+.pos-tabs-list::-webkit-scrollbar, .pos-rp-list::-webkit-scrollbar { display: block; width: 12px; }
+.pos-tabs-list::-webkit-scrollbar-track, .pos-rp-list::-webkit-scrollbar-track { background: #f6ece2; border-radius: 999px; }
+.pos-tabs-list::-webkit-scrollbar-thumb, .pos-rp-list::-webkit-scrollbar-thumb {
+    background: #e0a36b; border-radius: 999px; border: 2px solid #f6ece2; min-height: 40px;
+}
+
 .pos-tab-row {
     display: flex;
     align-items: center;
@@ -8891,14 +8909,14 @@ input[type="password"],
 
 /* Same cure for every POS scroll area — in RTL their bars sat on the LEFT edge,
    flickering against the content. Scrolling still works everywhere. */
-.pos-grid, .pos-cats, .pos-tp-grid, .pos-tabs-list,
+.pos-grid, .pos-cats, .pos-tp-grid,
 .co-items, .oo-picker-list {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
 .pos-grid::-webkit-scrollbar, .pos-cats::-webkit-scrollbar,
-.pos-tp-grid::-webkit-scrollbar, .pos-tabs-list::-webkit-scrollbar,
+.pos-tp-grid::-webkit-scrollbar,
 .co-items::-webkit-scrollbar, .oo-picker-list::-webkit-scrollbar {
     display: none;
 }
