@@ -26,14 +26,14 @@ public class RegistrationThrottleTests : IClassFixture<ApiFactory>
 
         // Two go through…
         (await client.PostAsJsonAsync("api/auth/register",
-            new RegisterRequest("Cap One", "cap.one@test.com", "", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
+            new RegisterRequest("Cap One", "cap.one@test.com", "+968 9100 0001", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
         (await client.PostAsJsonAsync("api/auth/register",
-            new RegisterRequest("Cap Two", "cap.two@test.com", "", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
+            new RegisterRequest("Cap Two", "cap.two@test.com", "+968 9100 0002", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
 
         // …the third is refused, and so is a PARTNER application from the same address —
         // the cap counts accounts, not endpoints, or a script would just rotate routes.
         var third = await client.PostAsJsonAsync("api/auth/register",
-            new RegisterRequest("Cap Three", "cap.three@test.com", "", "secret1", FormToken.Create()));
+            new RegisterRequest("Cap Three", "cap.three@test.com", "+968 9100 0003", "secret1", FormToken.Create()));
         Assert.Equal((HttpStatusCode)429, third.StatusCode);
 
         var partner = await client.PostAsJsonAsync("api/auth/register-partner",
@@ -48,7 +48,7 @@ public class RegistrationThrottleTests : IClassFixture<ApiFactory>
         var client = factory.CreateClient();
 
         (await client.PostAsJsonAsync("api/auth/register",
-            new RegisterRequest("Only One", "only.one@test.com", "", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
+            new RegisterRequest("Only One", "only.one@test.com", "+968 9100 0004", "secret1", FormToken.Create()))).EnsureSuccessStatusCode();
 
         // The cap is used up — but signing in to EXISTING accounts still works freely.
         for (var i = 0; i < 5; i++)

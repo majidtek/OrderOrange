@@ -435,6 +435,10 @@ public class AuthController(
         var email = req.Email.Trim().ToLower();
         if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(email))
             return BadRequest(new { code = "auth.missing", message = "Name and username are required." });
+        // The sign-in name must be typeable on a till: a username or a real email, never
+        // a phrase with a space (Majed 2026-11-17). One rule for every door — SignInName.
+        if (!SignInName.IsValid(email))
+            return BadRequest(new { code = SignInName.RuleCode, message = "Username: 3-40 letters, digits, dots or dashes." });
         // The shop must be able to ring the customer (Majed 2026-10-29).
         if ((req.Phone ?? "").Count(char.IsDigit) < 6)
             return BadRequest(new { code = "auth.needPhone", message = "A phone number is required." });
@@ -493,6 +497,10 @@ public class AuthController(
         var email = req.Email.Trim().ToLower();
         if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(email))
             return BadRequest(new { message = "Name and username are required." });
+        // The sign-in name must be typeable on a till: a username or a real email, never
+        // a phrase with a space (Majed 2026-11-17). One rule for every door — SignInName.
+        if (!SignInName.IsValid(email))
+            return BadRequest(new { code = SignInName.RuleCode, message = "Username: 3-40 letters, digits, dots or dashes." });
         if (string.IsNullOrWhiteSpace(req.Phone))
             return BadRequest(new { message = "A phone number is required — dispatch needs to reach you." });
         if (req.Password.Length < 6)
@@ -532,6 +540,10 @@ public class AuthController(
         var email = req.Email.Trim().ToLower();
         if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(email))
             return BadRequest(new { message = "Name and username are required." });
+        // The sign-in name must be typeable on a till: a username or a real email, never
+        // a phrase with a space (Majed 2026-11-17). One rule for every door — SignInName.
+        if (!SignInName.IsValid(email))
+            return BadRequest(new { code = SignInName.RuleCode, message = "Username: 3-40 letters, digits, dots or dashes." });
         if (string.IsNullOrWhiteSpace(req.RestaurantName))
             return BadRequest(new { message = "The store name is required." });
         if ((req.Phone ?? "").Count(char.IsDigit) < 6)
@@ -637,11 +649,9 @@ public class AuthController(
         if (!string.IsNullOrWhiteSpace(req.Email))
         {
             var email = req.Email.Trim().ToLowerInvariant();
-            // Same door policy as team members: a plain typeable USERNAME (owner1,
-            // kitchen.ali) is as welcome as a full email address.
-            var validUsername = System.Text.RegularExpressions.Regex.IsMatch(email, @"^[a-z0-9][a-z0-9._-]{2,39}$");
-            var validEmail = email.Contains('@') && email.Length is >= 5 and <= 120;
-            if (!validUsername && !validEmail)
+            // Same door policy as team members and registration: a plain typeable USERNAME
+            // (owner1, kitchen.ali) is as welcome as a full email address — see SignInName.
+            if (!SignInName.IsValid(email))
                 return BadRequest(new { code = "auth.badEmail", message = "Enter a valid email or username." });
             if (await db.Users.AnyAsync(u => u.Id != user.Id && u.Email == email))
                 return BadRequest(new { code = "auth.emailTaken", message = "That email already signs in to another account." });

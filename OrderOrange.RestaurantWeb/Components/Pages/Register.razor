@@ -228,6 +228,14 @@
                : _password.Length < 6 ? L["login.pwTooShort"]
                : null;
         if (_error is not null) return;
+        // The sign-in name has to be typeable on a till — a username or a real email, never
+        // a phrase with a space. A DIALOG, not the inline strip: the owner is staring at the
+        // button they just pressed (Majed 2026-11-17: "show error in dialog").
+        if (!SignInName.IsValid(_username))
+        {
+            await Dialogs.ShowMessageBox(L["common.wentWrong"], L["tm.usernameRule"], yesText: L["common.close"]);
+            return;
+        }
         if (await CreateAccountAsync()) await EnterAsync();
     }
 

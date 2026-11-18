@@ -222,11 +222,11 @@ public class TeamController(AppDbContext db) : ApiControllerBase
         var email = (req.Email ?? "").Trim().ToLowerInvariant();
         if (name.Length < 2) return BadRequest(new { message = "The member needs a name." });
         // The sign-in name is a USERNAME (cashier1, kitchen.ali) — plain and typeable
-        // on a till. A full email is accepted too, for whoever prefers one.
-        var validUsername = System.Text.RegularExpressions.Regex.IsMatch(email, @"^[a-z0-9][a-z0-9._-]{2,39}$");
-        var validEmail = email.Contains('@') && email.Length is >= 5 and <= 120;
-        if (!validUsername && !validEmail)
-            return BadRequest(new { code = "tm.usernameRule", message = "Username: 3-40 letters, digits, dots or dashes." });
+        // on a till. A full email is accepted too, for whoever prefers one. The rule
+        // itself lives in SignInName, so registration cannot drift away from it.
+        var validEmail = email.Contains('@');
+        if (!SignInName.IsValid(email))
+            return BadRequest(new { code = SignInName.RuleCode, message = "Username: 3-40 letters, digits, dots or dashes." });
         if (await db.StoreMembers.CountAsync(m => m.RestaurantId == CurrentRestaurantId) >= 50)
             return BadRequest(new { message = "This store already has the maximum team size." });
 
