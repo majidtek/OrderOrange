@@ -3848,6 +3848,7 @@
     "papp.android":  "Download for Android",
     "papp.windows":  "Download for Windows",
     "papp.reqs":  "Android 7 or later: open the APK (allow installs from this source). Windows 10 or later: unzip and run OrderOrange.PartnerApp.exe. Sign in with your partner account, then add your printers in Settings → Printers.",
+    "papp.stores":  "Coming soon on the App Store and Google Play.",
     "papp.printers":  "Printers",
     "papp.printersSub":  "The printers this device drives: the terminal's own printer, Bluetooth, Wi-Fi and Windows printers — kitchen/bar tickets and receipts print by themselves.",
     "papp.open":  "Open printers",

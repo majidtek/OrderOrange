@@ -3848,6 +3848,7 @@
     "papp.android":  "Scarica per Android",
     "papp.windows":  "Scarica per Windows",
     "papp.reqs":  "Android 7 o successivo: apri l'APK (consenti l'installazione da questa origine). Windows 10 o successivo: estrai e avvia OrderOrange.PartnerApp.exe. Accedi con l'account partner, poi aggiungi le stampanti in Impostazioni → Stampanti.",
+    "papp.stores":  "Presto su App Store e Google Play.",
     "papp.printers":  "Stampanti",
     "papp.printersSub":  "Le stampanti di questo dispositivo: quella del terminale, Bluetooth, Wi-Fi e stampanti Windows; comande e scontrini si stampano da soli.",
     "papp.open":  "Apri stampanti",

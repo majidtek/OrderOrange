@@ -3848,6 +3848,7 @@
     "papp.android":  "Android के लिए डाउनलोड",
     "papp.windows":  "Windows के लिए डाउनलोड",
     "papp.reqs":  "Android 7 या नया: APK खोलें (इस स्रोत से इंस्टॉल की अनुमति दें)। Windows 10 या नया: zip खोलें और OrderOrange.PartnerApp.exe चलाएँ। पार्टनर खाते से साइन इन करें, फिर सेटिंग्स → प्रिंटर में प्रिंटर जोड़ें।",
+    "papp.stores":  "जल्द ही App Store और Google Play पर।",
     "papp.printers":  "प्रिंटर",
     "papp.printersSub":  "इस डिवाइस के प्रिंटर: टर्मिनल का अपना प्रिंटर, ब्लूटूथ, वाई-फाई और Windows प्रिंटर — किचन/बार टिकट और रसीदें अपने आप छपती हैं।",
     "papp.open":  "प्रिंटर खोलें",

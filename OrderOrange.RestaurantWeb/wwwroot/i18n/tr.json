@@ -3848,6 +3848,7 @@
     "papp.android":  "Android için indir",
     "papp.windows":  "Windows için indir",
     "papp.reqs":  "Android 7 veya üzeri: APK'yı açın (bu kaynaktan yüklemeye izin verin). Windows 10 veya üzeri: zip'i açın ve OrderOrange.PartnerApp.exe'yi çalıştırın. İş ortağı hesabınızla giriş yapın, sonra Ayarlar → Yazıcılar'dan yazıcı ekleyin.",
+    "papp.stores":  "Yakında App Store ve Google Play'de.",
     "papp.printers":  "Yazıcılar",
     "papp.printersSub":  "Bu cihazın yazıcıları: terminalin kendi yazıcısı, Bluetooth, Wi-Fi ve Windows yazıcıları — mutfak/bar fişleri ve adisyonlar kendiliğinden basılır.",
     "papp.open":  "Yazıcıları aç",

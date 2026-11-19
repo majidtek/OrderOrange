@@ -3848,6 +3848,7 @@
     "papp.android":  "Скачать для Android",
     "papp.windows":  "Скачать для Windows",
     "papp.reqs":  "Android 7 или новее: откройте APK (разрешите установку из этого источника). Windows 10 или новее: распакуйте и запустите OrderOrange.PartnerApp.exe. Войдите с партнёрским аккаунтом и добавьте принтеры в Настройки → Принтеры.",
+    "papp.stores":  "Скоро в App Store и Google Play.",
     "papp.printers":  "Принтеры",
     "papp.printersSub":  "Принтеры этого устройства: встроенный, Bluetooth, Wi-Fi и принтеры Windows — тикеты и чеки печатаются сами.",
     "papp.open":  "Открыть принтеры",

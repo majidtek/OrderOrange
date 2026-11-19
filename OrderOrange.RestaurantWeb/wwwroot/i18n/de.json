@@ -3848,6 +3848,7 @@
     "papp.android":  "Für Android herunterladen",
     "papp.windows":  "Für Windows herunterladen",
     "papp.reqs":  "Android 7 oder neuer: APK öffnen (Installation aus dieser Quelle erlauben). Windows 10 oder neuer: entpacken und OrderOrange.PartnerApp.exe starten. Mit dem Partnerkonto anmelden, dann unter Einstellungen → Drucker die Drucker hinzufügen.",
+    "papp.stores":  "Bald im App Store und bei Google Play.",
     "papp.printers":  "Drucker",
     "papp.printersSub":  "Die Drucker dieses Geräts: der eingebaute Drucker, Bluetooth-, WLAN- und Windows-Drucker — Küchen-/Barbons und Belege drucken von selbst.",
     "papp.open":  "Drucker öffnen",
