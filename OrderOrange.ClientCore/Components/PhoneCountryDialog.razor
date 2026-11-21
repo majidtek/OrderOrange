@@ -15,7 +15,7 @@
                 {
                     var country = option;
                     <button type="button" class="@(country.Code == Current ? "on" : "")" @onclick="@(() => Dialog.Close(DialogResult.Ok(country)))">
-                        <img class="pf-flag" src="https://flagcdn.com/w40/@(country.Code).png" alt="" />
+                        <img class="pf-flag" loading="lazy" src="https://flagcdn.com/w40/@(country.Code).png" alt="" />
                         <b>@country.Name</b>
                         <i>@country.Dial</i>
                     </button>

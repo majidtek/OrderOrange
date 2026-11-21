@@ -69,6 +69,44 @@ public static class StoreRegions
         new("US", "🇺🇸", "United States", "United States", "USD", ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles"]),
         new("CA", "🇨🇦", "Canada", "Canada", "CAD", ["America/Toronto", "America/Vancouver"]),
         new("AU", "🇦🇺", "Australia", "Australia", "AUD", ["Australia/Sydney", "Australia/Melbourne", "Australia/Perth"]),
+        // 2026-11-21: Latin America and more of the world, after a restaurant in Bolivia signed up.
+        new("BO", "🇧🇴", "Bolivia", "Bolivia", "BOB", ["America/La_Paz"]),
+        new("PE", "🇵🇪", "Peru", "Perú", "PEN", ["America/Lima"]),
+        new("CL", "🇨🇱", "Chile", "Chile", "CLP", ["America/Santiago"]),
+        new("AR", "🇦🇷", "Argentina", "Argentina", "ARS", ["America/Argentina/Buenos_Aires", "America/Buenos_Aires"]),
+        new("BR", "🇧🇷", "Brazil", "Brasil", "BRL", ["America/Sao_Paulo", "America/Manaus", "America/Bahia", "America/Fortaleza", "America/Recife", "America/Belem"]),
+        new("CO", "🇨🇴", "Colombia", "Colombia", "COP", ["America/Bogota"]),
+        new("EC", "🇪🇨", "Ecuador", "Ecuador", "USD", ["America/Guayaquil"]),
+        new("PY", "🇵🇾", "Paraguay", "Paraguay", "PYG", ["America/Asuncion"]),
+        new("UY", "🇺🇾", "Uruguay", "Uruguay", "UYU", ["America/Montevideo"]),
+        new("VE", "🇻🇪", "Venezuela", "Venezuela", "VES", ["America/Caracas"]),
+        new("MX", "🇲🇽", "Mexico", "México", "MXN", ["America/Mexico_City", "America/Monterrey", "America/Tijuana", "America/Cancun"]),
+        new("GT", "🇬🇹", "Guatemala", "Guatemala", "GTQ", ["America/Guatemala"]),
+        new("CR", "🇨🇷", "Costa Rica", "Costa Rica", "CRC", ["America/Costa_Rica"]),
+        new("PA", "🇵🇦", "Panama", "Panamá", "PAB", ["America/Panama"]),
+        new("DO", "🇩🇴", "Dominican Republic", "República Dominicana", "DOP", ["America/Santo_Domingo"]),
+        new("ZA", "🇿🇦", "South Africa", "South Africa", "ZAR", ["Africa/Johannesburg"]),
+        new("NG", "🇳🇬", "Nigeria", "Nigeria", "NGN", ["Africa/Lagos"]),
+        new("KE", "🇰🇪", "Kenya", "Kenya", "KES", ["Africa/Nairobi"]),
+        new("ET", "🇪🇹", "Ethiopia", "ኢትዮጵያ", "ETB", ["Africa/Addis_Ababa"]),
+        new("PS", "🇵🇸", "Palestine", "فلسطين", "ILS", ["Asia/Gaza", "Asia/Hebron"]),
+        new("LK", "🇱🇰", "Sri Lanka", "ශ්‍රී ලංකාව", "LKR", ["Asia/Colombo"]),
+        new("NP", "🇳🇵", "Nepal", "नेपाल", "NPR", ["Asia/Kathmandu", "Asia/Katmandu"]),
+        new("TH", "🇹🇭", "Thailand", "ประเทศไทย", "THB", ["Asia/Bangkok"]),
+        new("VN", "🇻🇳", "Vietnam", "Việt Nam", "VND", ["Asia/Ho_Chi_Minh", "Asia/Saigon"]),
+        new("SG", "🇸🇬", "Singapore", "Singapore", "SGD", ["Asia/Singapore"]),
+        new("KR", "🇰🇷", "South Korea", "대한민국", "KRW", ["Asia/Seoul"]),
+        new("NZ", "🇳🇿", "New Zealand", "New Zealand", "NZD", ["Pacific/Auckland"]),
+        new("SE", "🇸🇪", "Sweden", "Sverige", "SEK", ["Europe/Stockholm"]),
+        new("NO", "🇳🇴", "Norway", "Norge", "NOK", ["Europe/Oslo"]),
+        new("DK", "🇩🇰", "Denmark", "Danmark", "DKK", ["Europe/Copenhagen"]),
+        new("CH", "🇨🇭", "Switzerland", "Schweiz", "CHF", ["Europe/Zurich"]),
+        new("AT", "🇦🇹", "Austria", "Österreich", "EUR", ["Europe/Vienna"]),
+        new("BE", "🇧🇪", "Belgium", "België", "EUR", ["Europe/Brussels"]),
+        new("IE", "🇮🇪", "Ireland", "Ireland", "EUR", ["Europe/Dublin"]),
+        new("PL", "🇵🇱", "Poland", "Polska", "PLN", ["Europe/Warsaw"]),
+        new("GR", "🇬🇷", "Greece", "Ελλάδα", "EUR", ["Europe/Athens"]),
+        new("UA", "🇺🇦", "Ukraine", "Україна", "UAH", ["Europe/Kyiv", "Europe/Kiev"]),
         new(Other, "🌍", "Other country", "", "", []),
     ];
 
@@ -104,13 +142,13 @@ public record TimeZoneOptionDto(string Id, string Label, int OffsetMinutes);
 public static class StoreClock
 {
     /// <summary>Countries that read the clock as 2:05 PM rather than 14:05.</summary>
-    private static readonly HashSet<string> TwelveHour = new(StringComparer.OrdinalIgnoreCase) { "US", "CA", "AU", "IN", "PK", "BD", "PH", "MY", "EG", "SA" };
+    private static readonly HashSet<string> TwelveHour = new(StringComparer.OrdinalIgnoreCase) { "US", "CA", "AU", "IN", "PK", "BD", "PH", "MY", "EG", "SA", "CO", "MX", "NZ", "KR", "LK", "NP" };
 
     /// <summary>The date order a country usually writes.</summary>
     public static string DefaultDateFormat(string? country) => country?.ToUpperInvariant() switch
     {
         "US" or "PH" => "mdy",
-        "CN" or "JP" or "IR" => "ymd",
+        "CN" or "JP" or "IR" or "KR" or "SE" => "ymd",
         _ => "dmy",
     };
 
