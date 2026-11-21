@@ -979,6 +979,8 @@
     "common.uploadFail":  "अपलोड नहीं हो सका।",
     "common.wentWrong":  "कुछ गलत हुआ।",
     "common.photoTooLarge":  "फोटो बहुत बड़ी है।",
+    "common.photoBad":  "यह तस्वीर नहीं खुल सकी। कृपया JPG या PNG फ़ोटो चुनें।",
+    "common.photoShrinking":  "फ़ोटो को छोटा किया जा रहा है…",
     "common.signinFail":  "साइन इन विफल।",
     "common.orderFail":  "ऑर्डर नहीं दिया जा सका।",
     "common.cancelFail":  "रद्द नहीं हो सका।",

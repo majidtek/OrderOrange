@@ -979,6 +979,8 @@
     "common.uploadFail":  "アップロードできませんでした。",
     "common.wentWrong":  "問題が発生しました。",
     "common.photoTooLarge":  "写真が大きすぎます。",
+    "common.photoBad":  "この画像を開けませんでした。JPG または PNG の写真を選んでください。",
+    "common.photoShrinking":  "写真を圧縮しています…",
     "common.signinFail":  "サインインに失敗しました。",
     "common.orderFail":  "注文できませんでした。",
     "common.cancelFail":  "キャンセルできませんでした。",

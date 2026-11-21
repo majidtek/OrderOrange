@@ -979,6 +979,8 @@
     "common.uploadFail":  "Не удалось загрузить.",
     "common.wentWrong":  "Что-то пошло не так.",
     "common.photoTooLarge":  "Фото слишком большое.",
+    "common.photoBad":  "Не удалось открыть это изображение. Выберите фото в формате JPG или PNG.",
+    "common.photoShrinking":  "Сжимаем фото…",
     "common.signinFail":  "Не удалось войти.",
     "common.orderFail":  "Не удалось оформить заказ.",
     "common.cancelFail":  "Не удалось отменить.",

@@ -979,6 +979,8 @@
     "common.uploadFail":  "بارگذاری نشد.",
     "common.wentWrong":  "مشکلی پیش آمد.",
     "common.photoTooLarge":  "عکس بیش از حد بزرگ است.",
+    "common.photoBad":  "این تصویر باز نشد. لطفاً یک عکس JPG یا PNG انتخاب کنید.",
+    "common.photoShrinking":  "در حال فشرده‌سازی عکس…",
     "common.signinFail":  "ورود ناموفق بود.",
     "common.orderFail":  "سفارش ثبت نشد.",
     "common.cancelFail":  "لغو نشد.",

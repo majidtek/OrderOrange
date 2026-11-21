@@ -979,6 +979,8 @@
     "common.uploadFail":  "Não foi possível carregar.",
     "common.wentWrong":  "Algo correu mal.",
     "common.photoTooLarge":  "A foto é demasiado grande.",
+    "common.photoBad":  "Não foi possível abrir esta imagem. Escolha uma foto JPG ou PNG.",
+    "common.photoShrinking":  "Comprimindo a foto…",
     "common.signinFail":  "Falha ao iniciar sessão.",
     "common.orderFail":  "Não foi possível efetuar o pedido.",
     "common.cancelFail":  "Não foi possível cancelar.",

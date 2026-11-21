@@ -50,7 +50,9 @@ function mfArmCancel(input, resolve) {
         // the page taking focus is ordinary life and must not cancel the pick.
         if (e.target !== window && e.target !== document) return;
         // The chosen file arrives a beat AFTER focus returns — give it that beat.
-        setTimeout(() => { if (!input.files || !input.files.length) finish(null); }, 600);
+        // A generous beat: a big photo, or one fetched from the cloud, can land well after
+        // focus returns, and at 600 ms it was thrown away as "cancelled" (2026-11-21).
+        setTimeout(() => { if (!input.files || !input.files.length) finish(null); }, 2500);
     };
     const cleanup = () => {
         input.removeEventListener('cancel', onCancel);
@@ -109,6 +111,75 @@ window.mfImage = {
                 img.src = URL.createObjectURL(file);
             };
             input.click();
+        });
+    },
+
+    // Product photos, in TWO steps so the page can say what is happening between them
+    // (Majed 2026-11-21: "compress image and show progress"). choose() settles the moment a
+    // file is picked, with its name and size; shrink() then makes it small. An original of
+    // ANY size is welcome: it is shrunk here, so its megabytes never leave the device. The
+    // old 5 MB refusal turned away ordinary phone photos.
+    _file: null,
+    choose(fromCamera) {
+        return new Promise(settle => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            if (fromCamera) input.capture = 'environment';
+            const resolve = mfArmCancel(input, settle);
+            input.onchange = () => {
+                const file = input.files && input.files[0];
+                if (!file) return resolve(null);
+                window.mfImage._file = file;
+                resolve(JSON.stringify({ name: file.name || '', size: file.size || 0 }));
+            };
+            input.click();
+        });
+    },
+
+    // Answers the parked data URL's {id,size}, 'too-big' when even the smallest try is over
+    // the limit, or 'bad' for a file the browser cannot open as a picture.
+    shrink(limitChars, maxPx) {
+        return new Promise(resolve => {
+            const file = window.mfImage._file;
+            window.mfImage._file = null;
+            if (!file) return resolve('bad');
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(img.src);
+                // One frame first, so the "compressing" line is painted before the canvas work.
+                setTimeout(() => {
+                    try {
+                        const limit = limitChars || 680000;
+                        let max = maxPx > 0 ? maxPx : 1024, quality = 0.85, data = null;
+                        for (let i = 0; i < 8; i++) {
+                            let w = img.width, h = img.height;
+                            if (Math.max(w, h) > max) {
+                                const s = max / Math.max(w, h);
+                                w = Math.round(w * s);
+                                h = Math.round(h * s);
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            // A see-through PNG would turn black as a JPEG: lay it on white.
+                            ctx.fillStyle = '#fff';
+                            ctx.fillRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            data = canvas.toDataURL('image/jpeg', quality);
+                            if (data.length <= limit) break;
+                            max = Math.round(max * 0.8);
+                            quality = Math.max(0.55, quality - 0.07);
+                        }
+                        if (!data || data.length < 100) return resolve('bad');
+                        if (data.length > limit) return resolve('too-big');
+                        resolve(JSON.stringify(window.mfBlob.put(data)));
+                    } catch { resolve('bad'); }
+                }, 60);
+            };
+            img.onerror = () => { try { URL.revokeObjectURL(img.src); } catch { } resolve('bad'); };
+            img.src = URL.createObjectURL(file);
         });
     },
 

@@ -979,6 +979,8 @@
     "common.uploadFail":  "Upload fehlgeschlagen.",
     "common.wentWrong":  "Etwas ist schiefgelaufen.",
     "common.photoTooLarge":  "Das Foto ist zu groß.",
+    "common.photoBad":  "Dieses Bild konnte nicht geöffnet werden. Bitte wähle ein JPG- oder PNG-Foto.",
+    "common.photoShrinking":  "Foto wird komprimiert…",
     "common.signinFail":  "Anmeldung fehlgeschlagen.",
     "common.orderFail":  "Die Bestellung konnte nicht aufgegeben werden.",
     "common.cancelFail":  "Stornieren fehlgeschlagen.",

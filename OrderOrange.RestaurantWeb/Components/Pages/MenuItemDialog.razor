@@ -7,7 +7,18 @@
     <DialogContent>
         @* ---------- Product photos: big preview = the MAIN photo customers see first ---------- *@
         <input type="file" id="dish-photo-input" accept="image/png,image/jpeg,image/webp" hidden />
-        @if (_photoPct >= 0)
+        @if (_shrinking)
+        {
+            @* Step one: the picture is made small on this device before it travels. *@
+            <div class="qc-upload mb-2">
+                <span class="ic"><MudIcon Icon="@Icons.Material.Filled.Compress" Style="width:17px;height:17px;" /></span>
+                <span class="meta">
+                    <small>@L["common.photoShrinking"]</small>
+                    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Size="Size.Small" Rounded="true" />
+                </span>
+            </div>
+        }
+        else if (_photoPct >= 0)
         {
             <div class="qc-upload mb-2">
                 <span class="ic"><MudIcon Icon="@Icons.Material.Filled.CloudUpload" Style="width:17px;height:17px;" /></span>
@@ -50,6 +61,11 @@
                 </MudButton>
             }
         </div>
+        @if (_photoNote is not null)
+        {
+            @* What the compression did: "5.2 MB → 180 KB". Numbers only, so it needs no words. *@
+            <MudText Typo="Typo.caption" Color="Color.Success" Class="d-block mb-1 mf-ltr" Style="font-weight: 700;">@_photoNote</MudText>
+        }
         @if (_photos.Count > 1)
         {
             <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-1">@L["partner.mainHint"]</MudText>
@@ -280,25 +296,60 @@
         _uploadingPhoto = true;
         try
         {
-            // Compressed on-device: longest edge 1024 px, at most half a megabyte, then pulled in slices.
-            var meta = await JS.InvokeAsync<string?>("mfImage.pick", false, 680000, 1024);
-            if (string.IsNullOrEmpty(meta)) return;
-            if (meta == "huge") { _error = L["common.photoOver5"]; return; }
-            if (meta == "too-big") { _error = L["common.photoTooLarge"]; return; }
+            // Compressed on-device: longest edge 1024 px, at most half a megabyte, then pulled in
+            // slices. An original of ANY size is welcome — a phone photo is often 8 MB, and it
+            // used to be refused with a message at the bottom of this long dialog, where nobody
+            // saw it (2026-11-21: "I uploaded an image but it is always replaced by an emoji").
+            _photoNote = null;
+            var chosen = await JS.InvokeAsync<string?>("mfImage.choose", false);
+            if (string.IsNullOrEmpty(chosen)) return;   // the file dialog was cancelled
+            var originalBytes = System.Text.Json.JsonDocument.Parse(chosen).RootElement.GetProperty("size").GetInt64();
+
+            // Step one, said out loud: compressing (Majed 2026-11-21: "compress image and show progress").
+            _shrinking = true;
+            StateHasChanged();
+            await Task.Delay(40);
+            var meta = await JS.InvokeAsync<string?>("mfImage.shrink", 680000, 1024);
+            _shrinking = false;
+            if (string.IsNullOrEmpty(meta) || meta == "bad") { await PhotoProblem(L["common.photoBad"]); return; }
+            if (meta == "too-big") { await PhotoProblem(L["common.photoTooLarge"]); return; }
+
+            // Step two: the small picture comes across, with its percentage.
             _photoPct = 0;
+            StateHasChanged();
             var parked = System.Text.Json.JsonDocument.Parse(meta);
-            var data = await PullChunks(parked.RootElement.GetProperty("id").GetString()!,
-                                        parked.RootElement.GetProperty("size").GetInt32());
-            if (string.IsNullOrEmpty(data)) return;
+            var size = parked.RootElement.GetProperty("size").GetInt32();
+            var data = await PullChunks(parked.RootElement.GetProperty("id").GetString()!, size);
+            if (string.IsNullOrEmpty(data)) { await PhotoProblem(L["common.photoBad"]); return; }
+            // A data URL is base64: three bytes ride in every four characters.
+            _photoNote = $"📉 {Bytes(originalBytes)} → {Bytes(size * 3L / 4)}";
             _photos.Add(data);
             _mainIndex = _photos.Count == 1 ? 0 : _mainIndex;
         }
         finally
         {
             _uploadingPhoto = false;
+            _shrinking = false;
             _photoPct = -1;
             StateHasChanged();
         }
+    }
+
+    private bool _shrinking;
+    private string? _photoNote;
+
+    private static string Bytes(long bytes) => bytes >= 1048576
+        ? (bytes / 1048576d).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " MB"
+        : Math.Max(1, bytes / 1024) + " KB";
+
+    /// <summary>A photo that could not be added says so in a box on top, never out of sight.</summary>
+    private async Task PhotoProblem(string message)
+    {
+        _uploadingPhoto = false;
+        _shrinking = false;
+        _photoPct = -1;
+        StateHasChanged();
+        await Dialogs.ShowMessageBox(L["common.wentWrong"], message, yesText: L["common.close"]);
     }
 
     /// <summary>Exactly one main photo — picking one moves it to the FRONT of the list.</summary>
@@ -352,8 +403,14 @@
         _allWeek = _days.Count is 0 or 7;
 
         var photos = await Api.GetMyDishPhotosAsync(Existing.Id) ?? [];
-        // Items saved before the gallery existed carry only the single cached photo.
-        if (photos.Count == 0 && Existing.Photo is not null) photos = [new DishPhotoDto(0, Existing.Photo, true)];
+        // A product whose only photo is the single cached one (saved before the gallery, or
+        // put there by the team) must still open WITH it: an empty gallery here would be sent
+        // back on Save and wipe that photo. The list no longer carries photos, so ask for it.
+        if (photos.Count == 0)
+        {
+            var only = Existing.Photo ?? (await Api.GetMyDishMainPhotoAsync(Existing.Id))?.Photo;
+            if (!string.IsNullOrEmpty(only)) photos = [new DishPhotoDto(0, only, true)];
+        }
         _photos.AddRange(photos.Select(p => p.Data));
         _mainIndex = Math.Max(0, photos.FindIndex(p => p.IsMain));
     }
@@ -380,7 +437,12 @@
             var (ok, error) = Existing is null
                 ? await Api.CreateMenuItemAsync(request)
                 : await Api.UpdateMenuItemAsync(Existing.Id, request);
-            if (!ok) { _error = error; return; }
+            if (!ok)
+            {
+                _error = error;
+                await Dialogs.ShowMessageBox(L["common.wentWrong"], error ?? L["common.saveFail"], yesText: L["common.close"]);
+                return;
+            }
             // A brand-new product goes to the admin queue; an edit is live immediately.
             Dialog.Close(DialogResult.Ok(Existing is null ? "pending" : "saved"));
         }

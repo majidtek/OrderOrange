@@ -979,6 +979,8 @@
     "common.uploadFail":  "无法上传。",
     "common.wentWrong":  "出了点问题。",
     "common.photoTooLarge":  "照片太大。",
+    "common.photoBad":  "无法打开这张图片。请选择 JPG 或 PNG 照片。",
+    "common.photoShrinking":  "正在压缩照片…",
     "common.signinFail":  "登录失败。",
     "common.orderFail":  "无法下单。",
     "common.cancelFail":  "无法取消。",

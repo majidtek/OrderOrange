@@ -979,6 +979,8 @@
     "common.uploadFail":  "Impossible d\u0027importer.",
     "common.wentWrong":  "Une erreur est survenue.",
     "common.photoTooLarge":  "La photo est trop volumineuse.",
+    "common.photoBad":  "Impossible d'ouvrir cette image. Veuillez choisir une photo JPG ou PNG.",
+    "common.photoShrinking":  "Compression de la photo…",
     "common.signinFail":  "Échec de la connexion.",
     "common.orderFail":  "La commande n\u0027a pas pu être passée.",
     "common.cancelFail":  "Impossible d\u0027annuler.",

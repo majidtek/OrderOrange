@@ -979,6 +979,8 @@
     "common.uploadFail":  "تعذّر الرفع.",
     "common.wentWrong":  "حدث خطأ ما.",
     "common.photoTooLarge":  "الصورة كبيرة جداً.",
+    "common.photoBad":  "تعذّر فتح هذه الصورة. اختر صورة بصيغة JPG أو PNG من فضلك.",
+    "common.photoShrinking":  "جارٍ ضغط الصورة…",
     "common.signinFail":  "فشل تسجيل الدخول.",
     "common.orderFail":  "تعذّر إتمام الطلب.",
     "common.cancelFail":  "تعذّر الإلغاء.",

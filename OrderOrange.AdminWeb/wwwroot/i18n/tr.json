@@ -979,6 +979,8 @@
     "common.uploadFail":  "Yüklenemedi.",
     "common.wentWrong":  "Bir şeyler ters gitti.",
     "common.photoTooLarge":  "Fotoğraf çok büyük.",
+    "common.photoBad":  "Bu resim açılamadı. Lütfen bir JPG veya PNG fotoğraf seçin.",
+    "common.photoShrinking":  "Fotoğraf sıkıştırılıyor…",
     "common.signinFail":  "Giriş başarısız.",
     "common.orderFail":  "Sipariş verilemedi.",
     "common.cancelFail":  "İptal edilemedi.",
