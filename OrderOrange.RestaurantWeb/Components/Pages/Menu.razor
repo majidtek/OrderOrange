@@ -139,6 +139,7 @@ else
                 var page = Math.Clamp(_itemPage, 0, pages - 1);
                 var shown = _search.Length > 0 ? visible
                     : visible.Skip(page * PageSize).Take(PageSize).ToList();
+                _shownIds = shown.Select(i => i.Id).ToList();
             }
             <div class="pmn-grid">
                 @foreach (var item in shown)
@@ -146,10 +147,13 @@ else
                     var dish = item;
                     <div class="pmn-dish @(dish.IsAvailable ? "" : "off")">
                         <div class="pmn-dish-ph">
-                            @* No pictures on the list — only the product being edited shows its photos. *@
-                            @if (false)
+                            @* The product's own small photo when it has one (a partner, 2026-11-21: "I
+                               uploaded an image but it is always replaced by an emoji" — the photo was
+                               saved, this list just never showed it). The emoji holds the place until the
+                               photo arrives, and stays for a product without one. *@
+                            @if (_thumbs.GetValueOrDefault(dish.Id) is { Length: > 0 } thumb)
                             {
-                                <img src="" alt="" />
+                                <img src="@thumb" alt="@dish.Name" loading="lazy" />
                             }
                             else
                             {
@@ -244,6 +248,30 @@ else
     // the photos of the ONE product being edited.
     private async Task Reload() => _menu = await Api.GetMyMenuOutlineAsync();
 
+    // ---------- Small photos for the products on view ----------
+    // Id → small photo (null = the product has none). Only the products on screen are asked
+    // for, in one request per batch — the same small pictures the POS tiles use.
+    private readonly Dictionary<int, string?> _thumbs = [];
+    private List<int> _shownIds = [];
+    private bool _thumbsLoading;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_thumbsLoading) return;
+        var wanted = _shownIds.Where(id => !_thumbs.ContainsKey(id)).Take(40).ToList();
+        if (wanted.Count == 0) return;
+        _thumbsLoading = true;
+        try
+        {
+            var got = await Api.GetMySmallPhotosAsync(wanted);
+            // Every asked id gets an answer, so a failed call is not asked again in a loop.
+            foreach (var id in wanted)
+                _thumbs[id] = got is not null && got.TryGetValue(id, out var photo) && !string.IsNullOrWhiteSpace(photo) ? photo : null;
+        }
+        finally { _thumbsLoading = false; }
+        StateHasChanged();
+    }
+
     private async Task EditCategory(MenuCategoryDto? category)
     {
         var parameters = new DialogParameters<CategoryDialog> { { d => d.Existing, category } };
@@ -279,6 +307,8 @@ else
         // rather than letting the owner wonder why it isn't on their store page.
         if (result.Data as string == "pending")
             Snackbar.Add(L["menu.pendingCreated"], Severity.Info);
+        // Its photo may have changed in the dialog: ask for it again.
+        if (item is not null) _thumbs.Remove(item.Id);
         await Reload();
     }
 
