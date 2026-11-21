@@ -1,4 +1,4 @@
-using MongoDB.Bson;
+﻿using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver;
 
@@ -162,10 +162,18 @@ public class AdminChatStore
                 .Set(m => m.Text, text).Set(m => m.EditedAt, DateTime.Now).Set(m => m.UpdatedAt, DateTime.Now),
             new FindOneAndUpdateOptions<AdminChatDoc, AdminChatDoc> { ReturnDocument = ReturnDocument.After })!;
 
-    public Task<AdminChatDoc?> DeleteAsync(int restaurantId, int messageId, bool fromAdmin, int fromId) =>
+    /// <param name="anyAuthor">
+    /// Normally you may only take back what YOU said. The OrderOrange team's side of a store
+    /// thread moderates it instead: an administrator removes anything in it, whoever sent it
+    /// (Majed 2026-11-20 — a partner's voice note could not be got rid of). Only the
+    /// Administrator-only controller passes this.
+    /// </param>
+    public Task<AdminChatDoc?> DeleteAsync(int restaurantId, int messageId, bool fromAdmin, int fromId, bool anyAuthor = false) =>
         _messages.FindOneAndUpdateAsync<AdminChatDoc>(
-            Builders<AdminChatDoc>.Filter.Where(m =>
-                m.Id == messageId && m.RestaurantId == restaurantId && m.FromAdmin == fromAdmin && m.FromUserId == fromId),
+            anyAuthor
+                ? Builders<AdminChatDoc>.Filter.Where(m => m.Id == messageId && m.RestaurantId == restaurantId)
+                : Builders<AdminChatDoc>.Filter.Where(m =>
+                    m.Id == messageId && m.RestaurantId == restaurantId && m.FromAdmin == fromAdmin && m.FromUserId == fromId),
             Builders<AdminChatDoc>.Update
                 .Set(m => m.Deleted, true).Set(m => m.Text, "")
                 .Set(m => m.Audio, (string?)null).Set(m => m.Image, (string?)null)

@@ -99,7 +99,10 @@
                         {
                             <button type="button" @onclick="@(() => BeginEdit(msg))"><MudIcon Icon="@Icons.Material.Filled.Edit" Style="width:16px;height:16px;" /> @L["qc.edit"]</button>
                         }
-                        @if (own)
+                        @* Your own words are always yours to take back. A moderator (the
+                           OrderOrange team, on a store thread) removes the OTHER side's too —
+                           a voice note especially, which cannot be edited away. *@
+                        @if (own || CanDeleteAny)
                         {
                             <button type="button" class="danger" @onclick="@(() => DeleteMessage(msg))"><MudIcon Icon="@Icons.Material.Filled.DeleteOutline" Style="width:16px;height:16px;" /> @L["qc.delete"]</button>
                         }
@@ -211,6 +214,13 @@
     [Parameter, EditorRequired] public Func<SendTableChatRequest, Task<(CommunityChatMessageDto? message, string? error)>> SendFn { get; set; } = default!;
     [Parameter, EditorRequired] public Func<int, string, Task<(CommunityChatMessageDto? message, string? error)>> EditFn { get; set; } = default!;
     [Parameter, EditorRequired] public Func<int, Task<(CommunityChatMessageDto? message, string? error)>> DeleteFn { get; set; } = default!;
+
+    /// <summary>
+    /// This side moderates the thread: the Delete action is offered on EVERY message, not
+    /// just its own. Set by the admin panel only — the server enforces the same thing, so a
+    /// partner flipping it in the browser still gets nowhere.
+    /// </summary>
+    [Parameter] public bool CanDeleteAny { get; set; }
     /// <summary>Told after every sync, e.g. to refresh an inbox's unread badges.</summary>
     [Parameter] public EventCallback OnSynced { get; set; }
 

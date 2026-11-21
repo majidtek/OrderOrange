@@ -143,10 +143,15 @@ public class AdminPartnerChatController(AdminChatStore chat, PushSender push, Ap
         return message is null ? NotFound() : Ok(AdminChatController.ToDto(message));
     }
 
+    /// <summary>
+    /// The team moderates a store thread: anything in it can be removed, whoever sent it —
+    /// unlike the store's own side, which may only take back its own words. The class is
+    /// Administrator-only, so this cannot be reached by a partner.
+    /// </summary>
     [HttpDelete("~/api/admin/chat/{restaurantId:int}/messages/{id:int}")]
     public async Task<ActionResult<CommunityChatMessageDto>> Delete(int restaurantId, int id)
     {
-        var message = await chat.DeleteAsync(restaurantId, id, true, CurrentUserId);
+        var message = await chat.DeleteAsync(restaurantId, id, true, CurrentUserId, anyAuthor: true);
         return message is null ? NotFound() : Ok(AdminChatController.ToDto(message));
     }
 }

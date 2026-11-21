@@ -93,6 +93,7 @@
                             Avatar="@Initials(open.StoreName)"
                             Empty="@string.Format(L["pchat.empty"], open.StoreName)"
                             MineIsAdmin="true"
+                            CanDeleteAny="true"
                             OnBack="@(() => { _open = null; })"
                             OnSynced="RefreshThreads"
                             SyncFn="@((after, stamp) => Api.SyncPartnerChatAsync(open.RestaurantId, after, stamp))"
