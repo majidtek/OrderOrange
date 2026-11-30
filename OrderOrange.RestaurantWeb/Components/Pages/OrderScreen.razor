@@ -4,7 +4,6 @@
 @inject ApiClient Api
 @inject AppState State
 @inject LanguageService L
-@inject NavigationManager Nav
 @inject IJSRuntime JS
 @implements IDisposable
 
@@ -12,29 +11,45 @@
    prepared and which are ready to collect (LOQMA 2026-12-01). It reads the same order
    book as the Orders page, so the kitchen screen's "Start cooking" / "Ready" buttons, or
    the status on the Orders page, move a number from one side to the other. A ready
-   number leaves by itself once it is collected or after a while, so nobody has to tidy
-   the screen. A store admin (Settings permission) gets a gear to tune the screen; the
-   choices are kept on that TV (Majed 2026-12-01: "TV admin"). *@
+   number leaves by itself once it is collected or after a while.
+
+   A store admin (Settings permission) designs the screen from the gear: theme, colours,
+   layout, tile style, size, animation, and what each tile shows. The board behind the
+   panel previews every change live; Save keeps it on that TV (Majed 2026-12-01: "user
+   can change view of panel and item in panel, very modern"). *@
 
 <PageTitle>OrderOrange — @L["scr.title"]</PageTitle>
 
-<div class="scr" @onclick="Unlock">
-    <header class="scr-bar">
-        <div class="scr-store">
-            <span class="dot @(_stale ? "off" : "")"></span>
-            <b>@(string.IsNullOrWhiteSpace(_cfg.Heading) ? _storeName : _cfg.Heading)</b>
-        </div>
-        <div class="scr-tools">
-            @if (IsAdmin)
-            {
-                <button type="button" title="@L["scr.settings"]" @onclick="OpenSettings" @onclick:stopPropagation="true">⚙</button>
-                <button type="button" title="@L["kds.sound"]" class="@(_cfg.Sound ? "on" : "")" @onclick="ToggleSound" @onclick:stopPropagation="true">@(_cfg.Sound ? "🔔" : "🔕")</button>
-            }
-            <button type="button" title="@L["kds.fullscreen"]" @onclick="ToggleFullscreen" @onclick:stopPropagation="true">⛶</button>
-            <a href="/orders" title="@L["scr.exit"]">✕</a>
-            <span class="clock">@Fmt.Time(Fmt.ServerNow)</span>
-        </div>
-    </header>
+<div class="scr th-@V.Theme @(_edit is not null ? "editing" : "")" style="@AccentStyle" @onclick="Unlock">
+    @if (V.ShowHeader)
+    {
+        <header class="scr-bar">
+            <div class="scr-store">
+                <span class="dot @(_stale ? "off" : "")"></span>
+                @if (V.ShowLogo && _logo.Length > 0)
+                {
+                    <span class="logo">@_logo</span>
+                }
+                <b>@(string.IsNullOrWhiteSpace(V.Heading) ? _storeName : V.Heading)</b>
+            </div>
+            <div class="scr-tools">
+                @if (IsAdmin)
+                {
+                    <button type="button" title="@L["scr.settings"]" @onclick="OpenSettings" @onclick:stopPropagation="true">⚙</button>
+                }
+                <button type="button" title="@L["kds.fullscreen"]" @onclick="ToggleFullscreen" @onclick:stopPropagation="true">⛶</button>
+                <a href="/orders" title="@L["scr.exit"]">✕</a>
+                @if (V.ShowClock)
+                {
+                    <span class="clock">@Fmt.Time(Fmt.ServerNow)</span>
+                }
+            </div>
+        </header>
+    }
+    else if (IsAdmin)
+    {
+        <button type="button" class="scr-gear" title="@L["scr.settings"]" @onclick="OpenSettings" @onclick:stopPropagation="true">⚙</button>
+    }
 
     @if (_orders is null)
     {
@@ -42,15 +57,15 @@
     }
     else
     {
-        <main class="scr-cols size-@_cfg.Size @(_cfg.ShowPreparing ? "" : "one")">
-            @if (_cfg.ShowPreparing)
+        <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture))">
+            @if (V.Layout != "ready")
             {
-                <section class="scr-col prep">
-                    <h2>@L["scr.preparing"]</h2>
+                <section class="scr-col prep" style="--s-scale:@Fit(Preparing.Count)">
+                    <h2><span class="ic">⏳</span>@L["scr.preparing"]<span class="cnt">@Preparing.Count</span></h2>
                     <div class="scr-nums">
                         @foreach (var o in Preparing)
                         {
-                            <div class="scr-num"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                            @Tile(o, false)
                         }
                     </div>
                     @if (Preparing.Count == 0)
@@ -60,12 +75,12 @@
                 </section>
             }
 
-            <section class="scr-col ready">
-                <h2>@L["scr.ready"]</h2>
+            <section class="scr-col ready" style="--s-scale:@Fit(Ready.Count)">
+                <h2><span class="ic">✅</span>@L["scr.ready"]<span class="cnt">@Ready.Count</span></h2>
                 <div class="scr-nums">
                     @foreach (var o in Ready)
                     {
-                        <div class="scr-num @(IsFresh(o) ? "fresh" : "")"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                        @Tile(o, true)
                     }
                 </div>
                 @if (Ready.Count == 0)
@@ -74,60 +89,169 @@
                 }
                 else
                 {
-                    <p class="scr-hint">@(string.IsNullOrWhiteSpace(_cfg.Message) ? L["scr.collect"] : _cfg.Message)</p>
+                    <p class="scr-hint">@(string.IsNullOrWhiteSpace(V.Message) ? L["scr.collect"] : V.Message)</p>
                 }
             </section>
         </main>
     }
 
+    @* ---------------- the designer ---------------- *@
     @if (_edit is not null)
     {
-        <div class="scr-settings" @onclick:stopPropagation="true">
-            <MudPaper Class="pa-4 rounded-xl" Style="width:min(440px,94vw);max-height:92vh;overflow:auto">
-                <MudText Typo="Typo.h6" Class="mb-1">@L["scr.settings"]</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-3">@L["scr.thisTv"]</MudText>
-                <MudTextField @bind-Value="_edit.Heading" Label="@L["scr.heading"]" Placeholder="@_storeName" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
-                <MudTextField @bind-Value="_edit.Message" Label="@L["scr.message"]" Placeholder="@L["scr.collect"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
-                <MudNumericField T="int" @bind-Value="_edit.ReadyMinutes" Label="@L["scr.readyMinutes"]" Min="1" Max="240" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
-                <MudSelect T="string" @bind-Value="_edit.Size" Label="@L["scr.size"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2">
-                    <MudSelectItem Value="@("s")">@L["scr.sizeS"]</MudSelectItem>
-                    <MudSelectItem Value="@("m")">@L["scr.sizeM"]</MudSelectItem>
-                    <MudSelectItem Value="@("l")">@L["scr.sizeL"]</MudSelectItem>
-                </MudSelect>
-                <MudSwitch T="bool" @bind-Value="_edit.ShowPreparing" Color="Color.Primary" Label="@L["scr.showPreparing"]" />
-                <MudSwitch T="bool" @bind-Value="_edit.ShowDelivery" Color="Color.Primary" Label="@L["scr.showDelivery"]" />
-                <MudSwitch T="bool" @bind-Value="_edit.Sound" Color="Color.Primary" Label="@L["scr.sound"]" />
-                <div class="d-flex mt-3" style="gap:8px">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveSettings">@L["common.save"]</MudButton>
-                    <MudButton Variant="Variant.Text" OnClick="@(() => _edit = null)">@L["common.cancel"]</MudButton>
-                    <MudSpacer />
-                    <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="@(() => _edit = new ScreenSettings())">@L["scr.defaults"]</MudButton>
+        <aside class="scr-panel" @onclick:stopPropagation="true">
+            <div class="sp-head">
+                <div>
+                    <b>@L["scr.settings"]</b>
+                    <small>@L["scr.livePreview"]</small>
                 </div>
-            </MudPaper>
-        </div>
+                <button type="button" class="sp-x" @onclick="Cancel" title="@L["common.cancel"]">✕</button>
+            </div>
+
+            <div class="sp-body">
+                <div class="sp-sec">@L["scr.secLook"]</div>
+
+                <label class="sp-lbl">@L["scr.theme"]</label>
+                <div class="sp-themes">
+                    @foreach (var t in Themes)
+                    {
+                        var theme = t;
+                        <button type="button" class="sp-theme th-@theme @(_edit.Theme == theme ? "on" : "")" @onclick="@(() => _edit.Theme = theme)">
+                            <span class="sw"><i></i><i></i><i></i></span>
+                            <span>@L[$"scr.th.{theme}"]</span>
+                        </button>
+                    }
+                </div>
+
+                <label class="sp-lbl">@L["scr.prepColor"]</label>
+                <div class="sp-swatches">
+                    <button type="button" class="sp-sw auto @(_edit.PrepColor == "" ? "on" : "")" title="@L["scr.auto"]" @onclick="@(() => _edit.PrepColor = "")">A</button>
+                    @foreach (var c in Colors)
+                    {
+                        var color = c;
+                        <button type="button" class="sp-sw @(_edit.PrepColor == color ? "on" : "")" style="background:@color" @onclick="@(() => _edit.PrepColor = color)"></button>
+                    }
+                </div>
+
+                <label class="sp-lbl">@L["scr.readyColor"]</label>
+                <div class="sp-swatches">
+                    <button type="button" class="sp-sw auto @(_edit.ReadyColor == "" ? "on" : "")" title="@L["scr.auto"]" @onclick="@(() => _edit.ReadyColor = "")">A</button>
+                    @foreach (var c in Colors)
+                    {
+                        var color = c;
+                        <button type="button" class="sp-sw @(_edit.ReadyColor == color ? "on" : "")" style="background:@color" @onclick="@(() => _edit.ReadyColor = color)"></button>
+                    }
+                </div>
+
+                <div class="sp-sec">@L["scr.secLayout"]</div>
+
+                <label class="sp-lbl">@L["scr.layout"]</label>
+                <div class="sp-opts">
+                    @foreach (var l in Layouts)
+                    {
+                        var lay = l;
+                        <button type="button" class="sp-opt @(_edit.Layout == lay ? "on" : "")" @onclick="@(() => _edit.Layout = lay)">
+                            <span class="lay-ico lay-@lay"><i></i><i></i></span>
+                            <span>@L[$"scr.lay.{lay}"]</span>
+                        </button>
+                    }
+                </div>
+
+                <label class="sp-lbl">@L["scr.tile"]</label>
+                <div class="sp-opts">
+                    @foreach (var t in Tiles)
+                    {
+                        var tile = t;
+                        <button type="button" class="sp-opt @(_edit.Tile == tile ? "on" : "")" @onclick="@(() => _edit.Tile = tile)">
+                            <span class="tile-ico tile-@tile">12</span>
+                            <span>@L[$"scr.tile.{tile}"]</span>
+                        </button>
+                    }
+                </div>
+
+                <label class="sp-lbl">@L["scr.size"] · @((int)Math.Round(_edit.Scale * 100))%</label>
+                <MudSlider T="double" @bind-Value="_edit.Scale" Min="0.6" Max="2.2" Step="0.1" Color="Color.Primary" Size="Size.Small" />
+
+                <label class="sp-lbl">@L["scr.animation"]</label>
+                <div class="sp-seg">
+                    @foreach (var a in Animations)
+                    {
+                        var anim = a;
+                        <button type="button" class="@(_edit.Animation == anim ? "on" : "")" @onclick="@(() => _edit.Animation = anim)">@L[$"scr.anim.{anim}"]</button>
+                    }
+                </div>
+
+                <div class="sp-sec">@L["scr.secTile"]</div>
+                <MudSwitch T="bool" @bind-Value="_edit.ShowPrefix" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showPrefix"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowKind" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showKind"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowName" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showName"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowWait" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showWait"]" />
+
+                <div class="sp-sec">@L["scr.secHeader"]</div>
+                <MudSwitch T="bool" @bind-Value="_edit.ShowHeader" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showHeader"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowLogo" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showLogo"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowClock" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showClock"]" />
+                <MudTextField @bind-Value="_edit.Heading" Label="@L["scr.heading"]" Placeholder="@_storeName" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
+                <MudTextField @bind-Value="_edit.Message" Label="@L["scr.message"]" Placeholder="@L["scr.collect"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
+
+                <div class="sp-sec">@L["scr.secBehaviour"]</div>
+                <MudNumericField T="int" @bind-Value="_edit.ReadyMinutes" Label="@L["scr.readyMinutes"]" Min="1" Max="240" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowDelivery" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showDelivery"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.Sound" Color="Color.Primary" Size="Size.Small" Label="@L["scr.sound"]" />
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L["scr.thisTv"]</MudText>
+            </div>
+
+            <div class="sp-foot">
+                <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="@(() => _edit = new ScreenSettings())">@L["scr.defaults"]</MudButton>
+                <MudSpacer />
+                <MudButton Variant="Variant.Text" OnClick="Cancel">@L["common.cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" DisableElevation="true" OnClick="SaveSettings">@L["common.save"]</MudButton>
+            </div>
+        </aside>
     }
 </div>
 
 @code {
+    private static readonly string[] Themes = ["midnight", "light", "sunset", "ocean", "aurora", "contrast"];
+    private static readonly string[] Layouts = ["split", "focus", "stacked", "ready"];
+    private static readonly string[] Tiles = ["rounded", "pill", "square", "outline", "minimal"];
+    private static readonly string[] Animations = ["pulse", "glow", "none"];
+    private static readonly string[] Colors =
+        ["#FF7A2A", "#FFB020", "#FFD60A", "#2ED47A", "#00C2A8", "#3B82F6", "#8B5CF6", "#EC4899", "#EF4444", "#FFFFFF"];
+
     private List<OrderDto>? _orders;
-    private string _storeName = "";
+    private string _storeName = "", _logo = "";
     private bool _stale, _primed;
     private System.Threading.Timer? _poll, _tick;
     private ScreenSettings _cfg = new();
     private ScreenSettings? _edit;
-    private const string StorageKey = "oo-order-screen";
+    private const string StorageKey = "oo-order-screen-v2";
 
     /// <summary>When this screen first saw each number as ready — drives the flash and the ding.</summary>
     private readonly Dictionary<int, DateTime> _readySeen = [];
 
-    /// <summary>What a store admin can tune on this TV. Kept in the TV browser's own storage.</summary>
+    /// <summary>What the screen shows right now: the draft while the designer is open, so every change previews live.</summary>
+    private ScreenSettings V => _edit ?? _cfg;
+
+    /// <summary>Everything a store admin can design on this TV. Kept in the TV browser's own storage.</summary>
     private sealed class ScreenSettings
     {
+        public string Theme { get; set; } = "midnight";
+        public string PrepColor { get; set; } = "";
+        public string ReadyColor { get; set; } = "";
+        public string Layout { get; set; } = "split";
+        public string Tile { get; set; } = "rounded";
+        public double Scale { get; set; } = 1.0;
+        public string Animation { get; set; } = "pulse";
+        public bool ShowPrefix { get; set; } = true;
+        public bool ShowKind { get; set; } = true;
+        public bool ShowName { get; set; }
+        public bool ShowWait { get; set; }
+        public bool ShowHeader { get; set; } = true;
+        public bool ShowLogo { get; set; } = true;
+        public bool ShowClock { get; set; } = true;
         public string Heading { get; set; } = "";
         public string Message { get; set; } = "";
         public int ReadyMinutes { get; set; } = 20;
-        public string Size { get; set; } = "m";
-        public bool ShowPreparing { get; set; } = true;
         public bool ShowDelivery { get; set; } = true;
         public bool Sound { get; set; } = true;
         public ScreenSettings Copy() => (ScreenSettings)MemberwiseClone();
@@ -135,6 +259,57 @@
 
     /// <summary>The owner, or a teammate whose role may change the store's settings.</summary>
     private bool IsAdmin => Perm.Allows(State.StoreRole, State.Perms, Perm.Settings);
+
+    /// <summary>
+    /// The admin's size, shrunk as a column fills, so a busy lunch never pushes numbers off
+    /// the bottom of the screen.
+    /// </summary>
+    private string Fit(int count)
+    {
+        var fit = count <= 4 ? 1.0 : count <= 6 ? 0.85 : count <= 9 ? 0.72 : count <= 16 ? 0.58 : 0.46;
+        if (V.Layout == "stacked") fit *= 0.8;
+        return (V.Scale * fit).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private string AccentStyle =>
+        (V.PrepColor.Length > 0 ? $"--s-prep:{V.PrepColor};" : "") + (V.ReadyColor.Length > 0 ? $"--s-ready:{V.ReadyColor};" : "");
+
+    private RenderFragment Tile(OrderDto o, bool ready) => @<div class="scr-num @(ready && IsFresh(o) ? "fresh" : "")">
+        <div class="n">
+            @if (V.ShowPrefix && Prefix(o.Number).Length > 0)
+            {
+                <small>@Prefix(o.Number)</small>
+            }
+            @Digits(o.Number)
+        </div>
+        @if (Meta(o, ready) is { Length: > 0 } meta)
+        {
+            <div class="meta">@meta</div>
+        }
+    </div>;
+
+    /// <summary>The small line under a number: how it leaves, whose it is, how long it has waited.</summary>
+    private string Meta(OrderDto o, bool ready)
+    {
+        var bits = new List<string>();
+        if (V.ShowKind)
+            bits.Add(o.TableName is { Length: > 0 } t ? $"🍽 {t}" : o.OrderType == OrderType.Delivery ? "🛵" : "🛍");
+        if (V.ShowName && FirstName(o.CustomerName) is { Length: > 0 } name) bits.Add(name);
+        if (V.ShowWait && !ready)
+        {
+            var mins = (int)Math.Max(0, (Fmt.ServerNow - o.PlacedAt).TotalMinutes);
+            bits.Add($"{mins}′");
+        }
+        return string.Join(" · ", bits);
+    }
+
+    private static string FirstName(string? full)
+    {
+        var name = (full ?? "").Trim();
+        if (name.Length == 0 || name.StartsWith("Walk-in", StringComparison.OrdinalIgnoreCase)) return "";
+        var first = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+        return first.Length > 14 ? first[..14] : first;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -162,10 +337,19 @@
         catch { }
     }
 
+    /// <summary>Anything unknown (an old save, a hand-edited value) falls back to the default.</summary>
     private static ScreenSettings Clean(ScreenSettings s)
     {
+        var d = new ScreenSettings();
+        if (!Themes.Contains(s.Theme)) s.Theme = d.Theme;
+        if (!Layouts.Contains(s.Layout)) s.Layout = d.Layout;
+        if (!Tiles.Contains(s.Tile)) s.Tile = d.Tile;
+        if (!Animations.Contains(s.Animation)) s.Animation = d.Animation;
+        if (s.PrepColor is { Length: > 0 } p && !Colors.Contains(p)) s.PrepColor = "";
+        if (s.ReadyColor is { Length: > 0 } r && !Colors.Contains(r)) s.ReadyColor = "";
+        s.PrepColor ??= ""; s.ReadyColor ??= "";
+        s.Scale = Math.Round(Math.Clamp(s.Scale, 0.6, 2.2), 1);
         s.ReadyMinutes = Math.Clamp(s.ReadyMinutes, 1, 240);
-        if (s.Size is not ("s" or "m" or "l")) s.Size = "m";
         s.Heading = (s.Heading ?? "").Trim();
         s.Message = (s.Message ?? "").Trim();
         return s;
@@ -173,16 +357,13 @@
 
     private void OpenSettings() => _edit = _cfg.Copy();
 
+    private void Cancel() => _edit = null;
+
     private async Task SaveSettings()
     {
         if (_edit is null || !IsAdmin) return;
         _cfg = Clean(_edit);
         _edit = null;
-        await Store();
-    }
-
-    private async Task Store()
-    {
         try { await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, System.Text.Json.JsonSerializer.Serialize(_cfg)); } catch { }
     }
 
@@ -195,6 +376,7 @@
             _stale = false;
             _orders = orders;
             if (string.IsNullOrEmpty(_storeName)) _storeName = State.RestaurantName ?? "";
+            if (_logo.Length == 0) _logo = orders.Select(o => o.RestaurantLogoEmoji).FirstOrDefault(e => !string.IsNullOrWhiteSpace(e)) ?? "";
 
             // A number that has just turned ready is the one thing worth a sound.
             var nowReady = Ready.Select(o => o.Id).ToHashSet();
@@ -215,7 +397,7 @@
     {
         var now = Fmt.ServerNow;
         return (_orders ?? []).Where(o =>
-            (_cfg.ShowDelivery || o.OrderType != OrderType.Delivery)
+            (V.ShowDelivery || o.OrderType != OrderType.Delivery)
             && (o.ScheduledFor is { } when ? when.Date == now.Date : o.PlacedAt >= now.AddHours(-12)));
     }
 
@@ -228,7 +410,7 @@
     {
         get
         {
-            var cutoff = Fmt.ServerNow.AddMinutes(-_cfg.ReadyMinutes);
+            var cutoff = Fmt.ServerNow.AddMinutes(-V.ReadyMinutes);
             return Today()
                 .Where(o => o.Status == OrderStatus.Ready && ReadyAt(o) >= cutoff)
                 .OrderByDescending(ReadyAt).ToList();
@@ -257,13 +439,6 @@
     private async Task Unlock()
     {
         try { await JS.InvokeVoidAsync("mfKds.unlock"); } catch { }
-    }
-
-    private async Task ToggleSound()
-    {
-        _cfg.Sound = !_cfg.Sound;
-        await Store();
-        if (_cfg.Sound) try { await JS.InvokeVoidAsync("mfKds.ding", 1); } catch { }
     }
 
     private async Task ToggleFullscreen()
