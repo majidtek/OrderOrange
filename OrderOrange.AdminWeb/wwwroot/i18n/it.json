@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Carta dello scontrino",
     "ast.copies":  "Copie dello scontrino",
     "ast.routes":  "Prodotti con stampante assegnata",
-    "ast.names":  "Nome in altre lingue"
+    "ast.names":  "Nome in altre lingue",
+    "osc.nav":  "Schermo ordini (TV)",
+    "osc.title":  "Schermo ordini per i clienti",
+    "osc.what":  "Mostra ai clienti su una TV quali ordini sono in preparazione e quali sono pronti da ritirare. Si aggiorna da solo, all'istante.",
+    "osc.s1":  "Sulla TV (Android TV o qualsiasi smart TV) apri il browser e vai su:",
+    "osc.s2":  "Digita una volta questo codice schermo, la TV lo ricorda:",
+    "osc.s3":  "I nuovi ordini da asporto e al banco compaiono in «In preparazione». Quando la cucina segna un ordine come pronto, passa da solo a «Pronto».",
+    "osc.s4":  "Quando consegni l'ordine (Ritirato) esce dallo schermo. Gli ordini pronti escono anche dopo 30 minuti.",
+    "osc.tip":  "Consiglio: imposta la TV perché non vada in standby e usa la modalità a schermo intero del browser."
 }

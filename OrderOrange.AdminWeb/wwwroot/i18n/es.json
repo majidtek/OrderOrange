@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Papel del ticket",
     "ast.copies":  "Copias del ticket",
     "ast.routes":  "Productos con impresora asignada",
-    "ast.names":  "Nombre en otros idiomas"
+    "ast.names":  "Nombre en otros idiomas",
+    "osc.nav":  "Pantalla de pedidos (TV)",
+    "osc.title":  "Pantalla de pedidos para clientes",
+    "osc.what":  "Muestra a tus clientes en una TV qué pedidos se están preparando y cuáles están listos para recoger. Se actualiza sola, al instante.",
+    "osc.s1":  "En la TV (Android TV o cualquier smart TV), abre el navegador y ve a:",
+    "osc.s2":  "Escribe una vez este código de pantalla, la TV lo recuerda:",
+    "osc.s3":  "Los nuevos pedidos para llevar y de mostrador aparecen en «Preparando». Cuando la cocina marca un pedido como listo, pasa solo a «Listo».",
+    "osc.s4":  "Al entregar el pedido (Recogido) desaparece de la pantalla. Los pedidos listos también desaparecen a los 30 minutos.",
+    "osc.tip":  "Consejo: configura la TV para que no entre en reposo y usa el modo de pantalla completa del navegador."
 }

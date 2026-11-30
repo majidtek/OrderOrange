@@ -526,6 +526,7 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
 
     // ---------- The kitchen screen ----------
     public Task<KdsBoardDto?> KdsBoardAsync() => GetAsync<KdsBoardDto>("api/kds/board");
+    public Task<OrderScreenCodeDto?> GetOrderScreenCodeAsync() => GetAsync<OrderScreenCodeDto>("api/screen/mine");
     public Task<(bool ok, string? error)> KdsStartAsync(string key) =>
         SendAsync(HttpMethod.Post, "api/kds/ticket/start", new KdsActionRequest(key));
     public Task<(bool ok, string? error)> KdsDoneAsync(string key) =>

@@ -722,6 +722,16 @@ public record RejectProductRequest(string? Reason);
 /// <summary>The store's change counter, from the tills' long poll (api/orders/restaurant/wait).</summary>
 public record StoreChangeDto(long Version);
 
+/// <summary>
+/// The customer order screen on a TV: the store, the order numbers still being made and the
+/// ones ready to collect, and the change version to wait on for the next update.
+/// </summary>
+public record OrderScreenDto(string StoreName, string LogoEmoji, string? Logo,
+    List<string> Preparing, List<string> Ready, long Version);
+
+/// <summary>The partner's own screen code; the partner app builds the link around it.</summary>
+public record OrderScreenCodeDto(string Code);
+
 /// <summary>One product's kitchen-ticket destination on the shop's till ("kitchen" / "bar" / "both").</summary>
 public record PrintRouteDto(int MenuItemId, string Station);
 

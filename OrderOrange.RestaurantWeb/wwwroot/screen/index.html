@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<title>OrderOrange — Order screen</title>
+<link rel="stylesheet" href="screen.css?v=1">
+</head>
+<body>
+
+<!-- ============ the code, typed once on the TV ============ -->
+<div id="scr-code" class="scr">
+  <div class="code-box">
+    <div class="brand">🍊 <span class="o">Order</span><span class="r">Orange</span></div>
+    <div class="code-title" data-t="codeTitle">Order screen</div>
+    <div class="code-sub" data-t="codeSub">Type the screen code from Partner → Order screen.</div>
+    <form id="code-form" autocomplete="off">
+      <input type="text" id="code-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="5000123-a1b2c3">
+      <div id="code-err" class="err"></div>
+      <button type="submit" class="btn" data-t="start">Start</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ the board ============ -->
+<div id="scr-board" class="scr">
+  <header>
+    <div class="store"><span id="logo"></span><span id="store-name"></span></div>
+    <div id="clock"></div>
+  </header>
+  <main>
+    <section class="col prep">
+      <h2><span class="dot"></span><span data-t="preparing">Preparing</span></h2>
+      <div id="list-prep" class="nums"></div>
+    </section>
+    <section class="col ready">
+      <h2><span class="dot"></span><span data-t="ready">Ready</span></h2>
+      <div id="list-ready" class="nums"></div>
+    </section>
+  </main>
+  <div id="offline" data-t="offline">Reconnecting…</div>
+</div>
+
+<script src="screen.js?v=1"></script>
+</body>
+</html>

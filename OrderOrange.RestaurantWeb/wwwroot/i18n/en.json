@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Receipt paper",
     "ast.copies":  "Receipt copies",
     "ast.routes":  "Products with a printer route",
-    "ast.names":  "Name in other languages"
+    "ast.names":  "Name in other languages",
+    "osc.nav":  "Order screen (TV)",
+    "osc.title":  "Customer order screen",
+    "osc.what":  "Show your customers on a TV which orders are being prepared and which are ready to collect. It updates by itself, instantly.",
+    "osc.s1":  "On the TV (Android TV or any smart TV), open the browser and go to:",
+    "osc.s2":  "Type this screen code once. The TV remembers it:",
+    "osc.s3":  "New collection and counter orders appear under Preparing. When the kitchen marks an order ready, it moves to Ready by itself.",
+    "osc.s4":  "When you hand an order over (Picked up), it leaves the screen. Ready orders also leave after 30 minutes.",
+    "osc.tip":  "Tip: set the TV so it does not go to sleep, and use the browser's full-screen mode."
 }

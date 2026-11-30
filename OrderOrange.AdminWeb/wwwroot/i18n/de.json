@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Bon-Papier",
     "ast.copies":  "Bon-Kopien",
     "ast.routes":  "Produkte mit Druckerzuordnung",
-    "ast.names":  "Name in anderen Sprachen"
+    "ast.names":  "Name in anderen Sprachen",
+    "osc.nav":  "Bestellbildschirm (TV)",
+    "osc.title":  "Bestellbildschirm für Kunden",
+    "osc.what":  "Zeigen Sie Ihren Kunden auf einem Fernseher, welche Bestellungen in Zubereitung und welche abholbereit sind. Er aktualisiert sich sofort von selbst.",
+    "osc.s1":  "Am Fernseher (Android TV oder jeder Smart-TV) den Browser öffnen und aufrufen:",
+    "osc.s2":  "Diesen Bildschirm-Code einmal eingeben, der Fernseher merkt ihn sich:",
+    "osc.s3":  "Neue Abhol- und Theken-Bestellungen erscheinen unter „In Zubereitung“. Markiert die Küche eine Bestellung als fertig, wandert sie von selbst zu „Fertig“.",
+    "osc.s4":  "Bei der Übergabe (Abgeholt) verschwindet die Bestellung. Fertige Bestellungen verschwinden auch nach 30 Minuten.",
+    "osc.tip":  "Tipp: Den Fernseher so einstellen, dass er nicht in den Ruhemodus geht, und den Vollbildmodus des Browsers nutzen."
 }

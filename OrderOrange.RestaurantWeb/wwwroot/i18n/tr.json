@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Fiş kağıdı",
     "ast.copies":  "Fiş kopyası",
     "ast.routes":  "Yazıcı atanmış ürünler",
-    "ast.names":  "Diğer dillerde ad"
+    "ast.names":  "Diğer dillerde ad",
+    "osc.nav":  "Sipariş ekranı (TV)",
+    "osc.title":  "Müşteri sipariş ekranı",
+    "osc.what":  "Müşterilerinize TV'de hangi siparişlerin hazırlandığını ve hangilerinin teslime hazır olduğunu gösterin. Kendiliğinden, anında güncellenir.",
+    "osc.s1":  "TV'de (Android TV veya herhangi bir akıllı TV) tarayıcıyı açın ve şu adrese gidin:",
+    "osc.s2":  "Bu ekran kodunu bir kez yazın, TV hatırlar:",
+    "osc.s3":  "Yeni paket ve kasa siparişleri «Hazırlanıyor» altında görünür. Mutfak siparişi hazır işaretleyince kendiliğinden «Hazır»a geçer.",
+    "osc.s4":  "Siparişi teslim ettiğinizde (Teslim alındı) ekrandan kalkar. Hazır siparişler 30 dakika sonra da kalkar.",
+    "osc.tip":  "İpucu: TV'yi uyku moduna geçmeyecek şekilde ayarlayın ve tarayıcının tam ekran modunu kullanın."
 }

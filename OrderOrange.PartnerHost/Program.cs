@@ -135,6 +135,8 @@ app.MapGet("/maplink", async (string url, string? ft) =>
 // The tablet page for old browsers is plain files under /tablet/. A request for the
 // folder itself must land on ITS index, not fall through to the Blazor app's.
 app.MapGet("/tablet", (HttpContext ctx) => Results.Redirect("/tablet/index.html" + ctx.Request.QueryString.Value));
+// The same for the customer order screen a shop opens on its TV.
+app.MapGet("/screen", (HttpContext ctx) => Results.Redirect("/screen/index.html" + ctx.Request.QueryString.Value));
 
 app.MapFallbackToFile("index.html");
 

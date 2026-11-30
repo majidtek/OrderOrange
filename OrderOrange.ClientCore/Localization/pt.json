@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Papel do recibo",
     "ast.copies":  "Cópias do recibo",
     "ast.routes":  "Produtos com impressora definida",
-    "ast.names":  "Nome em outros idiomas"
+    "ast.names":  "Nome em outros idiomas",
+    "osc.nav":  "Tela de pedidos (TV)",
+    "osc.title":  "Tela de pedidos para clientes",
+    "osc.what":  "Mostre aos clientes numa TV quais pedidos estão em preparo e quais estão prontos para retirar. Atualiza sozinha, na hora.",
+    "osc.s1":  "Na TV (Android TV ou qualquer smart TV), abra o navegador e acesse:",
+    "osc.s2":  "Digite este código de tela uma vez, a TV guarda:",
+    "osc.s3":  "Novos pedidos para viagem e de balcão aparecem em «Em preparo». Quando a cozinha marca o pedido como pronto, ele vai sozinho para «Pronto».",
+    "osc.s4":  "Ao entregar o pedido (Retirado) ele sai da tela. Pedidos prontos também saem depois de 30 minutos.",
+    "osc.tip":  "Dica: configure a TV para não entrar em repouso e use o modo de tela cheia do navegador."
 }

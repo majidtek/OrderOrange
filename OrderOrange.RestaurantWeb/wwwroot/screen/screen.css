@@ -1,0 +1,47 @@
+/* OrderOrange — the customer order screen on a TV. Readable from across the room: two
+   columns of big numbers, dark background, nothing that moves except a new ready number. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0e0f13; color: #f5f3ef; font-family: "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+.scr { display: none; height: 100%; }
+.scr.on { display: block; }
+
+/* code entry */
+#scr-code.on { display: table; width: 100%; }
+.code-box { display: table-cell; vertical-align: middle; text-align: center; padding: 4vh 6vw; }
+.brand { font-size: 5vh; font-weight: 800; }
+.brand .o { color: #f5f3ef; } .brand .r { color: #ff5a00; }
+.code-title { font-size: 7vh; font-weight: 800; margin-top: 4vh; }
+.code-sub { font-size: 3vh; color: #9ca0ab; margin-top: 1.5vh; }
+#code-input { display: block; margin: 5vh auto 0; width: 60vw; max-width: 900px; font-size: 6vh; padding: 2vh 3vh; border-radius: 2vh;
+  border: 0.4vh solid #2a2d36; background: #181a21; color: #fff; text-align: center; letter-spacing: 0.3vh; }
+#code-input:focus { border-color: #ff5a00; outline: none; }
+.btn { margin-top: 4vh; font-size: 4vh; font-weight: 800; padding: 2vh 8vh; border: 0; border-radius: 2vh; background: #ff5a00; color: #fff; }
+.btn:focus { outline: 0.5vh solid #fff; }
+.err { color: #ff6b6b; font-size: 3vh; margin-top: 2vh; min-height: 3vh; }
+
+/* board */
+header { height: 12vh; padding: 0 4vw; display: table; width: 100%; border-bottom: 0.3vh solid #22252d; }
+.store, #clock { display: table-cell; vertical-align: middle; font-size: 4.5vh; font-weight: 800; }
+#logo { display: inline-block; vertical-align: middle; margin-right: 2vh; font-size: 6vh; }
+#logo img { height: 8vh; width: 8vh; border-radius: 1.5vh; object-fit: cover; display: block; }
+#clock { text-align: right; color: #9ca0ab; font-weight: 600; }
+main { height: 88vh; display: table; width: 100%; table-layout: fixed; }
+.col { display: table-cell; vertical-align: top; padding: 3vh 3vw; }
+.col.prep { border-right: 0.3vh solid #22252d; }
+.col h2 { font-size: 6vh; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3vh; margin-bottom: 3vh; }
+.col h2 .dot { display: inline-block; width: 3vh; height: 3vh; border-radius: 50%; margin-right: 2vh; vertical-align: middle; }
+.prep h2 { color: #ffb37d; } .prep h2 .dot { background: #ffb37d; }
+.ready h2 { color: #4ade80; } .ready h2 .dot { background: #4ade80; }
+.nums { overflow: hidden; height: 70vh; }
+.num { display: inline-block; font-size: 8vh; font-weight: 900; padding: 1vh 2.5vh; margin: 0 2vh 2.5vh 0; border-radius: 2vh; background: #181a21; letter-spacing: 0.2vh; }
+.prep .num { color: #f5f3ef; }
+.ready .num { color: #0e0f13; background: #4ade80; font-size: 10vh; }
+.ready .num.new { animation: pop 1s ease-in-out 6; }
+@keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+#offline { display: none; position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); background: #2a2d36; color: #ffb37d; font-size: 2.6vh; padding: 1vh 3vh; border-radius: 99px; }
+#offline.on { display: block; }
+html[dir=rtl] .col.prep { border-right: 0; border-left: 0.3vh solid #22252d; }
+html[dir=rtl] #logo { margin-right: 0; margin-left: 2vh; }
+html[dir=rtl] #clock { text-align: left; }
+html[dir=rtl] .num { margin: 0 0 2.5vh 2vh; }
+html[dir=rtl] .col h2 .dot { margin-right: 0; margin-left: 2vh; }

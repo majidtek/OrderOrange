@@ -209,7 +209,7 @@ public class AssistantController(AppDbContext db, CatalogStore catalog, GrokAssi
     /// <summary>The partner app, page by page, so "where do I change my hours?" gets a link.</summary>
     private static string PartnerGuide(string p) => $"""
         PARTNER APP GUIDE (the app this person is using, {p}; give exact links when they ask where something is):
-        - {p}/ Dashboard: today's sales, live orders, quick links. {p}/orders live order board (accept, prepare, ready, hand over, cancel). {p}/pos the till (tables, walk-ins, pay, print); {p}/pos-tablet for tablets; {p}/kds kitchen display.
+        - {p}/ Dashboard: today's sales, live orders, quick links. {p}/orders live order board (accept, prepare, ready, hand over, cancel). {p}/pos the till (tables, walk-ins, pay, print); {p}/pos-tablet for tablets; {p}/kds kitchen display; menu → "Order screen (TV)" shows customers on a TV which order numbers are Preparing and Ready (open {p}/screen in the TV's browser and type the store's screen code; it updates by itself).
         - Tables & dine-in: {p}/tables floor plan and salons; {p}/table-qr printable table QR cards; {p}/qr the store's own QR/short link; {p}/table-chats messages from guests at tables; {p}/reservations bookings (confirm, seat, cancel).
         - Menu: {p}/menu products and categories (add/edit items, prices, photos, availability, in-store-only, ordering windows, discounts); {p}/labels price labels.
         - Inventory: {p}/materials raw materials and stock; {p}/materials/purchases purchases and supplier invoices; {p}/materials/payments; {p}/materials/suppliers; {p}/materials/recipes (ingredients per dish); {p}/materials/report; {p}/materials/capacity; {p}/waste write-offs; {p}/warehouses stock map between branches.

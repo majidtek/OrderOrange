@@ -407,6 +407,7 @@
             new("nav.tabletOld", TabletHelpHref, Icons.Material.Filled.TabletAndroid, () => Can(Perm.Pos)),
             new("nav.liveorders", "/orders", Icons.Material.Filled.ReceiptLong),
             new("kds.title", "/kds", Icons.Material.Filled.Tv, () => Can(Perm.Orders)),
+            new("osc.nav", OrderScreenHref, Icons.Material.Filled.ConnectedTv, () => Can(Perm.Orders)),
             new("deliv.title", "/deliveries", Icons.Material.Filled.DeliveryDining, () => _restaurant?.SelfDelivery == true && Can(Perm.Deliveries)),
             new("nav.reservations", "/reservations", Icons.Material.Filled.EventAvailable, () => Can(Perm.Reservations)),
             new("dc.title", "/discounts", Icons.Material.Filled.LocalOffer, () => Can(Perm.Discounts)),
@@ -487,12 +488,21 @@
     /// <summary>The plain tablet page lives on another device, so its menu item opens the how-to (with the link) rather than the page.</summary>
     private const string TabletHelpHref = "/tablet";
 
+    /// <summary>The customer order screen runs on a TV with its own code, so its item opens the setup steps.</summary>
+    private const string OrderScreenHref = "/screen";
+
     private void GoNav(string href)
     {
         _navOpen = false;
         if (href == TabletHelpHref)
         {
             _ = Dialogs.ShowAsync<OrderOrange.RestaurantWeb.Components.Pages.TabletHelpDialog>(Lang["tabh.title"],
+                new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true });
+            return;
+        }
+        if (href == OrderScreenHref)
+        {
+            _ = Dialogs.ShowAsync<OrderOrange.RestaurantWeb.Components.Pages.OrderScreenDialog>(Lang["osc.title"],
                 new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true });
             return;
         }

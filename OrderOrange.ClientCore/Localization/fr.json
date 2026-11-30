@@ -4101,5 +4101,13 @@
     "ast.paperWidth":  "Papier du ticket",
     "ast.copies":  "Copies du ticket",
     "ast.routes":  "Produits avec une imprimante",
-    "ast.names":  "Nom dans d'autres langues"
+    "ast.names":  "Nom dans d'autres langues",
+    "osc.nav":  "Écran des commandes (TV)",
+    "osc.title":  "Écran des commandes clients",
+    "osc.what":  "Montrez à vos clients sur une télévision les commandes en préparation et celles prêtes à être retirées. Il se met à jour tout seul, instantanément.",
+    "osc.s1":  "Sur la télévision (Android TV ou toute TV connectée), ouvrez le navigateur et allez sur :",
+    "osc.s2":  "Saisissez une fois ce code d'écran, la TV le retient :",
+    "osc.s3":  "Les nouvelles commandes à emporter et au comptoir apparaissent sous « En préparation ». Quand la cuisine marque une commande prête, elle passe toute seule dans « Prête ».",
+    "osc.s4":  "Quand vous remettez la commande (Retirée), elle quitte l'écran. Les commandes prêtes partent aussi après 30 minutes.",
+    "osc.tip":  "Astuce : réglez la TV pour qu'elle ne se mette pas en veille et utilisez le mode plein écran du navigateur."
 }

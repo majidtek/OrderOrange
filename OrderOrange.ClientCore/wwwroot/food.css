@@ -28221,3 +28221,6 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .ast-row:last-child{ border-bottom:0; }
 .ast-row span{ color:#8a7f73; flex:none; }
 .ast-row b{ font-weight:600; text-align:end; overflow-wrap:anywhere; }
+
+/* v833 - the order-screen setup: the TV code reads large, it is typed with a remote. */
+.osc-code{ font-size:1.6rem; letter-spacing:.08em; text-align:center; }

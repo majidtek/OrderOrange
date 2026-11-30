@@ -145,6 +145,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
 // Same secret in every app so a receipt QR signed here verifies there.
 OrderOrange.Shared.BillCode.UseSecret(builder.Configuration["Bill:Secret"]);
 OrderOrange.Shared.TableCode.UseSecret(builder.Configuration["Bill:Secret"]);
+OrderOrange.Shared.ScreenCode.UseSecret(builder.Configuration["Bill:Secret"]);
 OrderOrange.Shared.ContractCode.UseSecret(builder.Configuration["Bill:Secret"]);
 
 var app = builder.Build();
