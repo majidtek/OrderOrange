@@ -1,47 +1,164 @@
 /* OrderOrange — the customer order screen on a TV. Readable from across the room: two
-   columns of big numbers, dark background, nothing that moves except a new ready number. */
+   panels of big numbers on a dark, slowly glowing background. Numbers slide in, slide to
+   their new place when the list changes, and a number that has just become ready is called
+   out full screen. Everything that moves animates transform or opacity only, so a cheap TV
+   box keeps up; "prefers-reduced-motion" switches the motion off. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: #0e0f13; color: #f5f3ef; font-family: "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
-.scr { display: none; height: 100%; }
-.scr.on { display: block; }
+html, body { height: 100%; background: #0b0c10; color: #f5f3ef; overflow: hidden;
+  font-family: "Inter", "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; }
 
-/* code entry */
+/* background glows */
+.bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; z-index: 0; }
+.bg i { position: absolute; width: 110vh; height: 110vh; border-radius: 50%; will-change: transform; }
+.bg .a { left: -35vh; top: -45vh; background: radial-gradient(circle, rgba(255,90,0,.30), rgba(255,90,0,0) 62%); animation: driftA 28s ease-in-out infinite alternate; }
+.bg .b { right: -35vh; bottom: -50vh; background: radial-gradient(circle, rgba(74,222,128,.20), rgba(74,222,128,0) 62%); animation: driftB 34s ease-in-out infinite alternate; }
+@keyframes driftA { to { transform: translate(22vh, 16vh) scale(1.15); } }
+@keyframes driftB { to { transform: translate(-20vh, -14vh) scale(1.2); } }
+
+.scr { display: none; height: 100%; position: relative; z-index: 1; }
+.scr.on { display: block; animation: fade .6s ease both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- code entry ---------- */
 #scr-code.on { display: table; width: 100%; }
 .code-box { display: table-cell; vertical-align: middle; text-align: center; padding: 4vh 6vw; }
-.brand { font-size: 5vh; font-weight: 800; }
+.brand { font-size: 5vh; font-weight: 800; animation: rise .7s cubic-bezier(.2,.9,.3,1) both; }
 .brand .o { color: #f5f3ef; } .brand .r { color: #ff5a00; }
-.code-title { font-size: 7vh; font-weight: 800; margin-top: 4vh; }
-.code-sub { font-size: 3vh; color: #9ca0ab; margin-top: 1.5vh; }
-#code-input { display: block; margin: 5vh auto 0; width: 60vw; max-width: 900px; font-size: 6vh; padding: 2vh 3vh; border-radius: 2vh;
-  border: 0.4vh solid #2a2d36; background: #181a21; color: #fff; text-align: center; letter-spacing: 0.3vh; }
-#code-input:focus { border-color: #ff5a00; outline: none; }
-.btn { margin-top: 4vh; font-size: 4vh; font-weight: 800; padding: 2vh 8vh; border: 0; border-radius: 2vh; background: #ff5a00; color: #fff; }
-.btn:focus { outline: 0.5vh solid #fff; }
+.code-title { font-size: 7.5vh; font-weight: 900; letter-spacing: -.2vh; margin-top: 4vh; animation: rise .7s cubic-bezier(.2,.9,.3,1) .08s both; }
+.code-sub { font-size: 3vh; color: #9ca0ab; margin-top: 1.5vh; animation: rise .7s cubic-bezier(.2,.9,.3,1) .16s both; }
+#code-form { animation: rise .7s cubic-bezier(.2,.9,.3,1) .24s both; }
+#code-input { display: block; margin: 5vh auto 0; width: 60vw; max-width: 900px; font-size: 6vh; padding: 2.2vh 3vh; border-radius: 2.4vh;
+  border: .35vh solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #fff; text-align: center; letter-spacing: .3vh;
+  transition: border-color .25s, box-shadow .25s; }
+#code-input:focus { border-color: #ff5a00; outline: none; box-shadow: 0 0 0 1vh rgba(255,90,0,.18); }
+.btn { margin-top: 4vh; font-size: 4vh; font-weight: 800; padding: 2vh 9vh; border: 0; border-radius: 99px; color: #fff;
+  background: linear-gradient(135deg, #ff8a3d, #ff5a00); box-shadow: 0 1.5vh 5vh rgba(255,90,0,.35); transition: transform .2s; }
+.btn:focus { outline: .5vh solid #fff; transform: scale(1.04); }
 .err { color: #ff6b6b; font-size: 3vh; margin-top: 2vh; min-height: 3vh; }
+@keyframes rise { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
 
-/* board */
-header { height: 12vh; padding: 0 4vw; display: table; width: 100%; border-bottom: 0.3vh solid #22252d; }
-.store, #clock { display: table-cell; vertical-align: middle; font-size: 4.5vh; font-weight: 800; }
+/* ---------- board ---------- */
+header { height: 11vh; padding: 0 3.5vw; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between; }
+.store { font-size: 4.6vh; font-weight: 900; letter-spacing: -.1vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #logo { display: inline-block; vertical-align: middle; margin-right: 2vh; font-size: 6vh; }
-#logo img { height: 8vh; width: 8vh; border-radius: 1.5vh; object-fit: cover; display: block; }
-#clock { text-align: right; color: #9ca0ab; font-weight: 600; }
-main { height: 88vh; display: table; width: 100%; table-layout: fixed; }
-.col { display: table-cell; vertical-align: top; padding: 3vh 3vw; }
-.col.prep { border-right: 0.3vh solid #22252d; }
-.col h2 { font-size: 6vh; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3vh; margin-bottom: 3vh; }
-.col h2 .dot { display: inline-block; width: 3vh; height: 3vh; border-radius: 50%; margin-right: 2vh; vertical-align: middle; }
-.prep h2 { color: #ffb37d; } .prep h2 .dot { background: #ffb37d; }
-.ready h2 { color: #4ade80; } .ready h2 .dot { background: #4ade80; }
-.nums { overflow: hidden; height: 70vh; }
-.num { display: inline-block; font-size: 8vh; font-weight: 900; padding: 1vh 2.5vh; margin: 0 2vh 2.5vh 0; border-radius: 2vh; background: #181a21; letter-spacing: 0.2vh; }
-.prep .num { color: #f5f3ef; }
-.ready .num { color: #0e0f13; background: #4ade80; font-size: 10vh; }
-.ready .num.new { animation: pop 1s ease-in-out 6; }
-@keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-#offline { display: none; position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); background: #2a2d36; color: #ffb37d; font-size: 2.6vh; padding: 1vh 3vh; border-radius: 99px; }
-#offline.on { display: block; }
-html[dir=rtl] .col.prep { border-right: 0; border-left: 0.3vh solid #22252d; }
+#logo img { height: 7.5vh; width: 7.5vh; border-radius: 2vh; object-fit: cover; display: block; box-shadow: 0 0 0 .3vh rgba(255,255,255,.12); }
+#store-name { vertical-align: middle; }
+.right { white-space: nowrap; font-size: 4.2vh; font-weight: 700; color: #b9bcc6; }
+#clock i { font-style: normal; animation: blink 2s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+#live { display: inline-block; width: 1.8vh; height: 1.8vh; border-radius: 50%; background: #4ade80; margin: 0 2.2vh; vertical-align: middle; position: relative; }
+#live:after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%; background: #4ade80; animation: ping 2.4s ease-out infinite; }
+#live.off, #live.off:after { background: #ffb37d; }
+@keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(3.2); opacity: 0; } }
+
+main { height: 89vh; padding: 0 2.5vw 3vh; display: -webkit-flex; display: flex; }
+.col { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; margin: 0 1vw; padding: 3vh 2.2vw 0; border-radius: 4vh; overflow: hidden;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.col.ready { background: linear-gradient(180deg, rgba(74,222,128,.10), rgba(255,255,255,.035) 45%); border-color: rgba(74,222,128,.22); }
+.col h2 { font-size: 5vh; font-weight: 900; text-transform: uppercase; letter-spacing: .35vh; margin-bottom: 3vh; white-space: nowrap;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.col h2 .ttl { margin: 0 2vh; }
+.prep h2 { color: #ffb37d; }
+.ready h2 { color: #4ade80; }
+.count { font-size: 3.2vh; letter-spacing: 0; padding: .6vh 1.8vh; border-radius: 99px; background: rgba(255,255,255,.08); color: #f5f3ef; }
+.ready .count { background: rgba(74,222,128,.18); color: #bbf7d0; }
+
+/* "cooking": three dots that take turns */
+.cook i { display: inline-block; width: 1.5vh; height: 1.5vh; border-radius: 50%; background: #ffb37d; margin-right: .7vh; animation: cook 1.3s ease-in-out infinite; }
+.cook i:nth-child(2) { animation-delay: .18s; } .cook i:nth-child(3) { animation-delay: .36s; margin-right: 0; }
+@keyframes cook { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-1.4vh); opacity: 1; } }
+
+/* the tick draws itself */
+.tick, .spot-tick { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.tick { width: 5vh; height: 5vh; stroke: #4ade80; -webkit-flex: none; flex: none; }
+.tick circle, .spot-tick circle { stroke-dasharray: 145; stroke-dashoffset: 145; animation: draw .9s ease-out .2s forwards; }
+.tick path, .spot-tick path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s ease-out .9s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* numbers */
+.nums { -webkit-flex: 1 1 0; flex: 1 1 0; overflow: hidden; }
+.num { display: inline-block; vertical-align: top; margin: 0 1.7vh 1.7vh 0; will-change: transform; }
+.chip { display: block; position: relative; overflow: hidden; font-size: 7.6vh; font-weight: 900; line-height: 1; padding: 2.1vh 3vh; border-radius: 2.4vh; letter-spacing: .15vh; }
+.prep .chip { color: #f5f3ef; background: linear-gradient(180deg, #20232d, #16181f); border: 1px solid rgba(255,255,255,.09); }
+/* a soft light sweeps across what is still being made */
+.prep .chip:after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(90deg, rgba(255,179,125,0), rgba(255,179,125,.16), rgba(255,179,125,0)); transform: translateX(-130%); animation: sweep 3.4s linear infinite; }
+.prep .num:nth-child(2n) .chip:after { animation-delay: .9s; }
+.prep .num:nth-child(3n) .chip:after { animation-delay: 1.7s; }
+@keyframes sweep { to { transform: translateX(330%); } }
+.ready .chip { font-size: 9.4vh; color: #052e13; background: linear-gradient(135deg, #6ee7a0, #22c55e); box-shadow: 0 1.4vh 4vh rgba(34,197,94,.28); }
+
+.num.in .chip { animation: enter .7s cubic-bezier(.2,1.25,.3,1) both; }
+.num.fresh .chip { animation: enter .7s cubic-bezier(.2,1.25,.3,1) both, halo 1.8s ease-out .7s 5; }
+.num.out .chip { animation: leave .36s ease-in both; }
+@keyframes enter { from { opacity: 0; transform: translateY(5vh) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes leave { to { opacity: 0; transform: scale(.6); } }
+@keyframes halo { from { box-shadow: 0 0 0 0 rgba(74,222,128,.75), 0 1.4vh 4vh rgba(34,197,94,.28); } to { box-shadow: 0 0 0 3vh rgba(74,222,128,0), 0 1.4vh 4vh rgba(34,197,94,.28); } }
+
+/* more orders, smaller numbers */
+.nums.d1 .chip { font-size: 5.8vh; padding: 1.6vh 2.3vh; border-radius: 1.9vh; }
+.ready .nums.d1 .chip { font-size: 7vh; }
+.nums.d2 .chip { font-size: 4.4vh; padding: 1.2vh 1.8vh; border-radius: 1.5vh; }
+.ready .nums.d2 .chip { font-size: 5.2vh; }
+.nums.d1 .num { margin: 0 1.3vh 1.3vh 0; } .nums.d2 .num { margin: 0 1vh 1vh 0; }
+
+/* ---------- a number has just become ready ---------- */
+#spot { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(5,7,9,.78);
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+#spot.on { display: -webkit-flex; display: flex; animation: fade .3s ease both; }
+#spot.off { animation: fadeOut .4s ease both; }
+@keyframes fadeOut { to { opacity: 0; } }
+.spot-card { position: relative; text-align: center; padding: 5vh 12vh 6vh; border-radius: 6vh; color: #052e13;
+  background: linear-gradient(135deg, #86efac, #22c55e 55%, #16a34a); box-shadow: 0 5vh 14vh rgba(0,0,0,.55); }
+#spot.on .spot-card { animation: spotIn .65s cubic-bezier(.2,1.3,.3,1) both; }
+#spot.off .spot-card { animation: spotOut .4s ease-in both; }
+.spot-card:before, .spot-card:after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 6vh; border: .6vh solid #4ade80; opacity: 0; }
+#spot.on .spot-card:before { animation: ring 1.6s ease-out .35s 2; }
+#spot.on .spot-card:after { animation: ring 1.6s ease-out .75s 2; }
+.spot-tick { width: 11vh; height: 11vh; stroke: #052e13; }
+#spot.on .spot-tick circle { animation: draw .6s ease-out .25s forwards; }
+#spot.on .spot-tick path { animation: draw .35s ease-out .75s forwards; }
+.spot-label { font-size: 6vh; font-weight: 900; letter-spacing: .8vh; text-transform: uppercase; margin-top: 1vh; }
+.spot-num { font-size: 30vh; font-weight: 900; line-height: 1; letter-spacing: .5vh; }
+@keyframes spotIn { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes spotOut { to { opacity: 0; transform: scale(.85) translateY(4vh); } }
+@keyframes ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+
+#offline { display: none; position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 4; background: #2a2d36; color: #ffb37d; font-size: 2.6vh; padding: 1vh 3vh; border-radius: 99px; }
+#offline.on { display: block; animation: fade .3s ease both; }
+
+/* right-to-left */
 html[dir=rtl] #logo { margin-right: 0; margin-left: 2vh; }
-html[dir=rtl] #clock { text-align: left; }
-html[dir=rtl] .num { margin: 0 0 2.5vh 2vh; }
-html[dir=rtl] .col h2 .dot { margin-right: 0; margin-left: 2vh; }
+html[dir=rtl] .num { margin: 0 0 1.7vh 1.7vh; }
+html[dir=rtl] .nums.d1 .num { margin: 0 0 1.3vh 1.3vh; } html[dir=rtl] .nums.d2 .num { margin: 0 0 1vh 1vh; }
+html[dir=rtl] .cook i { margin-right: 0; margin-left: .7vh; }
+html[dir=rtl] .col h2, html[dir=rtl] .spot-label { letter-spacing: 0; }
+
+/* ---------- the same screen in an ordinary web browser ----------
+   A phone or a tablet held upright: Ready on top (it is what the customer looks for),
+   Preparing below, and sizes that follow the width instead of the height. */
+@media (orientation: portrait) {
+  header { height: 9vh; padding: 0 5vw; }
+  .store { font-size: 5.2vw; } #logo { font-size: 7vw; } #logo img { width: 9vw; height: 9vw; }
+  .right { font-size: 4.6vw; }
+  main { height: 91vh; padding: 0 3vw 2vh; -webkit-flex-direction: column-reverse; flex-direction: column-reverse; }
+  .col { margin: 1vh 0; padding: 2.4vh 4vw 0; border-radius: 5vw; }
+  .col h2 { font-size: 5.4vw; margin-bottom: 2vh; }
+  .count { font-size: 3.6vw; }
+  .tick { width: 6vw; height: 6vw; }
+  .chip, .nums.d1 .chip { font-size: 8vw; padding: 2.2vw 3.4vw; border-radius: 2.6vw; }
+  .ready .chip, .ready .nums.d1 .chip { font-size: 10vw; }
+  .nums.d2 .chip { font-size: 6vw; } .ready .nums.d2 .chip { font-size: 7vw; }
+  .spot-card { padding: 5vw 9vw 6vw; border-radius: 8vw; }
+  .spot-card:before, .spot-card:after { border-radius: 8vw; }
+  .spot-num { font-size: 30vw; } .spot-label { font-size: 7vw; } .spot-tick { width: 14vw; height: 14vw; }
+  .code-title { font-size: 9vw; } .code-sub { font-size: 4vw; } .brand { font-size: 6vw; }
+  #code-input { width: 86vw; font-size: 6.5vw; } .btn { font-size: 5vw; } .err { font-size: 3.8vw; }
+  #offline { font-size: 3.6vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { animation: none !important; transition: none !important; }
+  .tick circle, .tick path, .spot-tick circle, .spot-tick path { stroke-dashoffset: 0; }
+}

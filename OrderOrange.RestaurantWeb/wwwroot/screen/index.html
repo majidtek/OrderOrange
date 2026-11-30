@@ -7,9 +7,12 @@
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <title>OrderOrange — Order screen</title>
-<link rel="stylesheet" href="screen.css?v=1">
+<link rel="stylesheet" href="screen.css?v=2">
 </head>
 <body>
+
+<!-- two slow glows behind everything -->
+<div class="bg"><i class="a"></i><i class="b"></i></div>
 
 <!-- ============ the code, typed once on the TV ============ -->
 <div id="scr-code" class="scr">
@@ -29,21 +32,38 @@
 <div id="scr-board" class="scr">
   <header>
     <div class="store"><span id="logo"></span><span id="store-name"></span></div>
-    <div id="clock"></div>
+    <div class="right"><span id="live"></span><span id="clock"></span></div>
   </header>
   <main>
     <section class="col prep">
-      <h2><span class="dot"></span><span data-t="preparing">Preparing</span></h2>
+      <h2>
+        <span class="cook"><i></i><i></i><i></i></span>
+        <span class="ttl" data-t="preparing">Preparing</span>
+        <span class="count" id="count-prep">0</span>
+      </h2>
       <div id="list-prep" class="nums"></div>
     </section>
     <section class="col ready">
-      <h2><span class="dot"></span><span data-t="ready">Ready</span></h2>
+      <h2>
+        <svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>
+        <span class="ttl" data-t="ready">Ready</span>
+        <span class="count" id="count-ready">0</span>
+      </h2>
       <div id="list-ready" class="nums"></div>
     </section>
   </main>
   <div id="offline" data-t="offline">Reconnecting…</div>
 </div>
 
-<script src="screen.js?v=1"></script>
+<!-- ============ a number that has just become ready ============ -->
+<div id="spot">
+  <div class="spot-card">
+    <svg class="spot-tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>
+    <div class="spot-label" data-t="ready">Ready</div>
+    <div class="spot-num" id="spot-num"></div>
+  </div>
+</div>
+
+<script src="screen.js?v=2"></script>
 </body>
 </html>
