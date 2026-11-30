@@ -1,0 +1,207 @@
+@page "/adminscreen"
+@layout Layout.KdsLayout
+@using OrderOrange.Shared
+@inject ApiClient Api
+@inject AppState State
+@inject LanguageService L
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+@implements IDisposable
+
+@* The counter's remote for the customer order screen (Majed 2026-12-01: "add
+   partner.orderorange.com/adminscreen"). The same two columns as the TV, but every
+   number is a button: tap one under Preparing and it is Ready on the TV; under Ready,
+   Picked up takes it off the TV and Back returns it to Preparing. Ready here uses the
+   kitchen screen's own move, so a ticket that was never accepted is accepted on the
+   way past, exactly as when a cook bumps it. *@
+
+<PageTitle>OrderOrange — @L["scr.control"]</PageTitle>
+
+<div class="scr th-midnight scc">
+    <header class="scr-bar">
+        <div class="scr-store">
+            <span class="dot @(_stale ? "off" : "")"></span>
+            <b>@L["scr.control"]</b>
+            <span class="scc-store">@_storeName</span>
+        </div>
+        <div class="scr-tools">
+            <a class="scc-tv" href="/screen" target="_blank" title="@L["scr.openTv"]">📺 @L["scr.openTv"]</a>
+            <button type="button" title="@L["kds.fullscreen"]" @onclick="ToggleFullscreen">⛶</button>
+            <a href="/orders" title="@L["scr.exit"]">✕</a>
+            <span class="clock">@Fmt.Time(Fmt.ServerNow)</span>
+        </div>
+    </header>
+
+    @if (_orders is null)
+    {
+        <div class="kds-empty"><span class="sp"></span>@L["common.loading"]</div>
+    }
+    else
+    {
+        <main class="scr-cols lay-split tile-rounded anim-none">
+            <section class="scr-col prep">
+                <h2><span class="ic">⏳</span>@L["scr.preparing"]<span class="cnt">@Preparing.Count</span></h2>
+                <p class="scc-tip">@L["scr.tapReady"]</p>
+                <div class="scr-nums">
+                    @foreach (var order in Preparing)
+                    {
+                        var o = order;
+                        <button type="button" class="scr-num scc-btn @(_busy.Contains(o.Id) ? "busy" : "")" disabled="@_busy.Contains(o.Id)" @onclick="@(() => MarkReady(o))">
+                            <div class="n"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                            <div class="meta">@Meta(o) · @Minutes(o)′</div>
+                            <span class="scc-go">✓ @L["scr.ready"]</span>
+                        </button>
+                    }
+                </div>
+                @if (Preparing.Count == 0)
+                {
+                    <p class="scr-none">—</p>
+                }
+            </section>
+
+            <section class="scr-col ready">
+                <h2><span class="ic">✅</span>@L["scr.ready"]<span class="cnt">@Ready.Count</span></h2>
+                <p class="scc-tip">@L["scr.tapCollected"]</p>
+                <div class="scr-nums">
+                    @foreach (var order in Ready)
+                    {
+                        var o = order;
+                        <div class="scr-num scc-card @(_busy.Contains(o.Id) ? "busy" : "")">
+                            <div class="n"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                            <div class="meta">@Meta(o)</div>
+                            <div class="scc-acts">
+                                @if (CanClose(o))
+                                {
+                                    <button type="button" class="ok" disabled="@_busy.Contains(o.Id)" @onclick="@(() => Collected(o))">✓ @L["status.PickedUp"]</button>
+                                }
+                                <button type="button" disabled="@_busy.Contains(o.Id)" @onclick="@(() => Back(o))">↺ @L["scr.back"]</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (Ready.Count == 0)
+                {
+                    <p class="scr-none">—</p>
+                }
+            </section>
+        </main>
+    }
+</div>
+
+@code {
+    private List<OrderDto>? _orders;
+    private string _storeName = "";
+    private bool _stale;
+    private readonly HashSet<int> _busy = [];
+    private System.Threading.Timer? _poll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _storeName = State.RestaurantName ?? "";
+        L.Changed += OnLang;
+        await Reload();
+        _poll = new System.Threading.Timer(async _ => await InvokeAsync(Reload), null, 4000, 4000);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        try { await JS.InvokeVoidAsync("mfKds.keepAwake"); } catch { }
+    }
+
+    private async Task Reload()
+    {
+        try
+        {
+            var orders = await Api.GetRestaurantBoardAsync();
+            if (orders is null) { _stale = true; StateHasChanged(); return; }
+            _stale = false;
+            _orders = orders;
+            if (string.IsNullOrEmpty(_storeName)) _storeName = State.RestaurantName ?? "";
+            StateHasChanged();
+        }
+        catch { _stale = true; StateHasChanged(); }
+    }
+
+    /// <summary>Today's orders only, as on the TV: nothing for a later day, nothing left over from yesterday.</summary>
+    private IEnumerable<OrderDto> Today()
+    {
+        var now = Fmt.ServerNow;
+        return (_orders ?? []).Where(o =>
+            o.ScheduledFor is { } when ? when.Date == now.Date : o.PlacedAt >= now.AddHours(-12));
+    }
+
+    private List<OrderDto> Preparing => Today()
+        .Where(o => o.Status is OrderStatus.Pending or OrderStatus.Accepted or OrderStatus.Preparing)
+        .OrderBy(o => o.PlacedAt).ToList();
+
+    /// <summary>Every ready order, however long ago — the counter must be able to close each one.</summary>
+    private List<OrderDto> Ready => Today()
+        .Where(o => o.Status == OrderStatus.Ready)
+        .OrderByDescending(ReadyAt).ToList();
+
+    private static DateTime ReadyAt(OrderDto o) =>
+        o.History.Where(h => h.Status == OrderStatus.Ready).Select(h => (DateTime?)h.At).Max() ?? o.PlacedAt;
+
+    /// <summary>A platform rider closes his own delivery; everything else is closed at the counter.</summary>
+    private static bool CanClose(OrderDto o) => o.OrderType != OrderType.Delivery || o.DriverId is null;
+
+    private async Task MarkReady(OrderDto o) =>
+        await Act(o, () => Api.KdsDoneAsync($"o:{o.Id}"), string.Format(L["scr.nowReady"], Digits(o.Number)));
+
+    private async Task Back(OrderDto o) =>
+        await Act(o, () => Api.KdsRecallAsync($"o:{o.Id}"), null);
+
+    private async Task Collected(OrderDto o) =>
+        await Act(o, () => Api.MarkSelfDeliveredAsync(o.Id), null);
+
+    private async Task Act(OrderDto o, Func<Task<(bool ok, string? error)>> call, string? done)
+    {
+        if (!_busy.Add(o.Id)) return;
+        try
+        {
+            var (ok, error) = await call();
+            if (!ok) Snackbar.Add(string.IsNullOrWhiteSpace(error) ? L["common.error"] : error, Severity.Error);
+            else if (done is not null) Snackbar.Add(done, Severity.Success);
+            await Reload();
+        }
+        finally { _busy.Remove(o.Id); StateHasChanged(); }
+    }
+
+    private static string Meta(OrderDto o)
+    {
+        var kind = o.TableName is { Length: > 0 } t ? $"🍽 {t}" : o.OrderType == OrderType.Delivery ? "🛵" : "🛍";
+        var name = (o.CustomerName ?? "").Trim();
+        if (name.StartsWith("Walk-in", StringComparison.OrdinalIgnoreCase)) name = "";
+        else if (name.Length > 0) name = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+        return name.Length > 0 ? $"{kind} · {name}" : kind;
+    }
+
+    private static int Minutes(OrderDto o) => (int)Math.Max(0, (Fmt.ServerNow - o.PlacedAt).TotalMinutes);
+
+    private static string Prefix(string number)
+    {
+        var at = number.LastIndexOf('-');
+        return at > 0 ? number[..(at + 1)] : "";
+    }
+
+    private static string Digits(string number)
+    {
+        var at = number.LastIndexOf('-');
+        return at > 0 ? number[(at + 1)..] : number;
+    }
+
+    private async Task ToggleFullscreen()
+    {
+        try { await JS.InvokeVoidAsync("mfKds.toggleFullscreen"); } catch { }
+    }
+
+    private void OnLang() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        L.Changed -= OnLang;
+        _poll?.Dispose();
+        try { _ = JS.InvokeVoidAsync("mfKds.release"); } catch { }
+    }
+}

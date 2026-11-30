@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "Mostrar o cabeçalho",
     "scr.showLogo":  "Mostrar o logótipo",
     "scr.showClock":  "Mostrar o relógio",
-    "scr.secBehaviour":  "Comportamento"
+    "scr.secBehaviour":  "Comportamento",
+    "scr.control":  "Controlo do ecrã de pedidos",
+    "scr.openTv":  "Abrir ecrã de TV",
+    "scr.tapReady":  "Toque no número quando o pedido estiver pronto",
+    "scr.tapCollected":  "Recolhido retira-o do ecrã",
+    "scr.back":  "Voltar",
+    "scr.nowReady":  "{0} está pronto no ecrã"
 }

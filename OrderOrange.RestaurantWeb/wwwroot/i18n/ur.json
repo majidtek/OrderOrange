@@ -5321,5 +5321,11 @@
     "scr.showHeader":  "اوپری پٹی دکھائیں",
     "scr.showLogo":  "دکان کا لوگو دکھائیں",
     "scr.showClock":  "گھڑی دکھائیں",
-    "scr.secBehaviour":  "رویہ"
+    "scr.secBehaviour":  "رویہ",
+    "scr.control":  "آرڈر اسکرین کنٹرول",
+    "scr.openTv":  "ٹی وی اسکرین کھولیں",
+    "scr.tapReady":  "آرڈر تیار ہونے پر نمبر دبائیں",
+    "scr.tapCollected":  "«وصول ہو گیا» اسے ٹی وی سے ہٹا دیتا ہے",
+    "scr.back":  "واپس",
+    "scr.nowReady":  "{0} اسکرین پر تیار ہے"
 }

@@ -28563,3 +28563,19 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .sp-seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 4px;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
 .sp-seg button.on{background:#fff;color:#0F172A;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 @media (max-width:700px){.scr.editing{padding-inline-end:0}}
+
+/* ---- Order screen control (/adminscreen): the counter's remote for the TV ---- */
+.scc .scc-store{color:var(--s-dim);font-weight:600;font-size:.6em}
+.scc .scr-tools a.scc-tv{opacity:.9;color:var(--s-ink);font-weight:700;font-size:14px}
+.scc .scc-tip{margin:-8px 0 14px;text-align:center;color:var(--s-dim);font-size:14px;font-weight:600}
+.scc .scr-num{font-size:clamp(26px,3.2vw,56px);min-width:4.2em;animation:none}
+.scc .scc-btn{cursor:pointer;font-family:inherit;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.scc .scc-btn:hover{transform:translateY(-2px);border-color:var(--s-ready);box-shadow:0 12px 30px -10px color-mix(in srgb,var(--s-ready) 60%,transparent)}
+.scc .scc-btn:active{transform:scale(.97)}
+.scc .scc-go{display:block;margin-top:.3em;font-size:.24em;font-weight:800;color:#06210F;background:var(--s-ready);
+    border-radius:99px;padding:.3em .8em}
+.scc .scc-acts{display:flex;gap:6px;justify-content:center;margin-top:.35em}
+.scc .scc-acts button{font-family:inherit;font-size:max(12px,.2em);font-weight:800;border-radius:99px;padding:.45em .9em;cursor:pointer;
+    border:1px solid var(--s-line);background:transparent;color:var(--s-ink)}
+.scc .scc-acts button.ok{background:var(--s-ready);border-color:var(--s-ready);color:#06210F}
+.scc .busy{opacity:.45;pointer-events:none}

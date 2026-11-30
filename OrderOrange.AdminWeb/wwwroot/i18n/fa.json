@@ -5321,5 +5321,11 @@
     "scr.showHeader":  "نمایش نوار بالا",
     "scr.showLogo":  "نمایش لوگوی فروشگاه",
     "scr.showClock":  "نمایش ساعت",
-    "scr.secBehaviour":  "رفتار"
+    "scr.secBehaviour":  "رفتار",
+    "scr.control":  "کنترل صفحه سفارش‌ها",
+    "scr.openTv":  "باز کردن صفحه تلویزیون",
+    "scr.tapReady":  "وقتی سفارش آماده شد روی شماره بزنید",
+    "scr.tapCollected":  "«تحویل شد» آن را از تلویزیون برمی‌دارد",
+    "scr.back":  "بازگشت",
+    "scr.nowReady":  "سفارش {0} روی صفحه آماده است"
 }

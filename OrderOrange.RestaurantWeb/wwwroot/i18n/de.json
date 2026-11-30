@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "Kopfzeile anzeigen",
     "scr.showLogo":  "Logo anzeigen",
     "scr.showClock":  "Uhr anzeigen",
-    "scr.secBehaviour":  "Verhalten"
+    "scr.secBehaviour":  "Verhalten",
+    "scr.control":  "Steuerung der Bestellanzeige",
+    "scr.openTv":  "TV-Anzeige öffnen",
+    "scr.tapReady":  "Tippen Sie auf die Nummer, wenn die Bestellung fertig ist",
+    "scr.tapCollected":  "Abgeholt entfernt sie vom Bildschirm",
+    "scr.back":  "Zurück",
+    "scr.nowReady":  "{0} ist auf der Anzeige fertig"
 }

@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "Üst çubuğu göster",
     "scr.showLogo":  "Mağaza logosunu göster",
     "scr.showClock":  "Saati göster",
-    "scr.secBehaviour":  "Davranış"
+    "scr.secBehaviour":  "Davranış",
+    "scr.control":  "Sipariş ekranı kontrolü",
+    "scr.openTv":  "TV ekranını aç",
+    "scr.tapReady":  "Sipariş hazır olunca numaraya dokunun",
+    "scr.tapCollected":  "Teslim alındı onu ekrandan kaldırır",
+    "scr.back":  "Geri",
+    "scr.nowReady":  "{0} ekranda hazır"
 }

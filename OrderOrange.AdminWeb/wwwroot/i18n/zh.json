@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "显示顶栏",
     "scr.showLogo":  "显示店铺标志",
     "scr.showClock":  "显示时钟",
-    "scr.secBehaviour":  "行为"
+    "scr.secBehaviour":  "行为",
+    "scr.control":  "订单显示屏控制",
+    "scr.openTv":  "打开电视屏幕",
+    "scr.tapReady":  "订单做好后点击号码",
+    "scr.tapCollected":  "“已取餐”会将其从电视上移除",
+    "scr.back":  "退回",
+    "scr.nowReady":  "{0} 已在屏幕上显示可取餐"
 }

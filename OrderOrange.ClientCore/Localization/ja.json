@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "ヘッダーを表示",
     "scr.showLogo":  "店舗ロゴを表示",
     "scr.showClock":  "時計を表示",
-    "scr.secBehaviour":  "動作"
+    "scr.secBehaviour":  "動作",
+    "scr.control":  "注文表示画面の操作",
+    "scr.openTv":  "テレビ画面を開く",
+    "scr.tapReady":  "注文ができたら番号をタップ",
+    "scr.tapCollected":  "「受け取り済み」でテレビから消えます",
+    "scr.back":  "戻す",
+    "scr.nowReady":  "{0} を画面でお渡し可にしました"
 }

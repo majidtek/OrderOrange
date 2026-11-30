@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "Afficher l'en-tête",
     "scr.showLogo":  "Afficher le logo",
     "scr.showClock":  "Afficher l'horloge",
-    "scr.secBehaviour":  "Comportement"
+    "scr.secBehaviour":  "Comportement",
+    "scr.control":  "Contrôle de l'écran des commandes",
+    "scr.openTv":  "Ouvrir l'écran TV",
+    "scr.tapReady":  "Touchez le numéro quand la commande est prête",
+    "scr.tapCollected":  "Récupérée le retire de l'écran",
+    "scr.back":  "Retour",
+    "scr.nowReady":  "{0} est prête à l'écran"
 }

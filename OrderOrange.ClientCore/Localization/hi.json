@@ -4228,5 +4228,11 @@
     "scr.showHeader":  "हेडर बार दिखाएँ",
     "scr.showLogo":  "दुकान का लोगो दिखाएँ",
     "scr.showClock":  "घड़ी दिखाएँ",
-    "scr.secBehaviour":  "व्यवहार"
+    "scr.secBehaviour":  "व्यवहार",
+    "scr.control":  "ऑर्डर स्क्रीन नियंत्रण",
+    "scr.openTv":  "टीवी स्क्रीन खोलें",
+    "scr.tapReady":  "ऑर्डर तैयार होने पर नंबर दबाएँ",
+    "scr.tapCollected":  "पिकअप हुआ दबाने से टीवी से हट जाता है",
+    "scr.back":  "वापस",
+    "scr.nowReady":  "{0} स्क्रीन पर तैयार है"
 }

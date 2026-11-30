@@ -5321,5 +5321,11 @@
     "scr.showHeader":  "إظهار الشريط العلوي",
     "scr.showLogo":  "إظهار شعار المتجر",
     "scr.showClock":  "إظهار الساعة",
-    "scr.secBehaviour":  "السلوك"
+    "scr.secBehaviour":  "السلوك",
+    "scr.control":  "التحكم بشاشة الطلبات",
+    "scr.openTv":  "فتح شاشة التلفاز",
+    "scr.tapReady":  "اضغط على الرقم عندما يجهز الطلب",
+    "scr.tapCollected":  "«تم الاستلام» يزيله من الشاشة",
+    "scr.back":  "رجوع",
+    "scr.nowReady":  "الطلب {0} جاهز على الشاشة"
 }
