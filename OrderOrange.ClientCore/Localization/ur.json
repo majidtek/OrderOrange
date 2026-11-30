@@ -5327,5 +5327,9 @@
     "scr.tapReady":  "آرڈر تیار ہونے پر نمبر دبائیں",
     "scr.tapCollected":  "«وصول ہو گیا» اسے ٹی وی سے ہٹا دیتا ہے",
     "scr.back":  "واپس",
-    "scr.nowReady":  "{0} اسکرین پر تیار ہے"
+    "scr.nowReady":  "{0} اسکرین پر تیار ہے",
+    "scr.background":  "پس منظر",
+    "scr.bg.aurora":  "متحرک",
+    "scr.bg.still":  "ساکن",
+    "scr.bg.plain":  "سادہ"
 }

@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "ऑर्डर तैयार होने पर नंबर दबाएँ",
     "scr.tapCollected":  "पिकअप हुआ दबाने से टीवी से हट जाता है",
     "scr.back":  "वापस",
-    "scr.nowReady":  "{0} स्क्रीन पर तैयार है"
+    "scr.nowReady":  "{0} स्क्रीन पर तैयार है",
+    "scr.background":  "पृष्ठभूमि",
+    "scr.bg.aurora":  "चलती",
+    "scr.bg.still":  "स्थिर",
+    "scr.bg.plain":  "सादा"
 }

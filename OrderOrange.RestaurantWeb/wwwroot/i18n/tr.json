@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Sipariş hazır olunca numaraya dokunun",
     "scr.tapCollected":  "Teslim alındı onu ekrandan kaldırır",
     "scr.back":  "Geri",
-    "scr.nowReady":  "{0} ekranda hazır"
+    "scr.nowReady":  "{0} ekranda hazır",
+    "scr.background":  "Arka plan",
+    "scr.bg.aurora":  "Hareketli",
+    "scr.bg.still":  "Sabit",
+    "scr.bg.plain":  "Düz"
 }

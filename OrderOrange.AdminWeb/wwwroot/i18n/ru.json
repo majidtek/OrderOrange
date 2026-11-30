@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Нажмите на номер, когда заказ готов",
     "scr.tapCollected":  "«Забран» убирает номер с табло",
     "scr.back":  "Назад",
-    "scr.nowReady":  "Заказ {0} готов на табло"
+    "scr.nowReady":  "Заказ {0} готов на табло",
+    "scr.background":  "Фон",
+    "scr.bg.aurora":  "Живой",
+    "scr.bg.still":  "Статичный",
+    "scr.bg.plain":  "Простой"
 }

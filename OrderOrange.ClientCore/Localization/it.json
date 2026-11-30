@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Tocca il numero quando l'ordine è pronto",
     "scr.tapCollected":  "Ritirato lo toglie dallo schermo",
     "scr.back":  "Indietro",
-    "scr.nowReady":  "{0} è pronto sullo schermo"
+    "scr.nowReady":  "{0} è pronto sullo schermo",
+    "scr.background":  "Sfondo",
+    "scr.bg.aurora":  "In movimento",
+    "scr.bg.still":  "Fermo",
+    "scr.bg.plain":  "Semplice"
 }

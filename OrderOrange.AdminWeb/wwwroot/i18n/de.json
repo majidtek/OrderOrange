@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Tippen Sie auf die Nummer, wenn die Bestellung fertig ist",
     "scr.tapCollected":  "Abgeholt entfernt sie vom Bildschirm",
     "scr.back":  "Zurück",
-    "scr.nowReady":  "{0} ist auf der Anzeige fertig"
+    "scr.nowReady":  "{0} ist auf der Anzeige fertig",
+    "scr.background":  "Hintergrund",
+    "scr.bg.aurora":  "Bewegt",
+    "scr.bg.still":  "Ruhig",
+    "scr.bg.plain":  "Schlicht"
 }

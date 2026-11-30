@@ -5327,5 +5327,9 @@
     "scr.tapReady":  "وقتی سفارش آماده شد روی شماره بزنید",
     "scr.tapCollected":  "«تحویل شد» آن را از تلویزیون برمی‌دارد",
     "scr.back":  "بازگشت",
-    "scr.nowReady":  "سفارش {0} روی صفحه آماده است"
+    "scr.nowReady":  "سفارش {0} روی صفحه آماده است",
+    "scr.background":  "پس‌زمینه",
+    "scr.bg.aurora":  "متحرک",
+    "scr.bg.still":  "ثابت",
+    "scr.bg.plain":  "ساده"
 }

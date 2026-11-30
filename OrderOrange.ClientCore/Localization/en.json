@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Tap a number when the order is ready",
     "scr.tapCollected":  "Picked up removes it from the TV",
     "scr.back":  "Back",
-    "scr.nowReady":  "{0} is ready on the screen"
+    "scr.nowReady":  "{0} is ready on the screen",
+    "scr.background":  "Background",
+    "scr.bg.aurora":  "Moving",
+    "scr.bg.still":  "Still",
+    "scr.bg.plain":  "Plain"
 }

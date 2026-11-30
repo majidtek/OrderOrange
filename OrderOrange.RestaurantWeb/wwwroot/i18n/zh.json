@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "订单做好后点击号码",
     "scr.tapCollected":  "“已取餐”会将其从电视上移除",
     "scr.back":  "退回",
-    "scr.nowReady":  "{0} 已在屏幕上显示可取餐"
+    "scr.nowReady":  "{0} 已在屏幕上显示可取餐",
+    "scr.background":  "背景",
+    "scr.bg.aurora":  "动态",
+    "scr.bg.still":  "静态",
+    "scr.bg.plain":  "纯色"
 }

@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "Touchez le numéro quand la commande est prête",
     "scr.tapCollected":  "Récupérée le retire de l'écran",
     "scr.back":  "Retour",
-    "scr.nowReady":  "{0} est prête à l'écran"
+    "scr.nowReady":  "{0} est prête à l'écran",
+    "scr.background":  "Arrière-plan",
+    "scr.bg.aurora":  "Animé",
+    "scr.bg.still":  "Fixe",
+    "scr.bg.plain":  "Uni"
 }

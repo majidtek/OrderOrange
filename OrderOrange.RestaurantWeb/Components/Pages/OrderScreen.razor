@@ -20,7 +20,7 @@
 
 <PageTitle>OrderOrange — @L["scr.title"]</PageTitle>
 
-<div class="scr th-@V.Theme @(_edit is not null ? "editing" : "")" style="@AccentStyle" @onclick="Unlock">
+<div class="scr th-@V.Theme bg-@V.Background @(_edit is not null ? "editing" : "")" style="@AccentStyle" @onclick="Unlock">
     @if (V.ShowHeader)
     {
         <header class="scr-bar">
@@ -122,6 +122,15 @@
                     }
                 </div>
 
+                <label class="sp-lbl">@L["scr.background"]</label>
+                <div class="sp-seg">
+                    @foreach (var b in Backgrounds)
+                    {
+                        var bg = b;
+                        <button type="button" class="@(_edit.Background == bg ? "on" : "")" @onclick="@(() => _edit.Background = bg)">@L[$"scr.bg.{bg}"]</button>
+                    }
+                </div>
+
                 <label class="sp-lbl">@L["scr.prepColor"]</label>
                 <div class="sp-swatches">
                     <button type="button" class="sp-sw auto @(_edit.PrepColor == "" ? "on" : "")" title="@L["scr.auto"]" @onclick="@(() => _edit.PrepColor = "")">A</button>
@@ -215,6 +224,7 @@
     private static readonly string[] Layouts = ["split", "focus", "stacked", "ready"];
     private static readonly string[] Tiles = ["rounded", "pill", "square", "outline", "minimal"];
     private static readonly string[] Animations = ["pulse", "glow", "none"];
+    private static readonly string[] Backgrounds = ["aurora", "still", "plain"];
     private static readonly string[] Colors =
         ["#FF7A2A", "#FFB020", "#FFD60A", "#2ED47A", "#00C2A8", "#3B82F6", "#8B5CF6", "#EC4899", "#EF4444", "#FFFFFF"];
 
@@ -236,6 +246,7 @@
     private sealed class ScreenSettings
     {
         public string Theme { get; set; } = "midnight";
+        public string Background { get; set; } = "aurora";
         public string PrepColor { get; set; } = "";
         public string ReadyColor { get; set; } = "";
         public string Layout { get; set; } = "split";
@@ -345,6 +356,7 @@
         if (!Layouts.Contains(s.Layout)) s.Layout = d.Layout;
         if (!Tiles.Contains(s.Tile)) s.Tile = d.Tile;
         if (!Animations.Contains(s.Animation)) s.Animation = d.Animation;
+        if (!Backgrounds.Contains(s.Background)) s.Background = d.Background;
         if (s.PrepColor is { Length: > 0 } p && !Colors.Contains(p)) s.PrepColor = "";
         if (s.ReadyColor is { Length: > 0 } r && !Colors.Contains(r)) s.ReadyColor = "";
         s.PrepColor ??= ""; s.ReadyColor ??= "";

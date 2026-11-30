@@ -4234,5 +4234,9 @@
     "scr.tapReady":  "注文ができたら番号をタップ",
     "scr.tapCollected":  "「受け取り済み」でテレビから消えます",
     "scr.back":  "戻す",
-    "scr.nowReady":  "{0} を画面でお渡し可にしました"
+    "scr.nowReady":  "{0} を画面でお渡し可にしました",
+    "scr.background":  "背景",
+    "scr.bg.aurora":  "動く",
+    "scr.bg.still":  "静止",
+    "scr.bg.plain":  "単色"
 }

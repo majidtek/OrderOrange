@@ -5327,5 +5327,9 @@
     "scr.tapReady":  "اضغط على الرقم عندما يجهز الطلب",
     "scr.tapCollected":  "«تم الاستلام» يزيله من الشاشة",
     "scr.back":  "رجوع",
-    "scr.nowReady":  "الطلب {0} جاهز على الشاشة"
+    "scr.nowReady":  "الطلب {0} جاهز على الشاشة",
+    "scr.background":  "الخلفية",
+    "scr.bg.aurora":  "متحركة",
+    "scr.bg.still":  "ثابتة",
+    "scr.bg.plain":  "سادة"
 }
