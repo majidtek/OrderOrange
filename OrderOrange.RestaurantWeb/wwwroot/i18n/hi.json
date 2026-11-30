@@ -4238,5 +4238,6 @@
     "scr.background":  "पृष्ठभूमि",
     "scr.bg.aurora":  "चलती",
     "scr.bg.still":  "स्थिर",
-    "scr.bg.plain":  "सादा"
+    "scr.bg.plain":  "सादा",
+    "scr.anim.spot":  "स्पॉटलाइट"
 }

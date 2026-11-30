@@ -223,7 +223,7 @@
     private static readonly string[] Themes = ["midnight", "light", "sunset", "ocean", "aurora", "contrast"];
     private static readonly string[] Layouts = ["split", "focus", "stacked", "ready"];
     private static readonly string[] Tiles = ["rounded", "pill", "square", "outline", "minimal"];
-    private static readonly string[] Animations = ["pulse", "glow", "none"];
+    private static readonly string[] Animations = ["spot", "pulse", "glow", "none"];
     private static readonly string[] Backgrounds = ["aurora", "still", "plain"];
     private static readonly string[] Colors =
         ["#FF7A2A", "#FFB020", "#FFD60A", "#2ED47A", "#00C2A8", "#3B82F6", "#8B5CF6", "#EC4899", "#EF4444", "#FFFFFF"];
@@ -252,7 +252,7 @@
         public string Layout { get; set; } = "split";
         public string Tile { get; set; } = "rounded";
         public double Scale { get; set; } = 1.0;
-        public string Animation { get; set; } = "pulse";
+        public string Animation { get; set; } = "spot";
         public bool ShowPrefix { get; set; } = true;
         public bool ShowKind { get; set; } = true;
         public bool ShowName { get; set; }

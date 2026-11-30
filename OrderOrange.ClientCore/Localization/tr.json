@@ -4238,5 +4238,6 @@
     "scr.background":  "Arka plan",
     "scr.bg.aurora":  "Hareketli",
     "scr.bg.still":  "Sabit",
-    "scr.bg.plain":  "Düz"
+    "scr.bg.plain":  "Düz",
+    "scr.anim.spot":  "Spot ışığı"
 }

@@ -28551,6 +28551,28 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 @keyframes scr-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--s-ready) 0%,transparent)}
     50%{box-shadow:0 0 26px 5px color-mix(in srgb,var(--s-ready) 65%,transparent)}}
 @keyframes scr-shine{0%{left:-60%}55%,100%{left:130%}}
+/* spotlight (default): a light runs round the border and the digits glow softly - never a
+   text effect that can hide the number (Majed: "do not hide number on ready") - and the tile springs in (no filter in the keyframes: a blur step left the tile invisible in headless Edge) */
+@property --scr-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.anim-spot .scr-num.fresh{animation:scr-spring .85s cubic-bezier(.22,1.4,.36,1) both}
+.anim-spot .scr-num.fresh::before,.anim-spot .scr-num.fresh::after{content:"";position:absolute;inset:-4px;border-radius:inherit;
+    pointer-events:none;padding:4px;z-index:-1;
+    background:conic-gradient(from var(--scr-ang),transparent 0 52%,color-mix(in srgb,var(--s-ready) 60%,transparent) 64%,
+               var(--s-ready) 72%,#fff 76%,var(--s-ready) 80%,transparent 92%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    animation:scr-spin 2.4s linear infinite}
+.anim-spot .scr-num.fresh::after{filter:blur(12px);opacity:.85;padding:6px;inset:-6px}
+.anim-spot .scr-num.fresh .n{text-shadow:0 0 18px color-mix(in srgb,var(--s-ready) 55%,transparent)}
+@keyframes scr-spin{to{--scr-ang:360deg}}
+@keyframes scr-spring{0%{opacity:0;transform:translateY(18px) scale(.72)}
+    55%{opacity:1;transform:translateY(-2px) scale(1.03)}100%{opacity:1;transform:none}}
+/* preparing: a thin loading line under each number while the kitchen works */
+.scr-col.prep .scr-num::after{content:"";position:absolute;left:14%;right:14%;bottom:.12em;height:max(3px,.035em);border-radius:3px;
+    background:linear-gradient(90deg,transparent,var(--s-prep),transparent) 0 0/45% 100% no-repeat;
+    background-color:color-mix(in srgb,var(--s-prep) 12%,transparent);animation:scr-load 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes scr-load{0%{background-position:-45% 0}100%{background-position:145% 0}}
+.anim-none .scr-col.prep .scr-num::after{display:none}
 .anim-none .scr-num{animation:none}
 @media (prefers-reduced-motion:reduce){.scr-num,.scr-num.fresh,.scr-num.fresh::before,.scr-num.fresh::after{animation:none !important}}
 

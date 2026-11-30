@@ -4238,5 +4238,6 @@
     "scr.background":  "Fundo",
     "scr.bg.aurora":  "Em movimento",
     "scr.bg.still":  "Parado",
-    "scr.bg.plain":  "Simples"
+    "scr.bg.plain":  "Simples",
+    "scr.anim.spot":  "Holofote"
 }

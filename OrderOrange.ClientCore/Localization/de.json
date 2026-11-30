@@ -4238,5 +4238,6 @@
     "scr.background":  "Hintergrund",
     "scr.bg.aurora":  "Bewegt",
     "scr.bg.still":  "Ruhig",
-    "scr.bg.plain":  "Schlicht"
+    "scr.bg.plain":  "Schlicht",
+    "scr.anim.spot":  "Scheinwerfer"
 }

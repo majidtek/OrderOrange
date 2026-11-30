@@ -4238,5 +4238,6 @@
     "scr.background":  "背景",
     "scr.bg.aurora":  "动态",
     "scr.bg.still":  "静态",
-    "scr.bg.plain":  "纯色"
+    "scr.bg.plain":  "纯色",
+    "scr.anim.spot":  "聚光"
 }

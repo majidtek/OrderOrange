@@ -4238,5 +4238,6 @@
     "scr.background":  "Fondo",
     "scr.bg.aurora":  "En movimiento",
     "scr.bg.still":  "Fijo",
-    "scr.bg.plain":  "Liso"
+    "scr.bg.plain":  "Liso",
+    "scr.anim.spot":  "Foco"
 }

@@ -4238,5 +4238,6 @@
     "scr.background":  "Arrière-plan",
     "scr.bg.aurora":  "Animé",
     "scr.bg.still":  "Fixe",
-    "scr.bg.plain":  "Uni"
+    "scr.bg.plain":  "Uni",
+    "scr.anim.spot":  "Projecteur"
 }

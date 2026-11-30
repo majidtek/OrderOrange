@@ -4238,5 +4238,6 @@
     "scr.background":  "Sfondo",
     "scr.bg.aurora":  "In movimento",
     "scr.bg.still":  "Fermo",
-    "scr.bg.plain":  "Semplice"
+    "scr.bg.plain":  "Semplice",
+    "scr.anim.spot":  "Riflettore"
 }
