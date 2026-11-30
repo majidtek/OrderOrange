@@ -28584,10 +28584,12 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .scc .scr-tools a.scc-tv{opacity:.9;color:var(--s-ink);font-weight:700;font-size:14px}
 .scc .scc-tip{margin:-8px 0 14px;text-align:center;color:var(--s-dim);font-size:14px;font-weight:600}
 .scc .scr-num{font-size:clamp(26px,3.2vw,56px);min-width:4.2em;animation:none}
-.scc .scc-btn{cursor:pointer;font-family:inherit;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
-.scc .scc-btn:hover{transform:translateY(-2px);border-color:var(--s-ready);box-shadow:0 12px 30px -10px color-mix(in srgb,var(--s-ready) 60%,transparent)}
+.scc .scc-btn{cursor:pointer;font-family:inherit;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:border-color .15s,box-shadow .15s,background .15s}
+.scc .scc-btn:hover{border-color:var(--s-ready);background:color-mix(in srgb,var(--s-ready) 10%,var(--s-card));
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--s-ready) 35%,transparent)}
 .scc .scc-btn:active{transform:scale(.97)}
-.scc .scc-go{display:block;margin-top:.3em;font-size:.24em;font-weight:800;color:#06210F;background:var(--s-ready);
+.scc .scc-go{display:block;align-self:stretch;margin-top:.3em;font-size:.24em;font-weight:800;color:#06210F;background:var(--s-ready);
     border-radius:99px;padding:.3em .8em}
 .scc .scc-acts{display:flex;gap:6px;justify-content:center;margin-top:.35em}
 .scc .scc-acts button{font-family:inherit;font-size:max(12px,.2em);font-weight:800;border-radius:99px;padding:.45em .9em;cursor:pointer;
