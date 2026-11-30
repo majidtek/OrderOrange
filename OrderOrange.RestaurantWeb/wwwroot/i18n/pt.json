@@ -4181,7 +4181,7 @@
     "scr.settings":  "Definições do ecrã",
     "scr.thisTv":  "Guardado apenas neste televisor.",
     "scr.heading":  "Título (vazio = nome da loja)",
-    "scr.message":  "Mensagem sob Pronto (vazio = predefinida)",
+    "scr.message":  "Mensagem sob Pronto (opcional)",
     "scr.readyMinutes":  "Minutos que um número pronto fica",
     "scr.size":  "Tamanho dos números",
     "scr.sizeS":  "Pequeno",

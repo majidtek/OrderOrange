@@ -4181,7 +4181,7 @@
     "scr.settings":  "Ajustes de pantalla",
     "scr.thisTv":  "Se guarda solo en este televisor.",
     "scr.heading":  "Título (vacío = nombre del local)",
-    "scr.message":  "Mensaje bajo Listo (vacío = predeterminado)",
+    "scr.message":  "Mensaje bajo Listo (opcional)",
     "scr.readyMinutes":  "Minutos que permanece un número listo",
     "scr.size":  "Tamaño de los números",
     "scr.sizeS":  "Pequeño",

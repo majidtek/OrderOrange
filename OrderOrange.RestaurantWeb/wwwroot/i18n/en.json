@@ -4181,7 +4181,7 @@
     "scr.settings":  "Screen settings",
     "scr.thisTv":  "Saved on this TV only.",
     "scr.heading":  "Heading (empty = store name)",
-    "scr.message":  "Message under Ready (empty = default)",
+    "scr.message":  "Message under Ready (optional)",
     "scr.readyMinutes":  "Minutes a ready number stays",
     "scr.size":  "Number size",
     "scr.sizeS":  "Small",

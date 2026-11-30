@@ -4181,7 +4181,7 @@
     "scr.settings":  "Ekran ayarları",
     "scr.thisTv":  "Yalnızca bu televizyona kaydedilir.",
     "scr.heading":  "Başlık (boş = mağaza adı)",
-    "scr.message":  "Hazır altındaki mesaj (boş = varsayılan)",
+    "scr.message":  "Hazır altındaki mesaj (isteğe bağlı)",
     "scr.readyMinutes":  "Hazır numaranın kalacağı dakika",
     "scr.size":  "Numara boyutu",
     "scr.sizeS":  "Küçük",

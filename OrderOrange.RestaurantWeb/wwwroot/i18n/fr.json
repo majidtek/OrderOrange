@@ -4181,7 +4181,7 @@
     "scr.settings":  "Réglages de l'écran",
     "scr.thisTv":  "Enregistré sur ce téléviseur uniquement.",
     "scr.heading":  "Titre (vide = nom de la boutique)",
-    "scr.message":  "Message sous Prêt (vide = par défaut)",
+    "scr.message":  "Message sous Prêt (facultatif)",
     "scr.readyMinutes":  "Minutes d'affichage d'un numéro prêt",
     "scr.size":  "Taille des numéros",
     "scr.sizeS":  "Petit",

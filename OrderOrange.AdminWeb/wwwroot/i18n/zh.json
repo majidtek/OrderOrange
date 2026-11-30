@@ -4181,7 +4181,7 @@
     "scr.settings":  "屏幕设置",
     "scr.thisTv":  "仅保存在这台电视上。",
     "scr.heading":  "标题（留空 = 店铺名称）",
-    "scr.message":  "“可取餐”下方的提示（留空 = 默认）",
+    "scr.message":  "“可取餐”下方的提示（可选）",
     "scr.readyMinutes":  "可取餐号码显示的分钟数",
     "scr.size":  "号码大小",
     "scr.sizeS":  "小",

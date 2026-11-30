@@ -4181,7 +4181,7 @@
     "scr.settings":  "Anzeige-Einstellungen",
     "scr.thisTv":  "Nur auf diesem Fernseher gespeichert.",
     "scr.heading":  "Überschrift (leer = Name des Geschäfts)",
-    "scr.message":  "Text unter Fertig (leer = Standard)",
+    "scr.message":  "Text unter Fertig (optional)",
     "scr.readyMinutes":  "Minuten, die eine fertige Nummer bleibt",
     "scr.size":  "Nummerngröße",
     "scr.sizeS":  "Klein",

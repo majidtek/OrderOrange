@@ -87,9 +87,10 @@
                 {
                     <p class="scr-none">—</p>
                 }
-                else
+                else if (!string.IsNullOrWhiteSpace(V.Message))
                 {
-                    <p class="scr-hint">@(string.IsNullOrWhiteSpace(V.Message) ? L["scr.collect"] : V.Message)</p>
+                    @* No default line (Majed 2026-12-01: remove "Please collect your order"); only the admin's own message. *@
+                    <p class="scr-hint">@V.Message</p>
                 }
             </section>
         </main>
@@ -200,7 +201,7 @@
                 <MudSwitch T="bool" @bind-Value="_edit.ShowLogo" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showLogo"]" />
                 <MudSwitch T="bool" @bind-Value="_edit.ShowClock" Color="Color.Primary" Size="Size.Small" Label="@L["scr.showClock"]" />
                 <MudTextField @bind-Value="_edit.Heading" Label="@L["scr.heading"]" Placeholder="@_storeName" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
-                <MudTextField @bind-Value="_edit.Message" Label="@L["scr.message"]" Placeholder="@L["scr.collect"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
+                <MudTextField @bind-Value="_edit.Message" Label="@L["scr.message"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
 
                 <div class="sp-sec">@L["scr.secBehaviour"]</div>
                 <MudNumericField T="int" @bind-Value="_edit.ReadyMinutes" Label="@L["scr.readyMinutes"]" Min="1" Max="240" Variant="Variant.Outlined" Margin="Margin.Dense" />
