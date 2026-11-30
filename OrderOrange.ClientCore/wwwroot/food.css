@@ -28472,7 +28472,8 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .scr-col h2 .cnt{font-size:.45em;font-weight:800;padding:.15em .6em;border-radius:99px;background:var(--s-line);color:var(--s-ink)}
 .scr-col.prep h2{color:var(--s-prep)}
 .scr-col.ready h2{color:var(--s-ready)}
-.scr-nums{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:clamp(8px,1vw,18px);overflow:hidden}
+.scr-nums{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:clamp(8px,1vw,18px);overflow:hidden;
+    padding:clamp(10px,1.2vw,22px);margin:calc(-1 * clamp(10px,1.2vw,22px))}
 
 /* the tile */
 .scr-num{--c:var(--s-prep);min-width:3.4em;padding:.14em .5em .18em;text-align:center;direction:ltr;
@@ -28491,14 +28492,28 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .tile-minimal .scr-col.ready .scr-num .n,.scr-cols.tile-minimal .scr-col.ready .scr-num{color:var(--s-ready)}
 .scr.th-contrast .scr-num{box-shadow:none}
 
-/* a number that has just turned ready */
-.anim-pulse .scr-num.fresh{animation:scr-pulse 1s ease-in-out infinite}
-.anim-glow .scr-num.fresh{animation:scr-glow 1.4s ease-in-out infinite}
+/* a number that has just turned ready: it pops in once, then calls for attention without
+   growing (a growing tile was clipped by its column - LOQMA TV 2026-12-01) */
+.scr-num{position:relative;isolation:isolate}
+.scr-col.ready .scr-num.fresh{background:color-mix(in srgb,var(--s-ready) 28%,var(--s-card));border-color:var(--s-ready)}
+.anim-pulse .scr-num.fresh,.anim-glow .scr-num.fresh{animation:scr-pop .7s cubic-bezier(.34,1.56,.64,1) both}
+/* pulse: two rings ripple out from the tile and fade */
+.anim-pulse .scr-num.fresh::before,.anim-pulse .scr-num.fresh::after{content:"";position:absolute;inset:-3px;border-radius:inherit;
+    border:3px solid var(--s-ready);pointer-events:none;z-index:-1;animation:scr-ring 1.8s cubic-bezier(.2,.7,.3,1) infinite}
+.anim-pulse .scr-num.fresh::after{animation-delay:.9s}
+/* glow: a breathing halo and a light sweeping across the tile */
+.anim-glow .scr-num.fresh{animation:scr-pop .7s cubic-bezier(.34,1.56,.64,1) both,scr-glow 1.8s ease-in-out .7s infinite;overflow:hidden}
+.anim-glow .scr-num.fresh::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);
+    animation:scr-shine 2.4s ease-in-out .5s infinite}
 @keyframes scr-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes scr-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes scr-pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes scr-ring{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.13,1.25)}}
 @keyframes scr-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--s-ready) 0%,transparent)}
-    50%{box-shadow:0 0 44px 8px color-mix(in srgb,var(--s-ready) 70%,transparent)}}
+    50%{box-shadow:0 0 26px 5px color-mix(in srgb,var(--s-ready) 65%,transparent)}}
+@keyframes scr-shine{0%{left:-60%}55%,100%{left:130%}}
 .anim-none .scr-num{animation:none}
+@media (prefers-reduced-motion:reduce){.scr-num,.scr-num.fresh,.scr-num.fresh::before,.scr-num.fresh::after{animation:none !important}}
 
 .scr-none{text-align:center;color:var(--s-line);font-size:clamp(28px,5vw,80px);margin:8vh 0 0}
 .scr-hint{margin:auto 0 0;padding-top:14px;text-align:center;color:var(--s-ready);font-weight:800;font-size:clamp(16px,2vw,34px)}
