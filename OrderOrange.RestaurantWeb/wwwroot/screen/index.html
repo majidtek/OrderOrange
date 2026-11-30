@@ -7,24 +7,26 @@
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <title>OrderOrange — Order screen</title>
-<link rel="stylesheet" href="screen.css?v=2">
+<link rel="stylesheet" href="screen.css?v=3">
 </head>
 <body>
 
-<!-- two slow glows behind everything -->
+<!-- two soft washes of colour behind everything -->
 <div class="bg"><i class="a"></i><i class="b"></i></div>
 
 <!-- ============ the code, typed once on the TV ============ -->
 <div id="scr-code" class="scr">
-  <div class="code-box">
-    <div class="brand">🍊 <span class="o">Order</span><span class="r">Orange</span></div>
-    <div class="code-title" data-t="codeTitle">Order screen</div>
-    <div class="code-sub" data-t="codeSub">Type the screen code from Partner → Order screen.</div>
-    <form id="code-form" autocomplete="off">
-      <input type="text" id="code-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="5000123-a1b2c3">
-      <div id="code-err" class="err"></div>
-      <button type="submit" class="btn" data-t="start">Start</button>
-    </form>
+  <div class="code-wrap">
+    <div class="code-card">
+      <div class="brand">🍊 <span class="o">Order</span><span class="r">Orange</span></div>
+      <div class="code-title" data-t="codeTitle">Order screen</div>
+      <div class="code-sub" data-t="codeSub">Type the screen code from Partner → Order screen.</div>
+      <form id="code-form" autocomplete="off">
+        <input type="text" id="code-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="5000123-a1b2c3">
+        <div id="code-err" class="err"></div>
+        <button type="submit" class="btn" data-t="start">Start</button>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -32,12 +34,12 @@
 <div id="scr-board" class="scr">
   <header>
     <div class="store"><span id="logo"></span><span id="store-name"></span></div>
-    <div class="right"><span id="live"></span><span id="clock"></span></div>
+    <div class="pill"><span id="live"></span><span id="clock"></span></div>
   </header>
   <main>
     <section class="col prep">
       <h2>
-        <span class="cook"><i></i><i></i><i></i></span>
+        <span class="ic cook"><i></i><i></i><i></i></span>
         <span class="ttl" data-t="preparing">Preparing</span>
         <span class="count" id="count-prep">0</span>
       </h2>
@@ -45,7 +47,7 @@
     </section>
     <section class="col ready">
       <h2>
-        <svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>
+        <span class="ic ok"><svg class="tick" viewBox="0 0 52 52"><path d="M14 27l8 8 16-18"/></svg></span>
         <span class="ttl" data-t="ready">Ready</span>
         <span class="count" id="count-ready">0</span>
       </h2>
@@ -58,12 +60,13 @@
 <!-- ============ a number that has just become ready ============ -->
 <div id="spot">
   <div class="spot-card">
-    <svg class="spot-tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>
+    <div class="spot-badge"><svg class="tick" viewBox="0 0 52 52"><path d="M14 27l8 8 16-18"/></svg></div>
     <div class="spot-label" data-t="ready">Ready</div>
     <div class="spot-num" id="spot-num"></div>
+    <div class="spot-bar"></div>
   </div>
 </div>
 
-<script src="screen.js?v=2"></script>
+<script src="screen.js?v=3"></script>
 </body>
 </html>

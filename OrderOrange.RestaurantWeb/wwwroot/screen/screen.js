@@ -302,6 +302,9 @@
   // ---------------------------------------------------------------- start
   LANG = pickLang();
   if (param('lang')) store('oo.screen.lang', LANG);
+  // Light by default; "?theme=dark" suits a dim room, and the TV remembers the choice.
+  if (param('theme')) store('oo.screen.theme', param('theme') === 'dark' ? 'dark' : null);
+  if ((param('theme') || store('oo.screen.theme')) === 'dark') document.documentElement.className = 'dark';
   applyWords();
   tick();
   setInterval(tick, 15000);
