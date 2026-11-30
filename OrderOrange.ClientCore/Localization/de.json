@@ -4177,5 +4177,18 @@
     "scr.preparing":  "In Zubereitung",
     "scr.ready":  "Fertig",
     "scr.collect":  "Bitte holen Sie Ihre Bestellung ab",
-    "scr.exit":  "Bestellanzeige verlassen"
+    "scr.exit":  "Bestellanzeige verlassen",
+    "scr.settings":  "Anzeige-Einstellungen",
+    "scr.thisTv":  "Nur auf diesem Fernseher gespeichert.",
+    "scr.heading":  "Überschrift (leer = Name des Geschäfts)",
+    "scr.message":  "Text unter Fertig (leer = Standard)",
+    "scr.readyMinutes":  "Minuten, die eine fertige Nummer bleibt",
+    "scr.size":  "Nummerngröße",
+    "scr.sizeS":  "Klein",
+    "scr.sizeM":  "Mittel",
+    "scr.sizeL":  "Groß",
+    "scr.showPreparing":  "Spalte In Zubereitung anzeigen",
+    "scr.showDelivery":  "Lieferbestellungen anzeigen",
+    "scr.sound":  "Ton, wenn eine Bestellung fertig ist",
+    "scr.defaults":  "Standard"
 }

@@ -4177,5 +4177,18 @@
     "scr.preparing":  "En préparation",
     "scr.ready":  "Prêt",
     "scr.collect":  "Veuillez récupérer votre commande",
-    "scr.exit":  "Quitter l'écran des commandes"
+    "scr.exit":  "Quitter l'écran des commandes",
+    "scr.settings":  "Réglages de l'écran",
+    "scr.thisTv":  "Enregistré sur ce téléviseur uniquement.",
+    "scr.heading":  "Titre (vide = nom de la boutique)",
+    "scr.message":  "Message sous Prêt (vide = par défaut)",
+    "scr.readyMinutes":  "Minutes d'affichage d'un numéro prêt",
+    "scr.size":  "Taille des numéros",
+    "scr.sizeS":  "Petit",
+    "scr.sizeM":  "Moyen",
+    "scr.sizeL":  "Grand",
+    "scr.showPreparing":  "Afficher la colonne En préparation",
+    "scr.showDelivery":  "Afficher les commandes en livraison",
+    "scr.sound":  "Son quand une commande est prête",
+    "scr.defaults":  "Par défaut"
 }

@@ -4177,5 +4177,18 @@
     "scr.preparing":  "Preparing",
     "scr.ready":  "Ready",
     "scr.collect":  "Please collect your order",
-    "scr.exit":  "Leave the order screen"
+    "scr.exit":  "Leave the order screen",
+    "scr.settings":  "Screen settings",
+    "scr.thisTv":  "Saved on this TV only.",
+    "scr.heading":  "Heading (empty = store name)",
+    "scr.message":  "Message under Ready (empty = default)",
+    "scr.readyMinutes":  "Minutes a ready number stays",
+    "scr.size":  "Number size",
+    "scr.sizeS":  "Small",
+    "scr.sizeM":  "Medium",
+    "scr.sizeL":  "Large",
+    "scr.showPreparing":  "Show the Preparing column",
+    "scr.showDelivery":  "Show delivery orders",
+    "scr.sound":  "Sound when an order is ready",
+    "scr.defaults":  "Defaults"
 }

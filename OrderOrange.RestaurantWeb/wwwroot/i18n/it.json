@@ -4177,5 +4177,18 @@
     "scr.preparing":  "In preparazione",
     "scr.ready":  "Pronto",
     "scr.collect":  "Ritira il tuo ordine",
-    "scr.exit":  "Esci dallo schermo ordini"
+    "scr.exit":  "Esci dallo schermo ordini",
+    "scr.settings":  "Impostazioni schermo",
+    "scr.thisTv":  "Salvato solo su questo televisore.",
+    "scr.heading":  "Titolo (vuoto = nome del locale)",
+    "scr.message":  "Messaggio sotto Pronto (vuoto = predefinito)",
+    "scr.readyMinutes":  "Minuti in cui resta un numero pronto",
+    "scr.size":  "Dimensione dei numeri",
+    "scr.sizeS":  "Piccola",
+    "scr.sizeM":  "Media",
+    "scr.sizeL":  "Grande",
+    "scr.showPreparing":  "Mostra la colonna In preparazione",
+    "scr.showDelivery":  "Mostra ordini a domicilio",
+    "scr.sound":  "Suono quando un ordine è pronto",
+    "scr.defaults":  "Predefiniti"
 }

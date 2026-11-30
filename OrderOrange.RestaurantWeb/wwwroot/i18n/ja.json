@@ -4177,5 +4177,18 @@
     "scr.preparing":  "調理中",
     "scr.ready":  "お渡し可",
     "scr.collect":  "ご注文をお受け取りください",
-    "scr.exit":  "注文表示画面を閉じる"
+    "scr.exit":  "注文表示画面を閉じる",
+    "scr.settings":  "画面の設定",
+    "scr.thisTv":  "このテレビにのみ保存されます。",
+    "scr.heading":  "見出し（空欄 = 店舗名）",
+    "scr.message":  "「お渡し可」の下のメッセージ（空欄 = 標準）",
+    "scr.readyMinutes":  "お渡し可の番号を表示する分数",
+    "scr.size":  "番号の大きさ",
+    "scr.sizeS":  "小",
+    "scr.sizeM":  "中",
+    "scr.sizeL":  "大",
+    "scr.showPreparing":  "「調理中」の列を表示",
+    "scr.showDelivery":  "配達の注文を表示",
+    "scr.sound":  "注文の準備ができたら音を鳴らす",
+    "scr.defaults":  "標準に戻す"
 }

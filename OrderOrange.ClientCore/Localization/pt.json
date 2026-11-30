@@ -4177,5 +4177,18 @@
     "scr.preparing":  "Em preparação",
     "scr.ready":  "Pronto",
     "scr.collect":  "Por favor, recolha o seu pedido",
-    "scr.exit":  "Sair do ecrã de pedidos"
+    "scr.exit":  "Sair do ecrã de pedidos",
+    "scr.settings":  "Definições do ecrã",
+    "scr.thisTv":  "Guardado apenas neste televisor.",
+    "scr.heading":  "Título (vazio = nome da loja)",
+    "scr.message":  "Mensagem sob Pronto (vazio = predefinida)",
+    "scr.readyMinutes":  "Minutos que um número pronto fica",
+    "scr.size":  "Tamanho dos números",
+    "scr.sizeS":  "Pequeno",
+    "scr.sizeM":  "Médio",
+    "scr.sizeL":  "Grande",
+    "scr.showPreparing":  "Mostrar a coluna Em preparação",
+    "scr.showDelivery":  "Mostrar pedidos de entrega",
+    "scr.sound":  "Som quando um pedido fica pronto",
+    "scr.defaults":  "Predefinições"
 }

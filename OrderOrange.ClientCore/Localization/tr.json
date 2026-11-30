@@ -4177,5 +4177,18 @@
     "scr.preparing":  "Hazırlanıyor",
     "scr.ready":  "Hazır",
     "scr.collect":  "Lütfen siparişinizi alın",
-    "scr.exit":  "Sipariş ekranından çık"
+    "scr.exit":  "Sipariş ekranından çık",
+    "scr.settings":  "Ekran ayarları",
+    "scr.thisTv":  "Yalnızca bu televizyona kaydedilir.",
+    "scr.heading":  "Başlık (boş = mağaza adı)",
+    "scr.message":  "Hazır altındaki mesaj (boş = varsayılan)",
+    "scr.readyMinutes":  "Hazır numaranın kalacağı dakika",
+    "scr.size":  "Numara boyutu",
+    "scr.sizeS":  "Küçük",
+    "scr.sizeM":  "Orta",
+    "scr.sizeL":  "Büyük",
+    "scr.showPreparing":  "Hazırlanıyor sütununu göster",
+    "scr.showDelivery":  "Paket servis siparişlerini göster",
+    "scr.sound":  "Sipariş hazır olunca ses",
+    "scr.defaults":  "Varsayılanlar"
 }

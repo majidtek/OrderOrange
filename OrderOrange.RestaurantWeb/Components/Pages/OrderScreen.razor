@@ -13,8 +13,8 @@
    book as the Orders page, so the kitchen screen's "Start cooking" / "Ready" buttons, or
    the status on the Orders page, move a number from one side to the other. A ready
    number leaves by itself once it is collected or after a while, so nobody has to tidy
-   the screen. Optional query: ?ready=20 (minutes a ready number stays), ?delivery=0
-   (hide delivery orders). *@
+   the screen. A store admin (Settings permission) gets a gear to tune the screen; the
+   choices are kept on that TV (Majed 2026-12-01: "TV admin"). *@
 
 <PageTitle>OrderOrange — @L["scr.title"]</PageTitle>
 
@@ -22,10 +22,14 @@
     <header class="scr-bar">
         <div class="scr-store">
             <span class="dot @(_stale ? "off" : "")"></span>
-            <b>@_storeName</b>
+            <b>@(string.IsNullOrWhiteSpace(_cfg.Heading) ? _storeName : _cfg.Heading)</b>
         </div>
         <div class="scr-tools">
-            <button type="button" title="@L["kds.sound"]" class="@(_sound ? "on" : "")" @onclick="ToggleSound" @onclick:stopPropagation="true">@(_sound ? "🔔" : "🔕")</button>
+            @if (IsAdmin)
+            {
+                <button type="button" title="@L["scr.settings"]" @onclick="OpenSettings" @onclick:stopPropagation="true">⚙</button>
+                <button type="button" title="@L["kds.sound"]" class="@(_cfg.Sound ? "on" : "")" @onclick="ToggleSound" @onclick:stopPropagation="true">@(_cfg.Sound ? "🔔" : "🔕")</button>
+            }
             <button type="button" title="@L["kds.fullscreen"]" @onclick="ToggleFullscreen" @onclick:stopPropagation="true">⛶</button>
             <a href="/orders" title="@L["scr.exit"]">✕</a>
             <span class="clock">@Fmt.Time(Fmt.ServerNow)</span>
@@ -38,20 +42,23 @@
     }
     else
     {
-        <main class="scr-cols">
-            <section class="scr-col prep">
-                <h2>@L["scr.preparing"]</h2>
-                <div class="scr-nums">
-                    @foreach (var o in Preparing)
+        <main class="scr-cols size-@_cfg.Size @(_cfg.ShowPreparing ? "" : "one")">
+            @if (_cfg.ShowPreparing)
+            {
+                <section class="scr-col prep">
+                    <h2>@L["scr.preparing"]</h2>
+                    <div class="scr-nums">
+                        @foreach (var o in Preparing)
+                        {
+                            <div class="scr-num"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                        }
+                    </div>
+                    @if (Preparing.Count == 0)
                     {
-                        <div class="scr-num"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                        <p class="scr-none">—</p>
                     }
-                </div>
-                @if (Preparing.Count == 0)
-                {
-                    <p class="scr-none">—</p>
-                }
-            </section>
+                </section>
+            }
 
             <section class="scr-col ready">
                 <h2>@L["scr.ready"]</h2>
@@ -67,30 +74,70 @@
                 }
                 else
                 {
-                    <p class="scr-hint">@L["scr.collect"]</p>
+                    <p class="scr-hint">@(string.IsNullOrWhiteSpace(_cfg.Message) ? L["scr.collect"] : _cfg.Message)</p>
                 }
             </section>
         </main>
+    }
+
+    @if (_edit is not null)
+    {
+        <div class="scr-settings" @onclick:stopPropagation="true">
+            <MudPaper Class="pa-4 rounded-xl" Style="width:min(440px,94vw);max-height:92vh;overflow:auto">
+                <MudText Typo="Typo.h6" Class="mb-1">@L["scr.settings"]</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-3">@L["scr.thisTv"]</MudText>
+                <MudTextField @bind-Value="_edit.Heading" Label="@L["scr.heading"]" Placeholder="@_storeName" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
+                <MudTextField @bind-Value="_edit.Message" Label="@L["scr.message"]" Placeholder="@L["scr.collect"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
+                <MudNumericField T="int" @bind-Value="_edit.ReadyMinutes" Label="@L["scr.readyMinutes"]" Min="1" Max="240" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" />
+                <MudSelect T="string" @bind-Value="_edit.Size" Label="@L["scr.size"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2">
+                    <MudSelectItem Value="@("s")">@L["scr.sizeS"]</MudSelectItem>
+                    <MudSelectItem Value="@("m")">@L["scr.sizeM"]</MudSelectItem>
+                    <MudSelectItem Value="@("l")">@L["scr.sizeL"]</MudSelectItem>
+                </MudSelect>
+                <MudSwitch T="bool" @bind-Value="_edit.ShowPreparing" Color="Color.Primary" Label="@L["scr.showPreparing"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.ShowDelivery" Color="Color.Primary" Label="@L["scr.showDelivery"]" />
+                <MudSwitch T="bool" @bind-Value="_edit.Sound" Color="Color.Primary" Label="@L["scr.sound"]" />
+                <div class="d-flex mt-3" style="gap:8px">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveSettings">@L["common.save"]</MudButton>
+                    <MudButton Variant="Variant.Text" OnClick="@(() => _edit = null)">@L["common.cancel"]</MudButton>
+                    <MudSpacer />
+                    <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="@(() => _edit = new ScreenSettings())">@L["scr.defaults"]</MudButton>
+                </div>
+            </MudPaper>
+        </div>
     }
 </div>
 
 @code {
     private List<OrderDto>? _orders;
     private string _storeName = "";
-    private bool _sound = true, _stale, _primed;
-    private int _readyMinutes = 20;
-    private bool _showDelivery = true;
+    private bool _stale, _primed;
     private System.Threading.Timer? _poll, _tick;
+    private ScreenSettings _cfg = new();
+    private ScreenSettings? _edit;
+    private const string StorageKey = "oo-order-screen";
 
     /// <summary>When this screen first saw each number as ready — drives the flash and the ding.</summary>
     private readonly Dictionary<int, DateTime> _readySeen = [];
 
+    /// <summary>What a store admin can tune on this TV. Kept in the TV browser's own storage.</summary>
+    private sealed class ScreenSettings
+    {
+        public string Heading { get; set; } = "";
+        public string Message { get; set; } = "";
+        public int ReadyMinutes { get; set; } = 20;
+        public string Size { get; set; } = "m";
+        public bool ShowPreparing { get; set; } = true;
+        public bool ShowDelivery { get; set; } = true;
+        public bool Sound { get; set; } = true;
+        public ScreenSettings Copy() => (ScreenSettings)MemberwiseClone();
+    }
+
+    /// <summary>The owner, or a teammate whose role may change the store's settings.</summary>
+    private bool IsAdmin => Perm.Allows(State.StoreRole, State.Perms, Perm.Settings);
+
     protected override async Task OnInitializedAsync()
     {
-        var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
-        if (int.TryParse(q["ready"], out var m) && m is >= 1 and <= 240) _readyMinutes = m;
-        if (q["delivery"] == "0") _showDelivery = false;
-
         L.Changed += OnLang;
         _storeName = State.RestaurantName ?? "";
         await Reload();
@@ -102,6 +149,41 @@
     {
         if (!first) return;
         try { await JS.InvokeVoidAsync("mfKds.keepAwake"); } catch { }
+        try
+        {
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (!string.IsNullOrWhiteSpace(json)
+                && System.Text.Json.JsonSerializer.Deserialize<ScreenSettings>(json) is { } saved)
+            {
+                _cfg = Clean(saved);
+                StateHasChanged();
+            }
+        }
+        catch { }
+    }
+
+    private static ScreenSettings Clean(ScreenSettings s)
+    {
+        s.ReadyMinutes = Math.Clamp(s.ReadyMinutes, 1, 240);
+        if (s.Size is not ("s" or "m" or "l")) s.Size = "m";
+        s.Heading = (s.Heading ?? "").Trim();
+        s.Message = (s.Message ?? "").Trim();
+        return s;
+    }
+
+    private void OpenSettings() => _edit = _cfg.Copy();
+
+    private async Task SaveSettings()
+    {
+        if (_edit is null || !IsAdmin) return;
+        _cfg = Clean(_edit);
+        _edit = null;
+        await Store();
+    }
+
+    private async Task Store()
+    {
+        try { await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, System.Text.Json.JsonSerializer.Serialize(_cfg)); } catch { }
     }
 
     private async Task Reload()
@@ -120,7 +202,7 @@
             foreach (var id in fresh) _readySeen[id] = _primed ? DateTime.UtcNow : DateTime.MinValue;
             foreach (var gone in _readySeen.Keys.Where(id => !nowReady.Contains(id)).ToList()) _readySeen.Remove(gone);
 
-            if (_primed && fresh.Count > 0 && _sound)
+            if (_primed && fresh.Count > 0 && _cfg.Sound)
                 try { await JS.InvokeVoidAsync("mfKds.ding", 2); } catch { }
             _primed = true;
             StateHasChanged();
@@ -133,7 +215,7 @@
     {
         var now = Fmt.ServerNow;
         return (_orders ?? []).Where(o =>
-            (_showDelivery || o.OrderType != OrderType.Delivery)
+            (_cfg.ShowDelivery || o.OrderType != OrderType.Delivery)
             && (o.ScheduledFor is { } when ? when.Date == now.Date : o.PlacedAt >= now.AddHours(-12)));
     }
 
@@ -141,12 +223,12 @@
         .Where(o => o.Status is OrderStatus.Pending or OrderStatus.Accepted or OrderStatus.Preparing)
         .OrderBy(o => o.PlacedAt).ToList();
 
-    /// <summary>Ready and not yet collected, newest first, for as long as the shop's window allows.</summary>
+    /// <summary>Ready and not yet collected, newest first, for as long as the admin's window allows.</summary>
     private List<OrderDto> Ready
     {
         get
         {
-            var cutoff = Fmt.ServerNow.AddMinutes(-_readyMinutes);
+            var cutoff = Fmt.ServerNow.AddMinutes(-_cfg.ReadyMinutes);
             return Today()
                 .Where(o => o.Status == OrderStatus.Ready && ReadyAt(o) >= cutoff)
                 .OrderByDescending(ReadyAt).ToList();
@@ -179,8 +261,9 @@
 
     private async Task ToggleSound()
     {
-        _sound = !_sound;
-        if (_sound) try { await JS.InvokeVoidAsync("mfKds.ding", 1); } catch { }
+        _cfg.Sound = !_cfg.Sound;
+        await Store();
+        if (_cfg.Sound) try { await JS.InvokeVoidAsync("mfKds.ding", 1); } catch { }
     }
 
     private async Task ToggleFullscreen()
