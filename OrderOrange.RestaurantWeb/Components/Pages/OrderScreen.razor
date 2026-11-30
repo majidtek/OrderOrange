@@ -307,6 +307,8 @@
     /// <summary>Everything a store admin can design on this TV. Kept in the TV browser's own storage.</summary>
     private sealed class ScreenSettings
     {
+        /// <summary>Settings shape: 2 = One panel exists. A design saved before that moves to One panel once.</summary>
+        public int Version { get; set; } = 2;
         public string Theme { get; set; } = "midnight";
         public string Background { get; set; } = "aurora";
         public string PrepColor { get; set; } = "";
@@ -411,7 +413,12 @@
             if (!string.IsNullOrWhiteSpace(json)
                 && System.Text.Json.JsonSerializer.Deserialize<ScreenSettings>(json) is { } saved)
             {
+                // A design saved before One panel existed has no Version field at all.
+                var old = !json.Contains("\"Version\"");
+                if (old) saved.Version = 1;
                 _cfg = Clean(saved);
+                if (old)
+                    try { await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, System.Text.Json.JsonSerializer.Serialize(_cfg)); } catch { }
                 StateHasChanged();
             }
         }
@@ -427,6 +434,9 @@
         if (!Tiles.Contains(s.Tile)) s.Tile = d.Tile;
         if (!Animations.Contains(s.Animation)) s.Animation = d.Animation;
         if (!Backgrounds.Contains(s.Background)) s.Background = d.Background;
+        // Majed 2026-12-01: "still two panel not one" - a design saved before One panel existed
+        // switches to it once; after that the admin's own layout choice is kept.
+        if (s.Version < 2) { s.Layout = "one"; s.Version = 2; }
         if (!OneOrders.Contains(s.OneOrder)) s.OneOrder = d.OneOrder;
         if (s.PrepColor is { Length: > 0 } p && !Colors.Contains(p)) s.PrepColor = "";
         if (s.ReadyColor is { Length: > 0 } r && !Colors.Contains(r)) s.ReadyColor = "";
