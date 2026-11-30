@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Fixe",
     "scr.bg.plain":  "Uni",
     "scr.anim.spot":  "Projecteur",
-    "scr.lay.one":  "Un seul panneau"
+    "scr.lay.one":  "Un seul panneau",
+    "scr.oneOrder":  "Ordre dans le panneau",
+    "scr.one.ready":  "Prêtes d'abord",
+    "scr.one.prep":  "En préparation d'abord",
+    "scr.one.number":  "Par numéro de commande",
+    "scr.oneStatus":  "Afficher l'état sur chaque commande",
+    "scr.oneCounts":  "Afficher les totaux en haut"
 }

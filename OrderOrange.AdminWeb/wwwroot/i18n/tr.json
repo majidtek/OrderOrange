@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Sabit",
     "scr.bg.plain":  "Düz",
     "scr.anim.spot":  "Spot ışığı",
-    "scr.lay.one":  "Tek panel"
+    "scr.lay.one":  "Tek panel",
+    "scr.oneOrder":  "Paneldeki sıra",
+    "scr.one.ready":  "Önce hazırlar",
+    "scr.one.prep":  "Önce hazırlananlar",
+    "scr.one.number":  "Sipariş numarasına göre",
+    "scr.oneStatus":  "Her siparişte durumu göster",
+    "scr.oneCounts":  "Sayıları üstte göster"
 }

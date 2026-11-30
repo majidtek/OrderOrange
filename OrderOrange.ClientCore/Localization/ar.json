@@ -5333,5 +5333,11 @@
     "scr.bg.still":  "ثابتة",
     "scr.bg.plain":  "سادة",
     "scr.anim.spot":  "إضاءة",
-    "scr.lay.one":  "لوحة واحدة"
+    "scr.lay.one":  "لوحة واحدة",
+    "scr.oneOrder":  "الترتيب داخل اللوحة",
+    "scr.one.ready":  "الجاهز أولًا",
+    "scr.one.prep":  "قيد التحضير أولًا",
+    "scr.one.number":  "حسب رقم الطلب",
+    "scr.oneStatus":  "إظهار حالة كل طلب",
+    "scr.oneCounts":  "إظهار الأعداد في الأعلى"
 }

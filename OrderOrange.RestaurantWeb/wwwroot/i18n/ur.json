@@ -5333,5 +5333,11 @@
     "scr.bg.still":  "ساکن",
     "scr.bg.plain":  "سادہ",
     "scr.anim.spot":  "اسپاٹ لائٹ",
-    "scr.lay.one":  "ایک پینل"
+    "scr.lay.one":  "ایک پینل",
+    "scr.oneOrder":  "پینل میں ترتیب",
+    "scr.one.ready":  "پہلے تیار",
+    "scr.one.prep":  "پہلے تیار ہو رہے",
+    "scr.one.number":  "آرڈر نمبر کے مطابق",
+    "scr.oneStatus":  "ہر آرڈر پر حالت دکھائیں",
+    "scr.oneCounts":  "اوپر تعداد دکھائیں"
 }

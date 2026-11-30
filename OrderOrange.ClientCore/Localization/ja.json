@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "静止",
     "scr.bg.plain":  "単色",
     "scr.anim.spot":  "スポットライト",
-    "scr.lay.one":  "1つのパネル"
+    "scr.lay.one":  "1つのパネル",
+    "scr.oneOrder":  "パネル内の並び順",
+    "scr.one.ready":  "お渡し可を先に",
+    "scr.one.prep":  "調理中を先に",
+    "scr.one.number":  "注文番号順",
+    "scr.oneStatus":  "各注文に状態を表示",
+    "scr.oneCounts":  "上部に件数を表示"
 }

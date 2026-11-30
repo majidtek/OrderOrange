@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "स्थिर",
     "scr.bg.plain":  "सादा",
     "scr.anim.spot":  "स्पॉटलाइट",
-    "scr.lay.one":  "एक पैनल"
+    "scr.lay.one":  "एक पैनल",
+    "scr.oneOrder":  "पैनल में क्रम",
+    "scr.one.ready":  "पहले तैयार",
+    "scr.one.prep":  "पहले तैयार हो रहे",
+    "scr.one.number":  "ऑर्डर नंबर से",
+    "scr.oneStatus":  "हर ऑर्डर पर स्थिति दिखाएँ",
+    "scr.oneCounts":  "ऊपर गिनती दिखाएँ"
 }

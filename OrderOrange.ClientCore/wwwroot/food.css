@@ -28671,3 +28671,4 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
     border:1px solid var(--s-line);background:transparent;color:var(--s-ink)}
 .scc .scc-acts button.ok{background:var(--s-ready);border-color:var(--s-ready);color:#06210F}
 .scc .busy{opacity:.45;pointer-events:none}
+.sp-sub{margin:8px 0 2px;padding:10px 12px 6px;border-radius:14px;background:#FFF7F1;border:1px solid #FFE2CF}

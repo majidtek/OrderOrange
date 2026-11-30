@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Still",
     "scr.bg.plain":  "Plain",
     "scr.anim.spot":  "Spotlight",
-    "scr.lay.one":  "One panel"
+    "scr.lay.one":  "One panel",
+    "scr.oneOrder":  "Order in the panel",
+    "scr.one.ready":  "Ready first",
+    "scr.one.prep":  "Preparing first",
+    "scr.one.number":  "By order number",
+    "scr.oneStatus":  "Show the status label on each order",
+    "scr.oneCounts":  "Show the counts at the top"
 }

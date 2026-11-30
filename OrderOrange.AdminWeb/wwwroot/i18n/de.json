@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Ruhig",
     "scr.bg.plain":  "Schlicht",
     "scr.anim.spot":  "Scheinwerfer",
-    "scr.lay.one":  "Ein Feld"
+    "scr.lay.one":  "Ein Feld",
+    "scr.oneOrder":  "Reihenfolge im Feld",
+    "scr.one.ready":  "Fertige zuerst",
+    "scr.one.prep":  "In Zubereitung zuerst",
+    "scr.one.number":  "Nach Bestellnummer",
+    "scr.oneStatus":  "Status auf jeder Bestellung anzeigen",
+    "scr.oneCounts":  "Anzahl oben anzeigen"
 }

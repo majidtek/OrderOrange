@@ -5333,5 +5333,11 @@
     "scr.bg.still":  "ثابت",
     "scr.bg.plain":  "ساده",
     "scr.anim.spot":  "نورافکن",
-    "scr.lay.one":  "یک پنل"
+    "scr.lay.one":  "یک پنل",
+    "scr.oneOrder":  "ترتیب در پنل",
+    "scr.one.ready":  "اول آماده‌ها",
+    "scr.one.prep":  "اول در حال آماده‌سازی",
+    "scr.one.number":  "بر اساس شماره سفارش",
+    "scr.oneStatus":  "نمایش وضعیت روی هر سفارش",
+    "scr.oneCounts":  "نمایش تعدادها در بالا"
 }

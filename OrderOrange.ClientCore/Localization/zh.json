@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "静态",
     "scr.bg.plain":  "纯色",
     "scr.anim.spot":  "聚光",
-    "scr.lay.one":  "单一面板"
+    "scr.lay.one":  "单一面板",
+    "scr.oneOrder":  "面板内排序",
+    "scr.one.ready":  "可取餐优先",
+    "scr.one.prep":  "制作中优先",
+    "scr.one.number":  "按订单号",
+    "scr.oneStatus":  "在每个订单上显示状态",
+    "scr.oneCounts":  "在顶部显示数量"
 }

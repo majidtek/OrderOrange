@@ -62,18 +62,17 @@
             {
                 @* One panel (Majed 2026-12-01): every order together, ready ones first in their own colour. *@
                 <section class="scr-col one" style="--s-scale:@Fit(Ready.Count + Preparing.Count)">
-                    <h2>
-                        <span class="lg ready">✓ @L["scr.ready"]<span class="cnt">@Ready.Count</span></span>
-                        <span class="lg prep">⏳ @L["scr.preparing"]<span class="cnt">@Preparing.Count</span></span>
-                    </h2>
+                    @if (V.OneCounts)
+                    {
+                        <h2>
+                            <span class="lg ready">✓ @L["scr.ready"]<span class="cnt">@Ready.Count</span></span>
+                            <span class="lg prep">⏳ @L["scr.preparing"]<span class="cnt">@Preparing.Count</span></span>
+                        </h2>
+                    }
                     <div class="scr-nums">
-                        @foreach (var o in Ready)
+                        @foreach (var (o, ready) in OnePanel())
                         {
-                            @Tile(o, true)
-                        }
-                        @foreach (var o in Preparing)
-                        {
-                            @Tile(o, false)
+                            @Tile(o, ready)
                         }
                     </div>
                     @if (Ready.Count + Preparing.Count == 0)
@@ -197,6 +196,23 @@
                     }
                 </div>
 
+                @if (_edit.Layout == "one")
+                {
+                    @* The one panel's own choices (Majed 2026-12-01: "update admin setting for it"). *@
+                    <div class="sp-sub">
+                        <label class="sp-lbl">@L["scr.oneOrder"]</label>
+                        <div class="sp-seg">
+                            @foreach (var k in OneOrders)
+                            {
+                                var key = k;
+                                <button type="button" class="@(_edit.OneOrder == key ? "on" : "")" @onclick="@(() => _edit.OneOrder = key)">@L[$"scr.one.{key}"]</button>
+                            }
+                        </div>
+                        <MudSwitch T="bool" @bind-Value="_edit.OneStatus" Color="Color.Primary" Size="Size.Small" Label="@L["scr.oneStatus"]" />
+                        <MudSwitch T="bool" @bind-Value="_edit.OneCounts" Color="Color.Primary" Size="Size.Small" Label="@L["scr.oneCounts"]" />
+                    </div>
+                }
+
                 <label class="sp-lbl">@L["scr.tile"]</label>
                 <div class="sp-opts">
                     @foreach (var t in Tiles)
@@ -257,6 +273,20 @@
     private static readonly string[] Tiles = ["rounded", "pill", "square", "outline", "minimal"];
     private static readonly string[] Animations = ["spot", "pulse", "glow", "none"];
     private static readonly string[] Backgrounds = ["aurora", "still", "plain"];
+    private static readonly string[] OneOrders = ["ready", "prep", "number"];
+
+    /// <summary>The one panel's tiles in the admin's order; each says whether it is ready.</summary>
+    private IEnumerable<(OrderDto Order, bool Ready)> OnePanel()
+    {
+        var ready = Ready.Select(o => (o, true));
+        var prep = Preparing.Select(o => (o, false));
+        return V.OneOrder switch
+        {
+            "prep" => prep.Concat(ready),
+            "number" => ready.Concat(prep).OrderBy(t => t.o.Id),
+            _ => ready.Concat(prep),
+        };
+    }
     private static readonly string[] Colors =
         ["#FF7A2A", "#FFB020", "#FFD60A", "#2ED47A", "#00C2A8", "#3B82F6", "#8B5CF6", "#EC4899", "#EF4444", "#FFFFFF"];
 
@@ -286,6 +316,10 @@
         public double Scale { get; set; } = 1.0;
         public string Animation { get; set; } = "spot";
         public bool ShowPrefix { get; set; } = true;
+        /// <summary>One panel: "ready" first, "prep" first, or "number" order.</summary>
+        public string OneOrder { get; set; } = "ready";
+        public bool OneStatus { get; set; } = true;
+        public bool OneCounts { get; set; } = true;
         public bool ShowKind { get; set; } = true;
         public bool ShowName { get; set; }
         public bool ShowWait { get; set; }
@@ -318,7 +352,7 @@
         (V.PrepColor.Length > 0 ? $"--s-prep:{V.PrepColor};" : "") + (V.ReadyColor.Length > 0 ? $"--s-ready:{V.ReadyColor};" : "");
 
     private RenderFragment Tile(OrderDto o, bool ready) => @<div class="scr-num @(ready ? "is-ready" : "is-prep") @(ready && IsFresh(o) ? "fresh" : "")">
-        @if (V.Layout == "one")
+        @if (V.Layout == "one" && V.OneStatus)
         {
             <span class="st">@(ready ? "✓ " + L["scr.ready"] : "⏳ " + L["scr.preparing"])</span>
         }
@@ -393,6 +427,7 @@
         if (!Tiles.Contains(s.Tile)) s.Tile = d.Tile;
         if (!Animations.Contains(s.Animation)) s.Animation = d.Animation;
         if (!Backgrounds.Contains(s.Background)) s.Background = d.Background;
+        if (!OneOrders.Contains(s.OneOrder)) s.OneOrder = d.OneOrder;
         if (s.PrepColor is { Length: > 0 } p && !Colors.Contains(p)) s.PrepColor = "";
         if (s.ReadyColor is { Length: > 0 } r && !Colors.Contains(r)) s.ReadyColor = "";
         s.PrepColor ??= ""; s.ReadyColor ??= "";

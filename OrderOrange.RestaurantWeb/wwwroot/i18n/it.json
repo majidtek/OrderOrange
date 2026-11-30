@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Fermo",
     "scr.bg.plain":  "Semplice",
     "scr.anim.spot":  "Riflettore",
-    "scr.lay.one":  "Un pannello"
+    "scr.lay.one":  "Un pannello",
+    "scr.oneOrder":  "Ordine nel pannello",
+    "scr.one.ready":  "Prima i pronti",
+    "scr.one.prep":  "Prima in preparazione",
+    "scr.one.number":  "Per numero d'ordine",
+    "scr.oneStatus":  "Mostra lo stato su ogni ordine",
+    "scr.oneCounts":  "Mostra i conteggi in alto"
 }

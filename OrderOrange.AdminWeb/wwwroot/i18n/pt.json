@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Parado",
     "scr.bg.plain":  "Simples",
     "scr.anim.spot":  "Holofote",
-    "scr.lay.one":  "Um painel"
+    "scr.lay.one":  "Um painel",
+    "scr.oneOrder":  "Ordem no painel",
+    "scr.one.ready":  "Prontos primeiro",
+    "scr.one.prep":  "Em preparação primeiro",
+    "scr.one.number":  "Por número do pedido",
+    "scr.oneStatus":  "Mostrar o estado em cada pedido",
+    "scr.oneCounts":  "Mostrar as contagens no topo"
 }

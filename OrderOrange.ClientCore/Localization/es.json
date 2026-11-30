@@ -4240,5 +4240,11 @@
     "scr.bg.still":  "Fijo",
     "scr.bg.plain":  "Liso",
     "scr.anim.spot":  "Foco",
-    "scr.lay.one":  "Un panel"
+    "scr.lay.one":  "Un panel",
+    "scr.oneOrder":  "Orden en el panel",
+    "scr.one.ready":  "Listos primero",
+    "scr.one.prep":  "En preparación primero",
+    "scr.one.number":  "Por número de pedido",
+    "scr.oneStatus":  "Mostrar el estado en cada pedido",
+    "scr.oneCounts":  "Mostrar los totales arriba"
 }
