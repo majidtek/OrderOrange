@@ -4172,5 +4172,10 @@
     "login.appBackText":  "Go back to the OrderOrange Partner app to carry on.",
     "login.appBack":  "Back to the app",
     "till.reqsSetup":  "Windows 10 or later. Run the downloaded file: it installs the till, adds it to the Start menu and the desktop, and keeps it up to date.",
-    "pos.viewPhoto":  "View photo"
+    "pos.viewPhoto":  "View photo",
+    "scr.title":  "Order screen (TV)",
+    "scr.preparing":  "Preparing",
+    "scr.ready":  "Ready",
+    "scr.collect":  "Please collect your order",
+    "scr.exit":  "Leave the order screen"
 }

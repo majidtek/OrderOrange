@@ -28426,3 +28426,36 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .pos-lines{ flex:1 1 auto; min-height:140px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; }
 .pos-lines::-webkit-scrollbar{ display:block; width:6px; }
 .pos.tablet .pos-ticket.sheet .pos-lines{ min-height:180px; }
+
+/* ---- Customer order screen (/screen): order numbers on a shop TV, Preparing | Ready ---- */
+.scr{flex:1;display:flex;flex-direction:column;min-height:0}
+.scr-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;
+    background:#0E1218;border-bottom:1px solid var(--k-line)}
+.scr-store{display:flex;align-items:center;gap:10px;font-size:clamp(16px,2.2vw,30px);font-weight:800}
+.scr-store .dot{width:10px;height:10px;border-radius:50%;background:var(--k-fresh);box-shadow:0 0 10px var(--k-fresh)}
+.scr-store .dot.off{background:var(--k-late);box-shadow:0 0 10px var(--k-late)}
+.scr-tools{display:flex;align-items:center;gap:8px}
+.scr-tools button,.scr-tools a{background:#161C24;border:1px solid var(--k-line);color:var(--k-dim);border-radius:9px;
+    padding:6px 10px;font-size:15px;cursor:pointer;text-decoration:none;opacity:.55}
+.scr-tools button:hover,.scr-tools a:hover{opacity:1;color:var(--k-ink)}
+.scr-tools .clock{font-size:clamp(16px,2vw,28px);font-weight:800;color:var(--k-ink);margin-inline-start:8px;direction:ltr}
+.scr-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.scr-col{display:flex;flex-direction:column;min-height:0;padding:18px 22px;overflow:hidden}
+.scr-col + .scr-col{border-inline-start:2px solid var(--k-line)}
+.scr-col h2{margin:0 0 16px;font-size:clamp(24px,4vw,64px);font-weight:900;text-align:center;letter-spacing:.5px}
+.scr-col.prep h2{color:var(--k-warn)}
+.scr-col.ready h2{color:var(--k-fresh)}
+.scr-nums{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:14px;overflow:hidden}
+.scr-num{min-width:3.2em;padding:.12em .4em;border-radius:14px;text-align:center;font-weight:900;direction:ltr;
+    font-size:clamp(30px,5.2vw,96px);line-height:1.15;background:var(--k-card);border:2px solid var(--k-line);
+    font-variant-numeric:tabular-nums}
+.scr-num small{display:block;font-size:.26em;font-weight:700;color:var(--k-dim);letter-spacing:1px}
+.scr-col.prep .scr-num{color:#FFD37A}
+.scr-col.ready .scr-num{color:#fff;background:#0F2A1C;border-color:var(--k-fresh)}
+.scr-num.fresh{animation:scr-flash 1s ease-in-out infinite}
+@keyframes scr-flash{0%,100%{box-shadow:0 0 0 0 rgba(46,212,122,.0);transform:scale(1)}
+    50%{box-shadow:0 0 34px 6px rgba(46,212,122,.65);transform:scale(1.06)}}
+.scr-none{text-align:center;color:#3A4552;font-size:clamp(28px,5vw,80px);margin:8vh 0 0}
+.scr-hint{margin:auto 0 0;padding-top:14px;text-align:center;color:var(--k-fresh);font-weight:700;font-size:clamp(16px,2vw,32px)}
+@media (max-width:640px){.scr-cols{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+    .scr-col + .scr-col{border-inline-start:0;border-top:2px solid var(--k-line)}}

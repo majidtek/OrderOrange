@@ -4172,5 +4172,10 @@
     "login.appBackText":  "Devam etmek için OrderOrange Partner uygulamasına dönün.",
     "login.appBack":  "Uygulamaya dön",
     "till.reqsSetup":  "Windows 10 veya üstü. İndirilen dosyayı çalıştırın: kasayı kurar, Başlat menüsüne ve masaüstüne ekler ve güncel tutar.",
-    "pos.viewPhoto":  "Fotoğrafı gör"
+    "pos.viewPhoto":  "Fotoğrafı gör",
+    "scr.title":  "Sipariş ekranı (TV)",
+    "scr.preparing":  "Hazırlanıyor",
+    "scr.ready":  "Hazır",
+    "scr.collect":  "Lütfen siparişinizi alın",
+    "scr.exit":  "Sipariş ekranından çık"
 }

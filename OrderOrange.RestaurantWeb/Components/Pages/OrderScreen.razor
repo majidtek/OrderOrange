@@ -1,0 +1,200 @@
+@page "/screen"
+@layout Layout.KdsLayout
+@using OrderOrange.Shared
+@inject ApiClient Api
+@inject AppState State
+@inject LanguageService L
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@implements IDisposable
+
+@* The customer order screen: a TV in the shop showing which order numbers are being
+   prepared and which are ready to collect (LOQMA 2026-12-01). It reads the same order
+   book as the Orders page, so the kitchen screen's "Start cooking" / "Ready" buttons, or
+   the status on the Orders page, move a number from one side to the other. A ready
+   number leaves by itself once it is collected or after a while, so nobody has to tidy
+   the screen. Optional query: ?ready=20 (minutes a ready number stays), ?delivery=0
+   (hide delivery orders). *@
+
+<PageTitle>OrderOrange — @L["scr.title"]</PageTitle>
+
+<div class="scr" @onclick="Unlock">
+    <header class="scr-bar">
+        <div class="scr-store">
+            <span class="dot @(_stale ? "off" : "")"></span>
+            <b>@_storeName</b>
+        </div>
+        <div class="scr-tools">
+            <button type="button" title="@L["kds.sound"]" class="@(_sound ? "on" : "")" @onclick="ToggleSound" @onclick:stopPropagation="true">@(_sound ? "🔔" : "🔕")</button>
+            <button type="button" title="@L["kds.fullscreen"]" @onclick="ToggleFullscreen" @onclick:stopPropagation="true">⛶</button>
+            <a href="/orders" title="@L["scr.exit"]">✕</a>
+            <span class="clock">@Fmt.Time(Fmt.ServerNow)</span>
+        </div>
+    </header>
+
+    @if (_orders is null)
+    {
+        <div class="kds-empty"><span class="sp"></span>@L["common.loading"]</div>
+    }
+    else
+    {
+        <main class="scr-cols">
+            <section class="scr-col prep">
+                <h2>@L["scr.preparing"]</h2>
+                <div class="scr-nums">
+                    @foreach (var o in Preparing)
+                    {
+                        <div class="scr-num"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                    }
+                </div>
+                @if (Preparing.Count == 0)
+                {
+                    <p class="scr-none">—</p>
+                }
+            </section>
+
+            <section class="scr-col ready">
+                <h2>@L["scr.ready"]</h2>
+                <div class="scr-nums">
+                    @foreach (var o in Ready)
+                    {
+                        <div class="scr-num @(IsFresh(o) ? "fresh" : "")"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
+                    }
+                </div>
+                @if (Ready.Count == 0)
+                {
+                    <p class="scr-none">—</p>
+                }
+                else
+                {
+                    <p class="scr-hint">@L["scr.collect"]</p>
+                }
+            </section>
+        </main>
+    }
+</div>
+
+@code {
+    private List<OrderDto>? _orders;
+    private string _storeName = "";
+    private bool _sound = true, _stale, _primed;
+    private int _readyMinutes = 20;
+    private bool _showDelivery = true;
+    private System.Threading.Timer? _poll, _tick;
+
+    /// <summary>When this screen first saw each number as ready — drives the flash and the ding.</summary>
+    private readonly Dictionary<int, DateTime> _readySeen = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
+        if (int.TryParse(q["ready"], out var m) && m is >= 1 and <= 240) _readyMinutes = m;
+        if (q["delivery"] == "0") _showDelivery = false;
+
+        L.Changed += OnLang;
+        _storeName = State.RestaurantName ?? "";
+        await Reload();
+        _poll = new System.Threading.Timer(async _ => await InvokeAsync(Reload), null, 5000, 5000);
+        _tick = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 15000, 15000);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        try { await JS.InvokeVoidAsync("mfKds.keepAwake"); } catch { }
+    }
+
+    private async Task Reload()
+    {
+        try
+        {
+            var orders = await Api.GetRestaurantBoardAsync();
+            if (orders is null) { _stale = true; StateHasChanged(); return; }
+            _stale = false;
+            _orders = orders;
+            if (string.IsNullOrEmpty(_storeName)) _storeName = State.RestaurantName ?? "";
+
+            // A number that has just turned ready is the one thing worth a sound.
+            var nowReady = Ready.Select(o => o.Id).ToHashSet();
+            var fresh = nowReady.Where(id => !_readySeen.ContainsKey(id)).ToList();
+            foreach (var id in fresh) _readySeen[id] = _primed ? DateTime.UtcNow : DateTime.MinValue;
+            foreach (var gone in _readySeen.Keys.Where(id => !nowReady.Contains(id)).ToList()) _readySeen.Remove(gone);
+
+            if (_primed && fresh.Count > 0 && _sound)
+                try { await JS.InvokeVoidAsync("mfKds.ding", 2); } catch { }
+            _primed = true;
+            StateHasChanged();
+        }
+        catch { _stale = true; StateHasChanged(); }
+    }
+
+    /// <summary>Orders that belong on today's screen: not for a later day, not left over from yesterday.</summary>
+    private IEnumerable<OrderDto> Today()
+    {
+        var now = Fmt.ServerNow;
+        return (_orders ?? []).Where(o =>
+            (_showDelivery || o.OrderType != OrderType.Delivery)
+            && (o.ScheduledFor is { } when ? when.Date == now.Date : o.PlacedAt >= now.AddHours(-12)));
+    }
+
+    private List<OrderDto> Preparing => Today()
+        .Where(o => o.Status is OrderStatus.Pending or OrderStatus.Accepted or OrderStatus.Preparing)
+        .OrderBy(o => o.PlacedAt).ToList();
+
+    /// <summary>Ready and not yet collected, newest first, for as long as the shop's window allows.</summary>
+    private List<OrderDto> Ready
+    {
+        get
+        {
+            var cutoff = Fmt.ServerNow.AddMinutes(-_readyMinutes);
+            return Today()
+                .Where(o => o.Status == OrderStatus.Ready && ReadyAt(o) >= cutoff)
+                .OrderByDescending(ReadyAt).ToList();
+        }
+    }
+
+    private static DateTime ReadyAt(OrderDto o) =>
+        o.History.Where(h => h.Status == OrderStatus.Ready).Select(h => (DateTime?)h.At).Max() ?? o.PlacedAt;
+
+    private bool IsFresh(OrderDto o) =>
+        _readySeen.TryGetValue(o.Id, out var seen) && DateTime.UtcNow - seen < TimeSpan.FromSeconds(30);
+
+    /// <summary>"MF-1234" → "MF-" small and "1234" large: the digits are what a customer matches.</summary>
+    private static string Prefix(string number)
+    {
+        var at = number.LastIndexOf('-');
+        return at > 0 ? number[..(at + 1)] : "";
+    }
+
+    private static string Digits(string number)
+    {
+        var at = number.LastIndexOf('-');
+        return at > 0 ? number[(at + 1)..] : number;
+    }
+
+    private async Task Unlock()
+    {
+        try { await JS.InvokeVoidAsync("mfKds.unlock"); } catch { }
+    }
+
+    private async Task ToggleSound()
+    {
+        _sound = !_sound;
+        if (_sound) try { await JS.InvokeVoidAsync("mfKds.ding", 1); } catch { }
+    }
+
+    private async Task ToggleFullscreen()
+    {
+        try { await JS.InvokeVoidAsync("mfKds.toggleFullscreen"); } catch { }
+    }
+
+    private void OnLang() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        L.Changed -= OnLang;
+        _poll?.Dispose();
+        _tick?.Dispose();
+        try { _ = JS.InvokeVoidAsync("mfKds.release"); } catch { }
+    }
+}

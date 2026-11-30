@@ -4172,5 +4172,10 @@
     "login.appBackText":  "Kehre zur OrderOrange Partner-App zurück, um weiterzumachen.",
     "login.appBack":  "Zurück zur App",
     "till.reqsSetup":  "Windows 10 oder neuer. Starten Sie die heruntergeladene Datei: Sie installiert die Kasse, legt sie ins Startmenü und auf den Desktop und hält sie aktuell.",
-    "pos.viewPhoto":  "Foto ansehen"
+    "pos.viewPhoto":  "Foto ansehen",
+    "scr.title":  "Bestellanzeige (TV)",
+    "scr.preparing":  "In Zubereitung",
+    "scr.ready":  "Fertig",
+    "scr.collect":  "Bitte holen Sie Ihre Bestellung ab",
+    "scr.exit":  "Bestellanzeige verlassen"
 }

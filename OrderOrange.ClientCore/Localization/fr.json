@@ -4172,5 +4172,10 @@
     "login.appBackText":  "Revenez à l'application OrderOrange Partner pour continuer.",
     "login.appBack":  "Retour à l'application",
     "till.reqsSetup":  "Windows 10 ou plus récent. Lancez le fichier téléchargé : il installe la caisse, l\u0027ajoute au menu Démarrer et au bureau, et la tient à jour.",
-    "pos.viewPhoto":  "Voir la photo"
+    "pos.viewPhoto":  "Voir la photo",
+    "scr.title":  "Écran des commandes (TV)",
+    "scr.preparing":  "En préparation",
+    "scr.ready":  "Prêt",
+    "scr.collect":  "Veuillez récupérer votre commande",
+    "scr.exit":  "Quitter l'écran des commandes"
 }
