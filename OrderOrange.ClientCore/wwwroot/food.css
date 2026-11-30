@@ -28520,21 +28520,21 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
     color:var(--s-ink);background:var(--s-card);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:.32em;
     box-shadow:0 10px 30px -12px color-mix(in srgb,var(--c) 55%,transparent);transition:transform .3s,box-shadow .3s;
     animation:scr-in .45s cubic-bezier(.2,.8,.2,1)}
-.scr-col.ready .scr-num{--c:var(--s-ready);background:color-mix(in srgb,var(--s-ready) 16%,var(--s-card))}
-.scr-col.prep .scr-num .n{color:color-mix(in srgb,var(--s-prep) 70%,var(--s-ink))}
+.scr-num.is-ready{--c:var(--s-ready);background:color-mix(in srgb,var(--s-ready) 16%,var(--s-card))}
+.scr-num.is-prep .n{color:color-mix(in srgb,var(--s-prep) 70%,var(--s-ink))}
 .scr-num .n small{display:block;font-size:.24em;font-weight:700;color:var(--s-dim);letter-spacing:1.5px}
 .scr-num .meta{font-size:.22em;font-weight:700;color:var(--s-dim);margin-top:.25em;white-space:nowrap;direction:auto}
 .tile-pill .scr-num{border-radius:99px;padding-inline:.8em}
 .tile-square .scr-num{border-radius:4px}
 .tile-outline .scr-num{background:transparent !important;border-width:3px;border-color:var(--c)}
 .tile-minimal .scr-num{background:transparent !important;border-color:transparent;box-shadow:none;min-width:2.6em}
-.tile-minimal .scr-col.ready .scr-num .n,.scr-cols.tile-minimal .scr-col.ready .scr-num{color:var(--s-ready)}
+.tile-minimal .scr-num.is-ready,.tile-minimal .scr-num.is-ready .n{color:var(--s-ready)}
 .scr.th-contrast .scr-num{box-shadow:none}
 
 /* a number that has just turned ready: it pops in once, then calls for attention without
    growing (a growing tile was clipped by its column - LOQMA TV 2026-12-01) */
 .scr-num{position:relative;isolation:isolate}
-.scr-col.ready .scr-num.fresh{background:color-mix(in srgb,var(--s-ready) 28%,var(--s-card));border-color:var(--s-ready)}
+.scr-num.is-ready.fresh{background:color-mix(in srgb,var(--s-ready) 28%,var(--s-card));border-color:var(--s-ready)}
 .anim-pulse .scr-num.fresh,.anim-glow .scr-num.fresh{animation:scr-pop .7s cubic-bezier(.34,1.56,.64,1) both}
 /* pulse: two rings ripple out from the tile and fade */
 .anim-pulse .scr-num.fresh::before,.anim-pulse .scr-num.fresh::after{content:"";position:absolute;inset:-3px;border-radius:inherit;
@@ -28568,11 +28568,11 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 @keyframes scr-spring{0%{opacity:0;transform:translateY(18px) scale(.72)}
     55%{opacity:1;transform:translateY(-2px) scale(1.03)}100%{opacity:1;transform:none}}
 /* preparing: a thin loading line under each number while the kitchen works */
-.scr-col.prep .scr-num::after{content:"";position:absolute;left:14%;right:14%;bottom:.12em;height:max(3px,.035em);border-radius:3px;
+.scr-num.is-prep::after{content:"";position:absolute;left:14%;right:14%;bottom:.12em;height:max(3px,.035em);border-radius:3px;
     background:linear-gradient(90deg,transparent,var(--s-prep),transparent) 0 0/45% 100% no-repeat;
     background-color:color-mix(in srgb,var(--s-prep) 12%,transparent);animation:scr-load 1.8s ease-in-out infinite;pointer-events:none}
 @keyframes scr-load{0%{background-position:-45% 0}100%{background-position:145% 0}}
-.anim-none .scr-col.prep .scr-num::after{display:none}
+.anim-none .scr-num.is-prep::after{display:none}
 .anim-none .scr-num{animation:none}
 @media (prefers-reduced-motion:reduce){.scr-num,.scr-num.fresh,.scr-num.fresh::before,.scr-num.fresh::after{animation:none !important}}
 
@@ -28629,6 +28629,20 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .lay-ico.lay-stacked{grid-template-columns:1fr;grid-template-rows:1fr 1.6fr}
 .lay-ico.lay-ready{grid-template-columns:1fr}
 .lay-ico.lay-ready i:first-child{display:none}
+.lay-ico.lay-one{grid-template-columns:1fr}
+.lay-ico.lay-one i:first-child{display:none}
+.lay-ico.lay-one i:last-child{background:linear-gradient(90deg,#86EFAC 0 45%,#FDBA74 45%)}
+/* one panel: every order together, ready first; the status chip on each tile says which is which */
+.scr-cols.lay-one{grid-template-columns:1fr}
+.scr-col.one{--pc:color-mix(in srgb,var(--s-ready) 60%,var(--s-prep))}
+.scr-col.one h2{gap:clamp(14px,2vw,40px);font-size:clamp(20px,2.8vw,48px)}
+.scr-col.one h2 .lg{display:inline-flex;align-items:center;gap:.35em}
+.scr-col.one h2 .lg.ready{color:var(--s-ready)}
+.scr-col.one h2 .lg.prep{color:var(--s-prep);font-size:.8em;opacity:.9}
+.scr-num .st{display:block;font-size:.2em;font-weight:800;letter-spacing:.5px;margin:-.1em auto .25em;padding:.25em .8em;border-radius:99px;width:max-content;
+    color:#06210F;background:var(--s-ready)}
+.scr-num.is-prep .st{color:#2A1A00;background:var(--s-prep);opacity:.9}
+.scr-col.one .scr-num.is-ready{border-width:3px}
 .tile-ico{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:28px;padding:0 6px;font-weight:900;font-size:14px;
     background:#0F172A;color:#fff;border:2px solid #0F172A;border-radius:8px}
 .tile-ico.tile-pill{border-radius:99px}

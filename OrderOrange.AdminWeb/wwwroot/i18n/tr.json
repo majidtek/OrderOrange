@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Hareketli",
     "scr.bg.still":  "Sabit",
     "scr.bg.plain":  "Düz",
-    "scr.anim.spot":  "Spot ışığı"
+    "scr.anim.spot":  "Spot ışığı",
+    "scr.lay.one":  "Tek panel"
 }

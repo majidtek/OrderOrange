@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "動く",
     "scr.bg.still":  "静止",
     "scr.bg.plain":  "単色",
-    "scr.anim.spot":  "スポットライト"
+    "scr.anim.spot":  "スポットライト",
+    "scr.lay.one":  "1つのパネル"
 }

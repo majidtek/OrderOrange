@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Animé",
     "scr.bg.still":  "Fixe",
     "scr.bg.plain":  "Uni",
-    "scr.anim.spot":  "Projecteur"
+    "scr.anim.spot":  "Projecteur",
+    "scr.lay.one":  "Un seul panneau"
 }

@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Bewegt",
     "scr.bg.still":  "Ruhig",
     "scr.bg.plain":  "Schlicht",
-    "scr.anim.spot":  "Scheinwerfer"
+    "scr.anim.spot":  "Scheinwerfer",
+    "scr.lay.one":  "Ein Feld"
 }

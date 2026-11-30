@@ -46,7 +46,7 @@
                     @foreach (var order in Preparing)
                     {
                         var o = order;
-                        <button type="button" class="scr-num scc-btn @(_busy.Contains(o.Id) ? "busy" : "")" disabled="@_busy.Contains(o.Id)" @onclick="@(() => MarkReady(o))">
+                        <button type="button" class="scr-num is-prep scc-btn @(_busy.Contains(o.Id) ? "busy" : "")" disabled="@_busy.Contains(o.Id)" @onclick="@(() => MarkReady(o))">
                             <div class="n"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
                             <div class="meta">@Meta(o) · @Minutes(o)′</div>
                             <span class="scc-go">✓ @L["scr.ready"]</span>
@@ -66,7 +66,7 @@
                     @foreach (var order in Ready)
                     {
                         var o = order;
-                        <div class="scr-num scc-card @(_busy.Contains(o.Id) ? "busy" : "")">
+                        <div class="scr-num is-ready scc-card @(_busy.Contains(o.Id) ? "busy" : "")">
                             <div class="n"><small>@Prefix(o.Number)</small>@Digits(o.Number)</div>
                             <div class="meta">@Meta(o)</div>
                             <div class="scc-acts">

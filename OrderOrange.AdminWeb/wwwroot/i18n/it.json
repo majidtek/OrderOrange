@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "In movimento",
     "scr.bg.still":  "Fermo",
     "scr.bg.plain":  "Semplice",
-    "scr.anim.spot":  "Riflettore"
+    "scr.anim.spot":  "Riflettore",
+    "scr.lay.one":  "Un pannello"
 }

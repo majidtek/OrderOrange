@@ -58,6 +58,36 @@
     else
     {
         <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture))">
+            @if (V.Layout == "one")
+            {
+                @* One panel (Majed 2026-12-01): every order together, ready ones first in their own colour. *@
+                <section class="scr-col one" style="--s-scale:@Fit(Ready.Count + Preparing.Count)">
+                    <h2>
+                        <span class="lg ready">✓ @L["scr.ready"]<span class="cnt">@Ready.Count</span></span>
+                        <span class="lg prep">⏳ @L["scr.preparing"]<span class="cnt">@Preparing.Count</span></span>
+                    </h2>
+                    <div class="scr-nums">
+                        @foreach (var o in Ready)
+                        {
+                            @Tile(o, true)
+                        }
+                        @foreach (var o in Preparing)
+                        {
+                            @Tile(o, false)
+                        }
+                    </div>
+                    @if (Ready.Count + Preparing.Count == 0)
+                    {
+                        <p class="scr-none">—</p>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(V.Message))
+                    {
+                        <p class="scr-hint">@V.Message</p>
+                    }
+                </section>
+            }
+            else
+            {
             @if (V.Layout != "ready")
             {
                 <section class="scr-col prep" style="--s-scale:@Fit(Preparing.Count)">
@@ -93,6 +123,7 @@
                     <p class="scr-hint">@V.Message</p>
                 }
             </section>
+            }
         </main>
     }
 
@@ -222,7 +253,7 @@
 
 @code {
     private static readonly string[] Themes = ["midnight", "light", "sunset", "ocean", "aurora", "contrast"];
-    private static readonly string[] Layouts = ["split", "focus", "stacked", "ready"];
+    private static readonly string[] Layouts = ["one", "split", "focus", "stacked", "ready"];
     private static readonly string[] Tiles = ["rounded", "pill", "square", "outline", "minimal"];
     private static readonly string[] Animations = ["spot", "pulse", "glow", "none"];
     private static readonly string[] Backgrounds = ["aurora", "still", "plain"];
@@ -250,7 +281,7 @@
         public string Background { get; set; } = "aurora";
         public string PrepColor { get; set; } = "";
         public string ReadyColor { get; set; } = "";
-        public string Layout { get; set; } = "split";
+        public string Layout { get; set; } = "one";
         public string Tile { get; set; } = "rounded";
         public double Scale { get; set; } = 1.0;
         public string Animation { get; set; } = "spot";
@@ -286,7 +317,11 @@
     private string AccentStyle =>
         (V.PrepColor.Length > 0 ? $"--s-prep:{V.PrepColor};" : "") + (V.ReadyColor.Length > 0 ? $"--s-ready:{V.ReadyColor};" : "");
 
-    private RenderFragment Tile(OrderDto o, bool ready) => @<div class="scr-num @(ready && IsFresh(o) ? "fresh" : "")">
+    private RenderFragment Tile(OrderDto o, bool ready) => @<div class="scr-num @(ready ? "is-ready" : "is-prep") @(ready && IsFresh(o) ? "fresh" : "")">
+        @if (V.Layout == "one")
+        {
+            <span class="st">@(ready ? "✓ " + L["scr.ready"] : "⏳ " + L["scr.preparing"])</span>
+        }
         <div class="n">
             @if (V.ShowPrefix && Prefix(o.Number).Length > 0)
             {

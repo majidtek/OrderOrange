@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Em movimento",
     "scr.bg.still":  "Parado",
     "scr.bg.plain":  "Simples",
-    "scr.anim.spot":  "Holofote"
+    "scr.anim.spot":  "Holofote",
+    "scr.lay.one":  "Um painel"
 }

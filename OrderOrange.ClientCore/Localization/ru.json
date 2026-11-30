@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Живой",
     "scr.bg.still":  "Статичный",
     "scr.bg.plain":  "Простой",
-    "scr.anim.spot":  "Прожектор"
+    "scr.anim.spot":  "Прожектор",
+    "scr.lay.one":  "Одна панель"
 }

@@ -4239,5 +4239,6 @@
     "scr.bg.aurora":  "Moving",
     "scr.bg.still":  "Still",
     "scr.bg.plain":  "Plain",
-    "scr.anim.spot":  "Spotlight"
+    "scr.anim.spot":  "Spotlight",
+    "scr.lay.one":  "One panel"
 }
