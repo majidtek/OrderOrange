@@ -28678,3 +28678,16 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
    much shorter, so it moves less far. */
 .scr-col{padding-top:calc(clamp(12px,1.4vw,26px) + var(--s-top,0) * var(--s-topu,.85vh))}
 .scr-cols.lay-stacked{--s-topu:.26vh}
+
+/* Order screen: the store picks the font and how thick the numbers are (2026-12-05). The class sits
+   on the screen and on each sample in the settings panel. Inter, Cairo and Vazirmatn ship with the
+   app; every stack ends in a font that has Arabic, so a translated heading never falls apart. */
+.fnt-inter{--s-font:'Inter','Cairo','Segoe UI',system-ui,sans-serif}
+.fnt-cairo{--s-font:'Cairo','Segoe UI',system-ui,sans-serif}
+.fnt-vazir{--s-font:'Vazirmatn','Cairo','Segoe UI',system-ui,sans-serif}
+.fnt-serif{--s-font:Georgia,'Noto Serif','Times New Roman','Cairo',serif}
+.fnt-mono{--s-font:'Roboto Mono',Consolas,'Droid Sans Mono','Courier New','Cairo',monospace}
+.scr-cols,.scr-store,.scr-tools .clock{font-family:var(--s-font,inherit)}
+.scr-cols .scr-num{font-weight:var(--s-fw,900)}
+.fnt-ico{font-family:var(--s-font,inherit);font-size:19px;font-weight:800;line-height:28px;color:#0F172A;direction:ltr}
+.fnt-ico.fnt-default{font-family:inherit}

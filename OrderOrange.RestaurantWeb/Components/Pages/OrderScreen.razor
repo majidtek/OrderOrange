@@ -20,7 +20,7 @@
 
 <PageTitle>OrderOrange — @L["scr.title"]</PageTitle>
 
-<div class="scr th-@V.Theme bg-@V.Background @(_edit is not null ? "editing" : "")" style="@AccentStyle" @onclick="Unlock">
+<div class="scr th-@V.Theme bg-@V.Background fnt-@V.Font @(_edit is not null ? "editing" : "")" style="@AccentStyle" @onclick="Unlock">
     @if (V.ShowHeader)
     {
         <header class="scr-bar">
@@ -57,7 +57,7 @@
     }
     else
     {
-        <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture));--s-top:@V.Top">
+        <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture));--s-top:@V.Top;--s-fw:@FontWeight">
             @if (V.Layout == "one")
             {
                 @* One panel (Majed 2026-12-01): every order together, ready ones first in their own colour. *@
@@ -225,6 +225,29 @@
                     }
                 </div>
 
+                @* Majed 2026-12-05: "add option user can change font also". The typeface of the
+                   board (numbers, headings, store name) and how thick the numbers are drawn. *@
+                <label class="sp-lbl">@L["scr.font"]</label>
+                <div class="sp-opts">
+                    @foreach (var f in Fonts)
+                    {
+                        var font = f;
+                        <button type="button" class="sp-opt @(_edit.Font == font ? "on" : "")" @onclick="@(() => _edit.Font = font)">
+                            <span class="fnt-ico fnt-@font">123</span>
+                            <span>@(FontNames.TryGetValue(font, out var name) ? name : L["scr.font.default"])</span>
+                        </button>
+                    }
+                </div>
+
+                <label class="sp-lbl">@L["scr.weight"]</label>
+                <div class="sp-seg">
+                    @foreach (var w in Weights)
+                    {
+                        var weight = w;
+                        <button type="button" class="@(_edit.Weight == weight ? "on" : "")" @onclick="@(() => _edit.Weight = weight)">@L[$"scr.fw.{weight}"]</button>
+                    }
+                </div>
+
                 <label class="sp-lbl">@L["scr.size"] · @((int)Math.Round(_edit.Scale * 100))%</label>
                 <MudSlider T="double" @bind-Value="_edit.Scale" Min="0.6" Max="2.2" Step="0.1" Color="Color.Primary" Size="Size.Small" />
 
@@ -278,6 +301,17 @@
     private static readonly string[] Animations = ["spot", "pulse", "glow", "none"];
     private static readonly string[] Backgrounds = ["aurora", "still", "plain"];
     private static readonly string[] OneOrders = ["ready", "prep", "number"];
+    // "default" is the app's own font for the language; the next three ship with the app, so they
+    // look the same on every TV; serif and mono are whatever that TV has.
+    private static readonly string[] Fonts = ["default", "inter", "cairo", "vazir", "serif", "mono"];
+    private static readonly Dictionary<string, string> FontNames = new()
+    {
+        ["inter"] = "Inter", ["cairo"] = "Cairo", ["vazir"] = "Vazirmatn", ["serif"] = "Serif", ["mono"] = "Mono",
+    };
+    private static readonly string[] Weights = ["normal", "medium", "bold"];
+
+    /// <summary>The numbers' CSS weight: bold is the screen's own look (the heaviest cut the font has).</summary>
+    private int FontWeight => V.Weight switch { "normal" => 400, "medium" => 600, _ => 900 };
 
     /// <summary>The one panel's tiles in the admin's order; each says whether it is ready.</summary>
     private IEnumerable<(OrderDto Order, bool Ready)> OnePanel()
@@ -319,6 +353,8 @@
         public string ReadyColor { get; set; } = "";
         public string Layout { get; set; } = "one";
         public string Tile { get; set; } = "rounded";
+        public string Font { get; set; } = "default";
+        public string Weight { get; set; } = "bold";
         public double Scale { get; set; } = 1.0;
         /// <summary>How far down the panel the numbers start, in percent of the screen height (0 = at the top).</summary>
         public int Top { get; set; }
@@ -440,6 +476,8 @@
         if (!Themes.Contains(s.Theme)) s.Theme = d.Theme;
         if (!Layouts.Contains(s.Layout)) s.Layout = d.Layout;
         if (!Tiles.Contains(s.Tile)) s.Tile = d.Tile;
+        if (!Fonts.Contains(s.Font)) s.Font = d.Font;
+        if (!Weights.Contains(s.Weight)) s.Weight = d.Weight;
         if (!Animations.Contains(s.Animation)) s.Animation = d.Animation;
         if (!Backgrounds.Contains(s.Background)) s.Background = d.Background;
         // Majed 2026-12-01: "still two panel not one" - a design saved before One panel existed
