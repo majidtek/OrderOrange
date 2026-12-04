@@ -4184,6 +4184,7 @@
     "scr.message":  "“可取餐”下方的提示（可选）",
     "scr.readyMinutes":  "可取餐号码显示的分钟数",
     "scr.size":  "号码大小",
+    "scr.top":  "号码下移",
     "scr.sizeS":  "小",
     "scr.sizeM":  "中",
     "scr.sizeL":  "大",

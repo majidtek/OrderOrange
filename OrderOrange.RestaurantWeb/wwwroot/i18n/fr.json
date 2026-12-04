@@ -4184,6 +4184,7 @@
     "scr.message":  "Message sous Prêt (facultatif)",
     "scr.readyMinutes":  "Minutes d'affichage d'un numéro prêt",
     "scr.size":  "Taille des numéros",
+    "scr.top":  "Descendre les numéros",
     "scr.sizeS":  "Petit",
     "scr.sizeM":  "Moyen",
     "scr.sizeL":  "Grand",

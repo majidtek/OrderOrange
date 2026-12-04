@@ -57,7 +57,7 @@
     }
     else
     {
-        <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture))">
+        <main class="scr-cols lay-@V.Layout tile-@V.Tile anim-@V.Animation" style="--s-scale:@(V.Scale.ToString(System.Globalization.CultureInfo.InvariantCulture));--s-top:@V.Top">
             @if (V.Layout == "one")
             {
                 @* One panel (Majed 2026-12-01): every order together, ready ones first in their own colour. *@
@@ -228,6 +228,10 @@
                 <label class="sp-lbl">@L["scr.size"] · @((int)Math.Round(_edit.Scale * 100))%</label>
                 <MudSlider T="double" @bind-Value="_edit.Scale" Min="0.6" Max="2.2" Step="0.1" Color="Color.Primary" Size="Size.Small" />
 
+                @* A TV that hangs high: the store asked for the numbers lower on the screen (2026-12-04). *@
+                <label class="sp-lbl">@L["scr.top"] · @(_edit.Top)%</label>
+                <MudSlider T="int" @bind-Value="_edit.Top" Min="0" Max="50" Step="5" Color="Color.Primary" Size="Size.Small" />
+
                 <label class="sp-lbl">@L["scr.animation"]</label>
                 <div class="sp-seg">
                     @foreach (var a in Animations)
@@ -316,6 +320,8 @@
         public string Layout { get; set; } = "one";
         public string Tile { get; set; } = "rounded";
         public double Scale { get; set; } = 1.0;
+        /// <summary>How far down the panel the numbers start, in percent of the screen height (0 = at the top).</summary>
+        public int Top { get; set; }
         public string Animation { get; set; } = "spot";
         public bool ShowPrefix { get; set; } = true;
         /// <summary>One panel: "ready" first, "prep" first, or "number" order.</summary>
@@ -347,6 +353,8 @@
     {
         var fit = count <= 4 ? 1.0 : count <= 6 ? 0.85 : count <= 9 ? 0.72 : count <= 16 ? 0.58 : 0.46;
         if (V.Layout == "stacked") fit *= 0.8;
+        // Moved down, the numbers have less height to fill: a full panel shrinks a little more.
+        if (V.Top > 0 && count > (V.Layout == "stacked" ? 4 : 9)) fit *= Math.Sqrt(1 - V.Top / 100.0);
         return (V.Scale * fit).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     }
 
@@ -442,6 +450,7 @@
         if (s.ReadyColor is { Length: > 0 } r && !Colors.Contains(r)) s.ReadyColor = "";
         s.PrepColor ??= ""; s.ReadyColor ??= "";
         s.Scale = Math.Round(Math.Clamp(s.Scale, 0.6, 2.2), 1);
+        s.Top = Math.Clamp(s.Top, 0, 50) / 5 * 5;
         s.ReadyMinutes = Math.Clamp(s.ReadyMinutes, 1, 240);
         s.Heading = (s.Heading ?? "").Trim();
         s.Message = (s.Message ?? "").Trim();

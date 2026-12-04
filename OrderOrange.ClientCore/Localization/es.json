@@ -4184,6 +4184,7 @@
     "scr.message":  "Mensaje bajo Listo (opcional)",
     "scr.readyMinutes":  "Minutos que permanece un número listo",
     "scr.size":  "Tamaño de los números",
+    "scr.top":  "Bajar los números",
     "scr.sizeS":  "Pequeño",
     "scr.sizeM":  "Mediano",
     "scr.sizeL":  "Grande",

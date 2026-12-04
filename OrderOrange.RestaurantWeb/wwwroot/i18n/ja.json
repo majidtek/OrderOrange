@@ -4184,6 +4184,7 @@
     "scr.message":  "「お渡し可」の下のメッセージ（任意）",
     "scr.readyMinutes":  "お渡し可の番号を表示する分数",
     "scr.size":  "番号の大きさ",
+    "scr.top":  "番号を下に移動",
     "scr.sizeS":  "小",
     "scr.sizeM":  "中",
     "scr.sizeL":  "大",

@@ -28672,3 +28672,9 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 .scc .scc-acts button.ok{background:var(--s-ready);border-color:var(--s-ready);color:#06210F}
 .scc .busy{opacity:.45;pointer-events:none}
 .sp-sub{margin:8px 0 2px;padding:10px 12px 6px;border-radius:14px;background:#FFF7F1;border:1px solid #FFE2CF}
+
+/* Order screen: numbers lower on the TV (a store's screen hangs high, 2026-12-04). The admin's
+   "Move numbers down" slider gives --s-top (percent of the screen height); a stacked panel is
+   much shorter, so it moves less far. */
+.scr-col{padding-top:calc(clamp(12px,1.4vw,26px) + var(--s-top,0) * var(--s-topu,.85vh))}
+.scr-cols.lay-stacked{--s-topu:.26vh}

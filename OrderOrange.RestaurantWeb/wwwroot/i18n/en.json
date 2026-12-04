@@ -4184,6 +4184,7 @@
     "scr.message":  "Message under Ready (optional)",
     "scr.readyMinutes":  "Minutes a ready number stays",
     "scr.size":  "Number size",
+    "scr.top":  "Move numbers down",
     "scr.sizeS":  "Small",
     "scr.sizeM":  "Medium",
     "scr.sizeL":  "Large",

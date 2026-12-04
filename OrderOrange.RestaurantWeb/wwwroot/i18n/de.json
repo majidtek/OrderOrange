@@ -4184,6 +4184,7 @@
     "scr.message":  "Text unter Fertig (optional)",
     "scr.readyMinutes":  "Minuten, die eine fertige Nummer bleibt",
     "scr.size":  "Nummerngröße",
+    "scr.top":  "Nummern nach unten verschieben",
     "scr.sizeS":  "Klein",
     "scr.sizeM":  "Mittel",
     "scr.sizeL":  "Groß",
