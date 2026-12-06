@@ -73,7 +73,22 @@ window.mfExport = {
 
     // Blazor has just rendered the print-only sheet into the DOM. Give the browser one
     // frame to lay it out before print() freezes it, or the first page comes out blank.
-    print() {
+    //
+    // paper: 'a4' (the stylesheet's own page), or '80' / '58' — a receipt roll. A roll has no
+    // page size a stylesheet could name (the printer's driver knows its paper), so for those
+    // the A4 page rule is switched off for this one print: the page is whatever the chosen
+    // printer feeds, with no margins, and the sheet lays itself out 72 mm / 48 mm wide.
+    print(paper) {
+        const old = document.getElementById('rx-page');
+        if (old) old.remove();
+        if (paper === '80' || paper === '58') {
+            const style = document.createElement('style');
+            style.id = 'rx-page';
+            style.textContent = '@media print { @page { size: auto; margin: 0; } }';
+            document.head.appendChild(style);
+            // Gone again once the print window closes, or the next A4 report would be cut to it.
+            window.addEventListener('afterprint', () => style.remove(), { once: true });
+        }
         return new Promise(resolve => {
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {

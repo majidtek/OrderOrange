@@ -7,7 +7,10 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-@* Excel and A4 print for any report, from one place.
+@* Excel and print for any report, from one place. Print comes in three paper sizes: A4, and
+   the two receipt rolls (80 mm and 58 mm) for a shop whose only printer is the one on the
+   counter (a partner, 2026-12-06: "in report can print by size like 80 mm or a printer with
+   less than this size").
 
    The page owns its data and its formatting; this component only asks for the whole
    grid when the partner actually clicks something. That matters because report pages
@@ -35,8 +38,16 @@
         {
             <MudIcon Icon="@Icons.Material.Filled.Print" />
         }
-        <span>@L["exp.print"]</span>
+        <span>@L["exp.printOnly"]</span>
     </button>
+    @* The paper. A <select> keeps its digits as typed (mf-lang leaves SELECT/OPTION alone):
+       "80 mm" is what is written on the printer's box in every language. *@
+    <select class="rx-size" value="@_paper" @onchange="PaperChanged" disabled="@_busy"
+            title="@L["exp.print"]" aria-label="@L["exp.print"]">
+        <option value="a4">A4</option>
+        <option value="80">80 mm</option>
+        <option value="58">58 mm</option>
+    </select>
 </div>
 
 @* The print sheet. Invisible on screen at all times; the print stylesheet hides the
@@ -44,7 +55,7 @@
    always carries the range and the row count that were current when it was asked for. *@
 @if (_printRows is not null)
 {
-    <div class="rx-sheet" aria-hidden="true">
+    <div class="rx-sheet @(Roll ? $"rx-roll rx-{_paper}" : "")" aria-hidden="true">
         <header class="rx-head">
             <div class="rx-brand">
                 <img src="_content/OrderOrange.ClientCore/logo.svg?v=4" alt="" class="rx-logo" />
@@ -69,6 +80,44 @@
             </div>
         </header>
 
+        @if (Stacked)
+        {
+            @* A roll is too narrow for a wide grid: each row becomes its own short block,
+               the first column as its name and every other column as "heading … value". *@
+            <div class="rx-rows">
+                @foreach (var row in _printRows)
+                {
+                    if (row.All(string.IsNullOrWhiteSpace)) continue;
+                    <div class="rx-r">
+                        @if (row.Count > 0 && !string.IsNullOrWhiteSpace(row[0]))
+                        {
+                            <div class="rx-r-t">@row[0]</div>
+                        }
+                        @for (var c = 1; c < Columns.Count && c < row.Count; c++)
+                        {
+                            if (string.IsNullOrWhiteSpace(row[c])) continue;
+                            <div class="rx-kv"><span>@Columns[c].Header</span><b>@row[c]</b></div>
+                        }
+                    </div>
+                }
+                @if (_printTotals is { Count: > 0 })
+                {
+                    <div class="rx-r tot">
+                        @if (!string.IsNullOrWhiteSpace(_printTotals[0]))
+                        {
+                            <div class="rx-r-t">@_printTotals[0]</div>
+                        }
+                        @for (var c = 1; c < Columns.Count && c < _printTotals.Count; c++)
+                        {
+                            if (string.IsNullOrWhiteSpace(_printTotals[c])) continue;
+                            <div class="rx-kv"><span>@Columns[c].Header</span><b>@_printTotals[c]</b></div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
         <table class="rx-table">
             <thead>
                 <tr>
@@ -101,6 +150,7 @@
                 </tfoot>
             }
         </table>
+        }
 
         <footer class="rx-foot">
             <span>@string.Format(L["exp.rowCount"], _printRows.Count)</span>
@@ -134,7 +184,36 @@
     private List<List<string>>? _printRows;
     private List<string>? _printTotals;
 
+    /// <summary>The paper the report prints on: "a4", "80" or "58" (mm of receipt roll).
+    /// Kept in this browser, so the counter PC asks for its own printer's size every time.</summary>
+    private string _paper = "a4";
+    private const string PaperKey = "oo.reportPaper";
+
+    private bool Roll => _paper is "80" or "58";
+
+    /// <summary>Up to three columns still read as a table on a roll (name, quantity, amount);
+    /// anything wider is printed row by row.</summary>
+    private bool Stacked => Roll && Columns.Count > 3;
+
     private string StoreName => State.RestaurantName ?? "OrderOrange";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var saved = await JS.InvokeAsync<string?>("localStorage.getItem", PaperKey);
+            if (saved is "80" or "58") { _paper = saved; StateHasChanged(); }
+        }
+        catch (Exception) { }
+    }
+
+    private async Task PaperChanged(ChangeEventArgs e)
+    {
+        _paper = e.Value?.ToString() is "80" or "58" ? e.Value.ToString()! : "a4";
+        _printRows = null;      // the sheet on the page was laid out for the other paper
+        try { await JS.InvokeVoidAsync("localStorage.setItem", PaperKey, _paper); } catch (Exception) { }
+    }
 
     private async Task<(List<List<string>> rows, List<string>? totals)?> Gather()
     {
@@ -199,7 +278,7 @@
             // Render the sheet, THEN print. Without the explicit re-render the dialog
             // opens on a DOM that does not contain the table yet.
             StateHasChanged();
-            await JS.InvokeVoidAsync("mfExport.print");
+            await JS.InvokeVoidAsync("mfExport.print", _paper);
         }
         catch (Exception)
         {
