@@ -45,7 +45,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IBrowserAuth, MauiBrowserAuth>();
 #elif WINDOWS
         // The same on Windows, by hand: WebAuthenticator needs a packaged app, which this is not.
-        OrderOrange.AppLink.WindowsBrowserAuth.Listen(new Uri(HostInfo.PartnerAppCallback).Scheme, "OrderOrange Partner");
+        OrderOrange.AppLink.WindowsBrowserAuth.Listen(new Uri(OrderOrange.ClientCore.Components.AppHandoff.CallbackUrl).Scheme, "OrderOrange Partner");
         builder.Services.AddSingleton<IBrowserAuth, OrderOrange.AppLink.WindowsBrowserAuth>();
 #endif
 

@@ -23,7 +23,7 @@ public partial class App : MauiWinUIApplication
 		// Windows starts a second copy of the exe to bring the browser's sign-in back
 		// (orderorange-partner://auth?code=…). That copy hands the address to the open app and
 		// ends here, before it has a window.
-		if (WindowsBrowserAuth.Deliver(new System.Uri(HostInfo.PartnerAppCallback).Scheme)) System.Environment.Exit(0);
+		if (WindowsBrowserAuth.Deliver(new System.Uri(OrderOrange.ClientCore.Components.AppHandoff.CallbackUrl).Scheme)) System.Environment.Exit(0);
 		this.InitializeComponent();
 	}
 
