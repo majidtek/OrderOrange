@@ -37,6 +37,9 @@
     <ApplicationId>com.orderorange.partner</ApplicationId>
     <ApplicationDisplayVersion>1.2.31</ApplicationDisplayVersion>
     <ApplicationVersion>38</ApplicationVersion>
+    <!-- The name Windows and the browser show for the exe ("Open OrderOrange Partner?" after a Google sign-in). -->
+    <AssemblyTitle>OrderOrange Partner</AssemblyTitle>
+    <Product>OrderOrange Partner</Product>
 
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>

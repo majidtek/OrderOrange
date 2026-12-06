@@ -40,9 +40,13 @@ public static class MauiProgram
         // Looks for a newer app on the server; the bar and the notification come from it.
         builder.Services.AddSingleton<AppUpdateService>();
 #if ANDROID
-        // "Continue with Google" through the device browser (WebAuthenticator needs a
-        // packaged app on Windows, which this is not: there the username form signs in).
+        // "Continue with Google" through the device browser (Google refuses to sign anyone in
+        // inside a web view).
         builder.Services.AddSingleton<IBrowserAuth, MauiBrowserAuth>();
+#elif WINDOWS
+        // The same on Windows, by hand: WebAuthenticator needs a packaged app, which this is not.
+        OrderOrange.AppLink.WindowsBrowserAuth.Listen(new Uri(HostInfo.PartnerAppCallback).Scheme, "OrderOrange Partner");
+        builder.Services.AddSingleton<IBrowserAuth, OrderOrange.AppLink.WindowsBrowserAuth>();
 #endif
 
         // … except the language files, which come from the app package instead of over HTTP.

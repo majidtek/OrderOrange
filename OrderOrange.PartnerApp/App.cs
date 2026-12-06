@@ -16,6 +16,17 @@ public sealed class App : Application
         web.RootComponents.Add(new RootComponent { Selector = "head::after", ComponentType = typeof(HeadOutlet) });
 
         var page = new ContentPage { Content = web, Title = "OrderOrange Partner" };
-        return new Window(page) { Title = "OrderOrange Partner" };
+        var window = new Window(page) { Title = "OrderOrange Partner" };
+#if WINDOWS
+        // Majed 2026-12-06 "full screen on load": on a PC the window opens filling the screen
+        // (maximised: the title bar and the taskbar stay, so it can still be closed or left).
+        window.HandlerChanged += (_, _) =>
+        {
+            if (window.Handler?.PlatformView is Microsoft.UI.Xaml.Window native
+                && native.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+                presenter.Maximize();
+        };
+#endif
+        return window;
     }
 }
