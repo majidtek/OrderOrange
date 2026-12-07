@@ -107,6 +107,13 @@ public static class StoreRegions
         new("PL", "🇵🇱", "Poland", "Polska", "PLN", ["Europe/Warsaw"]),
         new("GR", "🇬🇷", "Greece", "Ελλάδα", "EUR", ["Europe/Athens"]),
         new("UA", "🇺🇦", "Ukraine", "Україна", "UAH", ["Europe/Kyiv", "Europe/Kiev"]),
+        // 2026-12-07: Central Asia, after a restaurant in Tajikistan wrote that its country and its
+        // money were not in the list.
+        new("TJ", "🇹🇯", "Tajikistan", "Тоҷикистон", "TJS", ["Asia/Dushanbe"]),
+        new("UZ", "🇺🇿", "Uzbekistan", "Oʻzbekiston", "UZS", ["Asia/Tashkent", "Asia/Samarkand"]),
+        new("KZ", "🇰🇿", "Kazakhstan", "Қазақстан", "KZT", ["Asia/Almaty", "Asia/Qyzylorda", "Asia/Qostanay", "Asia/Aqtobe", "Asia/Aqtau", "Asia/Atyrau", "Asia/Oral"]),
+        new("KG", "🇰🇬", "Kyrgyzstan", "Кыргызстан", "KGS", ["Asia/Bishkek"]),
+        new("TM", "🇹🇲", "Turkmenistan", "Türkmenistan", "TMT", ["Asia/Ashgabat"]),
         new(Other, "🌍", "Other country", "", "", []),
     ];
 
