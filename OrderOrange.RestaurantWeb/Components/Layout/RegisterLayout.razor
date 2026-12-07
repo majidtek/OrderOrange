@@ -7,7 +7,7 @@
 @* The registration wizard's own stage: theme, RTL and providers — no session
    gate, because the person here does not have an account yet. *@
 
-<MudThemeProvider Theme="MainLayout.Theme" />
+<MudThemeProvider Theme="MainLayout.Theme" IsDarkMode="false" ObserveSystemThemeChange="false" />
 <MudRTLProvider RightToLeft="@Lang.IsRtl">
     <MudPopoverProvider />
     <MudDialogProvider />

@@ -5,7 +5,7 @@
    carries its own navigation and footer. MudBlazor's providers stay so a dialog or toast
    could still be drawn if a component ever needs one. *@
 
-<MudThemeProvider Theme="Theme" />
+<MudThemeProvider Theme="Theme" IsDarkMode="false" ObserveSystemThemeChange="false" />
 <MudRTLProvider RightToLeft="@Lang.IsRtl">
     <MudPopoverProvider />
     <MudDialogProvider />

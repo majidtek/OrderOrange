@@ -10,7 +10,7 @@
 @inject ISessionPersistence Persistence
 @implements IDisposable
 
-<MudThemeProvider Theme="Theme" />
+<MudThemeProvider Theme="Theme" IsDarkMode="false" ObserveSystemThemeChange="false" />
 <MudRTLProvider RightToLeft="@Lang.IsRtl">
     @* These three render OUTSIDE the page tree — dialogs, menus, toasts. They must sit
        inside the RTL provider or none of what they draw ever flips for Arabic/Persian/
