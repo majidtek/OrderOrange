@@ -111,7 +111,10 @@ public static class StoreRegions
         // money were not in the list.
         new("TJ", "🇹🇯", "Tajikistan", "Тоҷикистон", "TJS", ["Asia/Dushanbe"]),
         new("UZ", "🇺🇿", "Uzbekistan", "Oʻzbekiston", "UZS", ["Asia/Tashkent", "Asia/Samarkand"]),
-        new("KZ", "🇰🇿", "Kazakhstan", "Қазақстан", "KZT", ["Asia/Almaty", "Asia/Qyzylorda", "Asia/Qostanay", "Asia/Aqtobe", "Asia/Aqtau", "Asia/Atyrau", "Asia/Oral"]),
+        // Kazakhstan is one zone since March 2024 (UTC+5). Asia/Almaty and Asia/Qostanay are left
+        // out on purpose: the server's time zone data still has them at UTC+6, and a store that
+        // picked one would run an hour ahead. Put them back first once the server knows better.
+        new("KZ", "🇰🇿", "Kazakhstan", "Қазақстан", "KZT", ["Asia/Qyzylorda", "Asia/Aqtobe", "Asia/Aqtau", "Asia/Atyrau", "Asia/Oral"]),
         new("KG", "🇰🇬", "Kyrgyzstan", "Кыргызстан", "KGS", ["Asia/Bishkek"]),
         new("TM", "🇹🇲", "Turkmenistan", "Türkmenistan", "TMT", ["Asia/Ashgabat"]),
         new(Other, "🌍", "Other country", "", "", []),
