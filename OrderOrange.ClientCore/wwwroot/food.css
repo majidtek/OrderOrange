@@ -28696,23 +28696,15 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
    v856 — reports on a receipt roll: 80 mm and 58 mm next to A4
    ================================================================== */
 
-/* The paper picker rides on the print button: same slate, one control to the eye. */
-.rx-size {
-    margin-inline-start: -4px;
-    padding: 10px 10px;
-    border: 0;
-    border-radius: 12px;
-    background: #37474f;
-    color: #fff;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(70, 45, 20, .16);
-    direction: ltr;
-}
-.rx-size:disabled { filter: grayscale(.4) opacity(.65); cursor: default; }
-.rx-size option { color: #1c1c1c; background: #fff; font-weight: 600; }
+/* The paper picker: the portal's own dropdown, a white field the height of the two buttons
+   (v857 — the browser's plain list on a slate button read as a foreign control). */
+.rx-paper { flex: 0 0 auto; width: 124px; margin: 0; }
+.rx-paper .mud-input-control-input-container { margin: 0; }
+.rx-paper .mud-input.mud-input-outlined { background: #fff; border-radius: 12px; font-weight: 700; }
+.rx-paper .mud-input.mud-input-outlined .mud-input-outlined-border { border-radius: 12px; }
+.rx-paper .mud-input-adornment .mud-icon-root { color: #607d8b; }
+.rx-paper-n, .rx-paper-list code { font: inherit; background: none; padding: 0; color: inherit; direction: ltr; unicode-bidi: isolate; }
+.rx-paper-list .mud-list-item-text code { font-weight: 600; }
 
 /* A thermal head prints black or nothing: no tints, no brand orange, no logo. */
 .rx-roll { color: #000; line-height: 1.3; }
