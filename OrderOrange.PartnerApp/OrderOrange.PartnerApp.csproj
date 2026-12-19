@@ -35,8 +35,13 @@
 
     <ApplicationTitle>OrderOrange Partner</ApplicationTitle>
     <ApplicationId>com.orderorange.partner</ApplicationId>
-    <ApplicationDisplayVersion>1.2.31</ApplicationDisplayVersion>
-    <ApplicationVersion>38</ApplicationVersion>
+    <!-- THE version, for both platforms. The app compares this stamp with the server's offer
+         (AppUpdateService), so a build published under any other number asks for an update
+         forever: the Windows setup published as 1.2.32 was still stamped 1.2.31 (2026-12-19).
+         Bump both numbers here, commit, build Android and Windows from this file, and publish
+         with tools/publish-partner-app.ps1, which refuses a build whose stamp differs. -->
+    <ApplicationDisplayVersion>1.2.33</ApplicationDisplayVersion>
+    <ApplicationVersion>40</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>

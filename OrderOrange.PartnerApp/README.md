@@ -60,19 +60,33 @@ The APK is `bin/Release/net10.0-android/publish/com.orderorange.partner-Signed.a
 Zip the Windows folder; it runs on any Windows 10/11 PC without installing .NET (`-r` is not used
 because it leaks into the Android restore; `RuntimeIdentifierOverride` is the MAUI way).
 
+## Version
+
+`ApplicationDisplayVersion` and `ApplicationVersion` in `OrderOrange.PartnerApp.csproj` are the
+one place the version lives, for both platforms. The app asks the server which version is on
+offer and compares it with the number stamped into itself (`AppUpdateService`,
+`AppInfo.Current.VersionString`). So for every release: bump both numbers in the csproj, commit,
+then build Android **and** Windows from that file. Never pass the version on the command line
+for one platform only, and never give the setup or the publish script a number the build does
+not carry — the Windows setup published as 1.2.32 on 2026-12-07 was stamped 1.2.31 and asked
+every user for an update for ever.
+
 ## Publish (partner Settings download)
 
-Copy the APK / zip to the VPS, then:
+Copy the APK / Windows setup to the VPS, then:
 
 ```powershell
-powershell -File D:\OrderOrange\tools\publish-partner-app.ps1 -Platform android -File C:\Windows\Temp\com.orderorange.partner-Signed.apk -Version 1.0.0 -Notes "..."
+powershell -File D:\OrderOrange\tools\publish-partner-app.ps1 -Platform android -File C:\Windows\Temp\com.orderorange.partner-Signed.apk -Version 1.2.33 -Notes "..."
 ```
 
 ```powershell
-powershell -File D:\OrderOrange\tools\publish-partner-app.ps1 -Platform windows -File C:\Windows\Temp\OrderOrangePartner-windows.zip -Version 1.0.0 -Notes "..."
+powershell -File D:\OrderOrange\tools\publish-partner-app.ps1 -Platform windows -File C:\Windows\Temp\OrderOrangePartner-Setup.exe -Version 1.2.33 -Notes "..."
 ```
 
-Add `-StagingOnly` to try it on staging first. Served by `api/till/partner/{android|windows}/version|download`.
+The script first reads the version stamped into the build (versionName in the APK; the
+`AppInfo.Version` metadata of `OrderOrange.PartnerApp.dll` inside the setup or zip) and refuses
+to publish when it differs from `-Version`. `-CheckOnly` runs just that check. Add `-StagingOnly`
+to try it on staging first. Served by `api/till/partner/{android|windows}/version|download`.
 
 ## Keep in step
 
