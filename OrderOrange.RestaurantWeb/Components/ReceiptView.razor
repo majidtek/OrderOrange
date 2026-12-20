@@ -45,6 +45,10 @@
     {
         <div class="row"><span>@Lb("Table", "الطاولة")</span><b>@Order.TableName</b></div>
     }
+    @if (Order.RegisteredBy is { Length: > 0 })
+    {
+        <div class="row"><span>@Lb("Cashier", "الكاشير")</span><b>@Order.RegisteredBy</b></div>
+    }
     @Sep
 
     <div class="row"><span>@Lb("Customer", "العميل")</span><b>@Order.CustomerName</b></div>

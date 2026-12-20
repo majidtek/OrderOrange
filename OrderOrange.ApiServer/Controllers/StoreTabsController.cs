@@ -94,6 +94,7 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
                 StoreCustomerId = customer?.Id,
                 GuestName = guestName,
                 OpenedAt = DateTime.Now,
+                OpenedBy = CurrentUserName,
             };
             db.StoreTabs.Add(tab);
         }
@@ -316,6 +317,7 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             Notes = string.IsNullOrWhiteSpace(req.Notes) ? null : req.Notes.Trim(),
             IsPaid = req.MarkPaid,
             PaymentRef = req.MarkPaid ? $"TAB-{DateTime.Now:yyyyMMddHHmmss}" : null,
+            RegisteredBy = CurrentUserName,
             PlacedAt = DateTime.Now,
             Items = tab.Lines.Select(l => new OrderItem
             {
@@ -402,6 +404,7 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             lookups.TaxPercent,
             tax,
             subtotal + serviceFee + tax,
-            tab.PaymentMethod);
+            tab.PaymentMethod,
+            tab.OpenedBy);
     }
 }

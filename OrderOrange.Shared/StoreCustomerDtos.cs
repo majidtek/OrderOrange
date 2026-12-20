@@ -113,7 +113,9 @@ public record StoreTabDto(
     decimal TaxAmount,
     decimal Total,
     /// <summary>How the guest will pay, once the cashier knows it; null while nobody knows.</summary>
-    PaymentMethod? PaymentMethod = null);
+    PaymentMethod? PaymentMethod = null,
+    /// <summary>The staff member who opened the bill.</summary>
+    string? OpenedBy = null);
 
 /// <summary>The cashier picked (or cleared) how an open table will be paid.</summary>
 public record SetTabPaymentRequest(PaymentMethod? PaymentMethod);

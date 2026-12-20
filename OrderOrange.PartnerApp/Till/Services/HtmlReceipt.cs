@@ -142,6 +142,9 @@ public static class HtmlReceipt
         Row(b, Lb("Type", "النوع"), $"{Lb(TypeEn(order), TypeAr(order))} {TypeIcon(order)}");
         if (order.TableName is { Length: > 0 })
             Row(b, Lb("Table", "الطاولة"), $"<b>{Enc(order.TableName!)}</b>");
+        // Who registered the invoice at the till (Majed 2026-12-20).
+        if (order.RegisteredBy is { Length: > 0 })
+            Row(b, Lb("Cashier", "الكاشير"), $"<b>{Enc(order.RegisteredBy)}</b>");
         b.Append(Sep(d));
 
         Row(b, Lb("Customer", "العميل"), $"<b>{Enc(order.CustomerName)}</b>");

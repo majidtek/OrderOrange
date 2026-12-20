@@ -558,6 +558,7 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             // Cash taken over the counter is already in the till; delivery is paid later.
             IsPaid = req.MarkPaid,
             PaymentRef = req.MarkPaid ? $"COUNTER-{placedAt:yyyyMMddHHmmss}" : null,
+            RegisteredBy = CurrentUserName,
             PlacedAt = placedAt,
             Items = items,
             Events = { new OrderEvent { Status = OrderStatus.Pending, At = placedAt, By = CurrentUserName } }

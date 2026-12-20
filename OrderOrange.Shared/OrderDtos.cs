@@ -84,7 +84,9 @@ public record OrderDto(
     string? CourierPhone = null,
     double? CourierLat = null,
     double? CourierLng = null,
-    DateTime? CourierAt = null);
+    DateTime? CourierAt = null,
+    // The staff member who registered the invoice at the till; null when the customer ordered.
+    string? RegisteredBy = null);
 
 public record RejectOrderRequest(string Reason);
 public record CancelOrderRequest(string? Reason);

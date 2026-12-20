@@ -727,7 +727,8 @@ public sealed class TillEngine
         Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
         History: [],
         TaxPercent: tab.TaxPercent, TaxAmount: tab.TaxAmount,
-        TableName: tab.TableName);
+        TableName: tab.TableName,
+        RegisteredBy: tab.OpenedBy);
 
     private void TallyKitchen(string? table, string name, int qty)
     {
