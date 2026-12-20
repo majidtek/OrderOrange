@@ -33,7 +33,7 @@
       sentTo: 'sent to the kitchen', paid: 'paid', unpaid: 'to be paid', empty: 'Add something first.', viewOrder: 'View order',
       customer: 'Customer', noCustomer: 'Walk-in', noCustomerSub: 'No customer on this order', searchCust: 'Name or phone…',
       addCustomer: 'Add a new customer', name: 'Name', phone: 'Phone', save: 'Save and use', needName: 'Name and phone, please.',
-      noMatch: 'Nobody matches. Add them below.', items: 'items', results: 'results', note: 'Note', addNote: 'Add a note', notePh: 'e.g. no onion, extra spicy…', done: 'Done', clearOrder: '🗑 Clear order', clearSure: 'Tap again to clear the order', open: 'Open', openInvoices: 'Open invoices', noOpen: 'No open invoices right now.', editing: 'Editing', stopEdit: 'Stop editing', saveChanges: 'Save changes', saved: 'Invoice updated', itemsN: 'items', unpaid: 'unpaid', addToOrder: 'Add to order', zoomHint: 'Tap the picture to zoom', pickSub: 'Choose where this tablet works today', noteChips: ['No onion', 'No ice', 'Extra spicy', 'Less spicy', 'Well done', 'Extra sauce', 'No sugar', 'Takeaway box'] },
+      noMatch: 'Nobody matches. Add them below.', items: 'items', results: 'results', note: 'Note', addNote: 'Add a note', notePh: 'e.g. no onion, extra spicy…', done: 'Done', clearOrder: 'Clear order', clearSure: 'Tap again to clear the order', open: 'Open', openInvoices: 'Open invoices', noOpen: 'No open invoices right now.', editing: 'Editing', stopEdit: 'Stop editing', saveChanges: 'Save changes', saved: 'Invoice updated', itemsN: 'items', unpaid: 'unpaid', addToOrder: 'Add to order', zoomHint: 'Tap the picture to zoom', pickSub: 'Choose where this tablet works today', noteChips: ['No onion', 'No ice', 'Extra spicy', 'Less spicy', 'Well done', 'Extra sauce', 'No sugar', 'Takeaway box'] },
     ar: { ingredients: 'المكونات', popular: 'الأكثر طلباً', lang: 'اللغة', loginSub: 'جهاز الصالة', user: 'اسم المستخدم أو البريد', pass: 'كلمة المرور', signIn: 'دخول',
       pickStore: 'أي نشاط؟', switchStore: 'تبديل النشاط', logout: 'خروج', whereIs: 'أين هذا الطلب؟', walkIn: 'زبون عابر / سفري',
       tables: 'الطاولات', seats: 'مقاعد', busy: 'مشغولة', order: 'الطلب', tapDish: 'اضغط على طبق لإضافته.',
@@ -44,7 +44,7 @@
       sentTo: 'أُرسل إلى المطبخ', paid: 'مدفوع', unpaid: 'للدفع لاحقاً', empty: 'أضف شيئاً أولاً.', viewOrder: 'عرض الطلب',
       customer: 'الزبون', noCustomer: 'زبون عابر', noCustomerSub: 'بدون زبون على هذا الطلب', searchCust: 'الاسم أو الهاتف…',
       addCustomer: 'إضافة زبون جديد', name: 'الاسم', phone: 'الهاتف', save: 'حفظ واستخدام', needName: 'الاسم والهاتف من فضلك.',
-      noMatch: 'لا أحد يطابق. أضفه بالأسفل.', items: 'أصناف', results: 'نتائج', note: 'ملاحظة', addNote: 'أضف ملاحظة', notePh: 'مثلاً: بدون بصل، حار زيادة…', done: 'تم', clearOrder: '🗑 مسح الطلب', clearSure: 'اضغط مرة أخرى لمسح الطلب', open: 'المفتوحة', openInvoices: 'الفواتير المفتوحة', noOpen: 'لا فواتير مفتوحة الآن.', editing: 'تعديل', stopEdit: 'إيقاف التعديل', saveChanges: 'حفظ التعديلات', saved: 'تم تحديث الفاتورة', itemsN: 'أصناف', unpaid: 'غير مدفوعة', addToOrder: 'أضف إلى الطلب', zoomHint: 'اضغط على الصورة للتكبير', pickSub: 'اختر أين يعمل هذا الجهاز اليوم', noteChips: ['بدون بصل', 'بدون ثلج', 'حار زيادة', 'حار أقل', 'ناضج جيداً', 'صوص زيادة', 'بدون سكر', 'علبة سفري'] }
+      noMatch: 'لا أحد يطابق. أضفه بالأسفل.', items: 'أصناف', results: 'نتائج', note: 'ملاحظة', addNote: 'أضف ملاحظة', notePh: 'مثلاً: بدون بصل، حار زيادة…', done: 'تم', clearOrder: 'مسح الطلب', clearSure: 'اضغط مرة أخرى لمسح الطلب', open: 'المفتوحة', openInvoices: 'الفواتير المفتوحة', noOpen: 'لا فواتير مفتوحة الآن.', editing: 'تعديل', stopEdit: 'إيقاف التعديل', saveChanges: 'حفظ التعديلات', saved: 'تم تحديث الفاتورة', itemsN: 'أصناف', unpaid: 'غير مدفوعة', addToOrder: 'أضف إلى الطلب', zoomHint: 'اضغط على الصورة للتكبير', pickSub: 'اختر أين يعمل هذا الجهاز اليوم', noteChips: ['بدون بصل', 'بدون ثلج', 'حار زيادة', 'حار أقل', 'ناضج جيداً', 'صوص زيادة', 'بدون سكر', 'علبة سفري'] }
   };
   if (window.TABLET_T) for (var lc in window.TABLET_T) T[lc] = window.TABLET_T[lc];
   var LANGS = [['en', 'English'], ['ar', 'العربية'], ['fa', 'فارسی'], ['ur', 'اردو'], ['hi', 'हिन्दी'], ['tr', 'Türkçe'], ['de', 'Deutsch'],
@@ -64,6 +64,63 @@
   }
   function nameOf(x) { return (x && x.names && x.names[lang]) || (x && x.name) || ''; }
   function descOf(x) { return (x && x.descriptions && x.descriptions[lang]) || (x && x.description) || ''; }
+
+  // ---- icons (v25, Majed 2026-12-20 "some icons in old tablet not coming"). An old tablet
+  // has no glyph for many emoji and symbols: the chair, the receipt, the power sign and the
+  // magnifier came out blank. Every icon of the page is now a small drawing, and a dish or
+  // shop emoji that this tablet cannot draw is replaced by one too.
+  var SVG_OK = false;
+  try { SVG_OK = !!(document.createElementNS && document.createElementNS('http://www.w3.org/2000/svg', 'svg').createSVGRect); } catch (e) { }
+  var ICONS = {
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.2 3.2 14.8 0 18M12 3c-3.2 3.2-3.2 14.8 0 18"/>',
+    shop: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6H3zM10 20v-6h4v6"/>',
+    power: '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+    bag: '<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    table: '<path d="M7 4v9h10V4M7 8h10M5 13h14M7 13v8M17 13v8"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    zoom: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    dish: '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8v3"/><circle cx="12" cy="7" r="1"/>',
+    star: '<path fill="currentColor" stroke="none" d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-2.9-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/>',
+    edit: '<path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/>',
+    orange: '<circle cx="12" cy="13.5" r="8" fill="#FF7A1A" stroke="none"/><path d="M12 6.2c0-2.1 1.6-3.6 4.2-3.6 0 2.3-1.7 3.7-4.2 3.6z" fill="#3E9B4F" stroke="none"/><path d="M12 6.6V4.6" stroke="#6B4A2B"/>'
+  };
+  var IC_TEXT = { power: 'OFF', check: 'OK', zoom: '+', star: '*' };   // a tablet with no SVG at all
+  function ic(name) {
+    if (!SVG_OK) return IC_TEXT[name] || '';
+    return '<svg class="ic ic-' + name + '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+  }
+  $('i.ic[data-ic]').each(function () {
+    var h = ic(this.getAttribute('data-ic'));
+    if (h) $(this).replaceWith(h); else $(this).remove();
+  });
+
+  // Can this tablet draw the emoji? It is painted on a tiny canvas and compared with what
+  // the tablet paints for a character that does not exist (the empty box, or nothing).
+  var glyphSeen = {}, glyphCtx = null, glyphNone = [];
+  function glyphData(s) { glyphCtx.clearRect(0, 0, 28, 28); glyphCtx.fillText(s, 2, 2); return glyphCtx.canvas.toDataURL(); }
+  function canDraw(s) {
+    if (!s) return false;
+    var c0 = s.charCodeAt(0), first = (c0 >= 0xD800 && c0 <= 0xDBFF && s.length > 1) ? s.substr(0, 2) : s.charAt(0);
+    if (glyphSeen.hasOwnProperty(first)) return glyphSeen[first];
+    var ok = true;
+    try {
+      if (!glyphCtx) {
+        var cv = document.createElement('canvas'); cv.width = 28; cv.height = 28;
+        glyphCtx = cv.getContext('2d'); glyphCtx.textBaseline = 'top'; glyphCtx.font = '18px sans-serif';
+        glyphNone = [glyphData(''), glyphData('\uFFFF'), glyphData('\uD83F\uDFFF'), glyphData('\uDB3F\uDFFE')];
+      }
+      var d = glyphData(first);
+      for (var i = 0; i < glyphNone.length; i++) if (d === glyphNone[i]) ok = false;
+    } catch (e) { ok = true; }
+    return (glyphSeen[first] = ok);
+  }
+  // an emoji from the menu or the store, or a drawing when there is none or it cannot be drawn
+  function emojiOr(s, name) { return s && canDraw(s) ? esc(s) : ic(name); }
 
   // ---------------------------------------------------------------- state
   var S = {
@@ -152,7 +209,7 @@
       for (var i = 0; i < stores.length; i++) {
         (function (st) {
           var logo = st.logoData && (st.logoData.indexOf('data:') === 0 || st.logoData.indexOf('http') === 0) ? st.logoData : null;
-          var $p = $('<a href="#" class="pick"><span class="pick-logo">' + (logo ? '' : (st.logoEmoji || '🏪')) + '</span><span class="pick-nm"></span><span class="pick-area"></span><span class="pick-go">›</span></a>');
+          var $p = $('<a href="#" class="pick"><span class="pick-logo">' + (logo ? '' : emojiOr(st.logoEmoji, 'shop')) + '</span><span class="pick-nm"></span><span class="pick-area"></span><span class="pick-go">›</span></a>');
           if (logo) $p.find('.pick-logo').addClass('has').css('background-image', 'url(' + logo + ')');
           $p.find('.pick-nm').text(st.name); $p.find('.pick-area').text(st.area || '');
           $p.on('click', function (e) { e.preventDefault(); switchStore(st); });
@@ -223,7 +280,7 @@
     var html = '';
     for (var i = 0; i < tables.length; i++) {
       var tb = tables[i], seated = !!tb.storeCustomerId || !!tb.occupiedAt, who = tb.customerName || tb.guestName || '';
-      html += '<a href="#" class="tile tile-tb' + (seated ? ' busy-t' : '') + (tb.id === S.tableId ? ' on' : '') + '" data-i="' + i + '"><span class="tile-ic">🪑</span><span class="tile-nm">' + esc(tb.name) +
+      html += '<a href="#" class="tile tile-tb' + (seated ? ' busy-t' : '') + (tb.id === S.tableId ? ' on' : '') + '" data-i="' + i + '"><span class="tile-ic">' + ic('table') + '</span><span class="tile-nm">' + esc(tb.name) +
         '</span><span class="tile-sub">' + esc(seated ? (who || t('busy')) : (tb.seats + ' ' + t('seats'))) + '</span></a>';
     }
     $('#table-list').html(html);
@@ -437,7 +494,7 @@
       if (el.getAttribute('data-url') !== url) return;      // the card was redrawn meanwhile
       el.className = 'item-ph has fresh';
       el.style.backgroundImage = 'url(' + url + ')';
-      el.innerHTML = '<span class="item-zoom">⤢</span>';
+      el.innerHTML = '<span class="item-zoom">' + ic('zoom') + '</span>';
       setTimeout(function () { el.className = 'item-ph has'; }, 400);
     };
     img.src = url;
@@ -557,8 +614,8 @@
     var line = S.cart[it.id], url = photoUrl(it), ready = url && (S.seen[url] || url.indexOf('data:') === 0);
     return '<a href="#" class="item' + (line ? ' in' : '') + (it.isAvailable === false ? ' off' : '') + '" data-id="' + it.id + '">' +
       (ready
-        ? '<span class="item-ph has" data-url="' + esc(url) + '" style="background-image:url(' + esc(url) + ')"><span class="item-zoom">⤢</span></span>'
-        : '<span class="item-ph"' + (url ? ' data-url="' + esc(url) + '" data-ph="' + esc(url) + '"' : '') + '><span class="item-ic">' + esc(it.imageEmoji || '🍽️') + '</span></span>') +
+        ? '<span class="item-ph has" data-url="' + esc(url) + '" style="background-image:url(' + esc(url) + ')"><span class="item-zoom">' + ic('zoom') + '</span></span>'
+        : '<span class="item-ph"' + (url ? ' data-url="' + esc(url) + '" data-ph="' + esc(url) + '"' : '') + '><span class="item-ic">' + emojiOr(it.imageEmoji, 'dish') + '</span></span>') +
       '<span class="item-body"><span class="item-nm">' + esc(nameOf(it)) + '</span>' + (q ? '<span class="item-cat">' + esc(nameOf(it._cat)) + '</span>' : '') +
       '<span class="item-pr">' + esc(money(priceOf(it))) + '</span></span>' +
       '<span class="item-add">+</span>' + (line ? '<span class="item-q">' + line.qty + '</span>' : '') + '</a>';
@@ -622,7 +679,7 @@
     // what the card had no room for
     var d = descOf(it), ing = it.ingredients || '', $m = $('#lb-meta').empty();
     if (it._cat) $m.append($('<span class="lb-chip"></span>').text(nameOf(it._cat)));
-    if (it.isPopular) $m.append($('<span class="lb-chip hot"></span>').text('⭐ ' + t('popular')));
+    if (it.isPopular) $m.append($('<span class="lb-chip hot"></span>').html(ic('star') + ' ' + esc(t('popular'))));
     if (it.discountPercent > 0) $m.append($('<span class="lb-chip off"></span>').text('-' + it.discountPercent + '%'));
     if (it.unit) $m.append($('<span class="lb-chip"></span>').text(it.unit));
     $m.toggle($m.children().length > 0);
@@ -707,8 +764,8 @@
       var line = S.cart[S.order[i]]; if (!line) continue;
       var it = line.item, price = line.unitPrice != null ? line.unitPrice : priceOf(it), p = photoUrl(it);
       html += '<div class="line' + (line.note ? ' noted' : '') + (line.editing ? ' editing' : '') + '" data-id="' + it.id + '">' +
-        '<div class="line-row"><span class="line-ph' + (p ? ' has" style="background-image:url(' + esc(p) + ')">' : '">' + esc(it.imageEmoji || '🍽️')) + '</span>' +
-        '<div class="line-nm"><span class="nm">' + esc(nameOf(it)) + '</span><a href="#" class="line-note-btn"><span class="ln-ic">✎</span><span class="ln-tx">' + esc(line.note ? line.note : t('addNote')) + '</span></a></div>' +
+        '<div class="line-row"><span class="line-ph' + (p ? ' has" style="background-image:url(' + esc(p) + ')">' : '">' + emojiOr(it.imageEmoji, 'dish')) + '</span>' +
+        '<div class="line-nm"><span class="nm">' + esc(nameOf(it)) + '</span><a href="#" class="line-note-btn"><span class="ln-ic">' + ic('edit') + '</span><span class="ln-tx">' + esc(line.note ? line.note : t('addNote')) + '</span></a></div>' +
         '<div class="line-qty"><a href="#" class="qbtn q-minus">−</a><span class="qn">' + line.qty + '</span><a href="#" class="qbtn q-plus">+</a></div>' +
         '<div class="line-amt">' + esc(money(price * line.qty)) + '</div></div>' +
         '<div class="line-edit"><div class="chips">' + (line.editing ? noteChipsHtml() : '') + '</div><input type="text" class="note-in" maxlength="120" value="' + esc(line.note || '') + '" placeholder="' + esc(t('notePh')) + '"><a href="#" class="note-ok">' + esc(t('done')) + '</a></div></div>';
@@ -860,7 +917,7 @@
   // ---------------------------------------------------------------- language, sign out, start
   (function () {
     var $l = $('#lang-list');
-    for (var i = 0; i < LANGS.length; i++) $l.append($('<a href="#" class="lang-row"><span class="lr-code"></span><span class="lr-nm"></span><span class="lr-ok">✓</span></a>').attr('data-lang', LANGS[i][0]).find('.lr-code').text(LANGS[i][0].toUpperCase()).end().find('.lr-nm').text(LANGS[i][1]).end());
+    for (var i = 0; i < LANGS.length; i++) $l.append($('<a href="#" class="lang-row"><span class="lr-code"></span><span class="lr-nm"></span><span class="lr-ok">' + ic('check') + '</span></a>').attr('data-lang', LANGS[i][0]).find('.lr-code').text(LANGS[i][0].toUpperCase()).end().find('.lr-nm').text(LANGS[i][1]).end());
   })();
   $(document).on('click', '.lang-open', function (e) { e.preventDefault(); $('#lang-dlg').addClass('on'); });
   $('#lang-close').on('click', function (e) { e.preventDefault(); $('#lang-dlg').removeClass('on'); });

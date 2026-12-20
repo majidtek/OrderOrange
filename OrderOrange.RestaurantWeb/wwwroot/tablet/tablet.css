@@ -562,3 +562,28 @@ html[dir=rtl] .ar-val { float: left; }
   html[dir=rtl] .topbar-right .tb-btn.lang-open { right: auto; left: 37px; }
   html[dir=rtl] .topbar-right .tb-btn.tb-out { right: auto; left: 0; }
 }
+
+/* ---- v30: drawn icons. Old tablets have no glyph for many emoji and symbols, so the icons
+   are small SVG drawings that take the colour and the size of the text around them. ---- */
+svg.ic { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+.caret { display: inline-block; width: 0; height: 0; margin: 0 2px; vertical-align: middle; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #8E8274; }
+.brand-mark svg.ic { width: 34px; height: 34px; vertical-align: middle; }
+.done-ic svg.ic { width: 36px; height: 36px; vertical-align: middle; stroke-width: 3; }
+.tb-icon svg.ic { width: 16px; height: 16px; vertical-align: -3px; }
+.tb-table svg.ic, .tb-cust svg.ic, .tb-open svg.ic { width: 14px; height: 14px; vertical-align: -2px; opacity: .85; }
+.search-ic svg.ic { width: 14px; height: 14px; vertical-align: -2px; }
+.tile-ic svg.ic { width: 20px; height: 20px; vertical-align: top; color: #B9A58F; }
+.tile.on .tile-ic svg.ic, .tile.busy-t .tile-ic svg.ic { color: #FF5A00; }
+.tile-walkin .tile-ic svg.ic { width: 16px; height: 16px; vertical-align: -3px; color: #FF5A00; }
+.item-ic svg.ic { width: 32px; height: 32px; vertical-align: top; color: #E3B08A; stroke-width: 1.6; }
+.line-ph svg.ic { width: 20px; height: 20px; vertical-align: middle; color: #E3A070; stroke-width: 1.8; }
+.pick-logo svg.ic { width: 26px; height: 26px; vertical-align: middle; color: #FF5A00; }
+.cr-av svg.ic { width: 17px; height: 17px; vertical-align: -4px; }
+.ar-ic svg.ic { width: 19px; height: 19px; vertical-align: -4px; color: #8E8274; }
+.acct-out svg.ic { width: 17px; height: 17px; vertical-align: -3px; }
+.item-zoom svg.ic { width: 13px; height: 13px; vertical-align: -2px; stroke-width: 2.6; }
+.lr-ok svg.ic { width: 18px; height: 18px; vertical-align: -4px; stroke-width: 2.8; }
+.ln-ic svg.ic { width: 12px; height: 12px; vertical-align: -1px; }
+.lb-chip svg.ic { width: 11px; height: 11px; vertical-align: -1px; }
+.btn-pay svg.ic { width: 17px; height: 17px; vertical-align: -3px; }
+.lang-globe svg.ic { width: 14px; height: 14px; vertical-align: -2px; }
