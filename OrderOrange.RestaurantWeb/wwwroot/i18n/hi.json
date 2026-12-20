@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "POS में खोलें",
     "pos.saveOpen":  "खुला सहेजें",
     "pos.saveClose":  "सहेजें और बंद करें",
+    "pos.choosePayment":  "पहले भुगतान का प्रकार चुनें।",
     "pos.savedOpen":  "इनवॉइस सहेजा गया — {0} पर अभी खुला है",
     "partner.directPrint":  "बंद करने पर सीधे प्रिंट करें",
     "partner.directPrintHint":  "चालू होने पर: बिल सहेजते और बंद करते ही रसीद सीधे डिफ़ॉल्ट प्रिंटर पर जाती है।",
