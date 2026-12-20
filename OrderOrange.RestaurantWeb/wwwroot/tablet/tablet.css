@@ -571,6 +571,7 @@ svg.ic { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.
 .done-ic svg.ic { width: 36px; height: 36px; vertical-align: middle; stroke-width: 3; }
 .tb-icon svg.ic { width: 16px; height: 16px; vertical-align: -3px; }
 .tb-table svg.ic, .tb-cust svg.ic, .tb-open svg.ic { width: 14px; height: 14px; vertical-align: -2px; opacity: .85; }
+.search-ic { top: 50%; margin-top: -15px; height: 30px; line-height: 30px; }
 .search-ic svg.ic { width: 14px; height: 14px; vertical-align: -2px; }
 .tile-ic svg.ic { width: 20px; height: 20px; vertical-align: top; color: #B9A58F; }
 .tile.on .tile-ic svg.ic, .tile.busy-t .tile-ic svg.ic { color: #FF5A00; }
