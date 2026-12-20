@@ -24,7 +24,7 @@
   // ---------------------------------------------------------------- words
   var T = {
     en: { ingredients: 'Ingredients', popular: 'Popular', lang: 'Language', loginSub: 'Tablet for the floor', user: 'Username or email', pass: 'Password', signIn: 'Sign in',
-      pickStore: 'Which business?', logout: 'Sign out', whereIs: 'Where is this order?', walkIn: 'Walk-in / Takeaway',
+      pickStore: 'Which business?', switchStore: 'Switch business', logout: 'Sign out', whereIs: 'Where is this order?', walkIn: 'Walk-in / Takeaway',
       tables: 'Tables', seats: 'seats', busy: 'occupied', order: 'Order', tapDish: 'Tap a dish to add it.',
       total: 'Total', sendKitchen: 'Send to kitchen', paidCash: 'Paid · cash', paidCard: 'Paid · card', clear: 'Clear',
       sent: 'Sent', newOrder: 'New order', wait: 'Please wait…', search: 'Search dishes…', orderNote: 'Note for the kitchen (optional)',
@@ -35,7 +35,7 @@
       addCustomer: 'Add a new customer', name: 'Name', phone: 'Phone', save: 'Save and use', needName: 'Name and phone, please.',
       noMatch: 'Nobody matches. Add them below.', items: 'items', results: 'results', note: 'Note', addNote: 'Add a note', notePh: 'e.g. no onion, extra spicy…', done: 'Done', clearOrder: '🗑 Clear order', clearSure: 'Tap again to clear the order', open: 'Open', openInvoices: 'Open invoices', noOpen: 'No open invoices right now.', editing: 'Editing', stopEdit: 'Stop editing', saveChanges: 'Save changes', saved: 'Invoice updated', itemsN: 'items', unpaid: 'unpaid', addToOrder: 'Add to order', zoomHint: 'Tap the picture to zoom', pickSub: 'Choose where this tablet works today', noteChips: ['No onion', 'No ice', 'Extra spicy', 'Less spicy', 'Well done', 'Extra sauce', 'No sugar', 'Takeaway box'] },
     ar: { ingredients: 'المكونات', popular: 'الأكثر طلباً', lang: 'اللغة', loginSub: 'جهاز الصالة', user: 'اسم المستخدم أو البريد', pass: 'كلمة المرور', signIn: 'دخول',
-      pickStore: 'أي نشاط؟', logout: 'خروج', whereIs: 'أين هذا الطلب؟', walkIn: 'زبون عابر / سفري',
+      pickStore: 'أي نشاط؟', switchStore: 'تبديل النشاط', logout: 'خروج', whereIs: 'أين هذا الطلب؟', walkIn: 'زبون عابر / سفري',
       tables: 'الطاولات', seats: 'مقاعد', busy: 'مشغولة', order: 'الطلب', tapDish: 'اضغط على طبق لإضافته.',
       total: 'الإجمالي', sendKitchen: 'إرسال إلى المطبخ', paidCash: 'مدفوع · نقداً', paidCard: 'مدفوع · بطاقة', clear: 'مسح',
       sent: 'تم الإرسال', newOrder: 'طلب جديد', wait: 'انتظر من فضلك…', search: 'ابحث عن طبق…', orderNote: 'ملاحظة للمطبخ (اختياري)',

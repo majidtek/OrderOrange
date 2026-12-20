@@ -2,7 +2,7 @@
    Plain ES5 object; a key that is missing here falls back to English. */
 window.TABLET_T = {
   fa: { ingredients: 'مواد تشکیل‌دهنده', popular: 'محبوب', lang: 'زبان', loginSub: 'تبلت سالن', user: 'نام کاربری یا ایمیل', pass: 'رمز عبور', signIn: 'ورود',
-    pickStore: 'کدام کسب‌وکار؟', logout: 'خروج', whereIs: 'این سفارش کجاست؟', walkIn: 'مشتری گذری / بیرون‌بر',
+    switchStore: 'تغییر کسب‌وکار', pickStore: 'کدام کسب‌وکار؟', logout: 'خروج', whereIs: 'این سفارش کجاست؟', walkIn: 'مشتری گذری / بیرون‌بر',
     tables: 'میزها', seats: 'صندلی', busy: 'اشغال', order: 'سفارش', tapDish: 'روی یک غذا بزنید تا اضافه شود.',
     total: 'جمع', sendKitchen: 'ارسال به آشپزخانه', paidCash: 'پرداخت · نقدی', paidCard: 'پرداخت · کارت', clear: 'پاک کردن',
     sent: 'ارسال شد', newOrder: 'سفارش جدید', wait: 'لطفاً صبر کنید…', search: 'جستجوی غذا…', orderNote: 'یادداشت برای آشپزخانه (اختیاری)',
@@ -17,7 +17,7 @@ window.TABLET_T = {
     noteChips: ['بدون پیاز', 'بدون یخ', 'خیلی تند', 'کم‌تند', 'کاملاً پخته', 'سس اضافه', 'بدون شکر', 'ظرف بیرون‌بر'] },
 
   ur: { ingredients: 'اجزاء', popular: 'مقبول', lang: 'زبان', loginSub: 'ہال کا ٹیبلٹ', user: 'صارف نام یا ای میل', pass: 'پاس ورڈ', signIn: 'سائن ان',
-    pickStore: 'کون سا کاروبار؟', logout: 'سائن آؤٹ', whereIs: 'یہ آرڈر کہاں ہے؟', walkIn: 'واک اِن / ٹیک اوے',
+    switchStore: 'کاروبار تبدیل کریں', pickStore: 'کون سا کاروبار؟', logout: 'سائن آؤٹ', whereIs: 'یہ آرڈر کہاں ہے؟', walkIn: 'واک اِن / ٹیک اوے',
     tables: 'میزیں', seats: 'نشستیں', busy: 'مصروف', order: 'آرڈر', tapDish: 'شامل کرنے کے لیے ڈش پر ٹیپ کریں۔',
     total: 'کل', sendKitchen: 'کچن کو بھیجیں', paidCash: 'ادا · نقد', paidCard: 'ادا · کارڈ', clear: 'صاف کریں',
     sent: 'بھیج دیا', newOrder: 'نیا آرڈر', wait: 'براہ کرم انتظار کریں…', search: 'ڈش تلاش کریں…', orderNote: 'کچن کے لیے نوٹ (اختیاری)',
@@ -32,7 +32,7 @@ window.TABLET_T = {
     noteChips: ['بغیر پیاز', 'بغیر برف', 'زیادہ مرچ', 'کم مرچ', 'اچھی طرح پکا', 'زیادہ ساس', 'بغیر چینی', 'ٹیک اوے ڈبہ'] },
 
   hi: { ingredients: 'सामग्री', popular: 'लोकप्रिय', lang: 'भाषा', loginSub: 'फ़्लोर टैबलेट', user: 'यूज़रनेम या ईमेल', pass: 'पासवर्ड', signIn: 'साइन इन',
-    pickStore: 'कौन सा बिज़नेस?', logout: 'साइन आउट', whereIs: 'यह ऑर्डर कहाँ है?', walkIn: 'वॉक-इन / टेकअवे',
+    switchStore: 'बिज़नेस बदलें', pickStore: 'कौन सा बिज़नेस?', logout: 'साइन आउट', whereIs: 'यह ऑर्डर कहाँ है?', walkIn: 'वॉक-इन / टेकअवे',
     tables: 'टेबल', seats: 'सीटें', busy: 'व्यस्त', order: 'ऑर्डर', tapDish: 'जोड़ने के लिए डिश पर टैप करें।',
     total: 'कुल', sendKitchen: 'किचन को भेजें', paidCash: 'भुगतान · नकद', paidCard: 'भुगतान · कार्ड', clear: 'साफ़ करें',
     sent: 'भेज दिया', newOrder: 'नया ऑर्डर', wait: 'कृपया प्रतीक्षा करें…', search: 'डिश खोजें…', orderNote: 'किचन के लिए नोट (वैकल्पिक)',
@@ -47,7 +47,7 @@ window.TABLET_T = {
     noteChips: ['बिना प्याज़', 'बिना बर्फ़', 'ज़्यादा तीखा', 'कम तीखा', 'अच्छी तरह पका', 'ज़्यादा सॉस', 'बिना चीनी', 'टेकअवे बॉक्स'] },
 
   tr: { ingredients: 'İçindekiler', popular: 'Popüler', lang: 'Dil', loginSub: 'Salon tableti', user: 'Kullanıcı adı veya e-posta', pass: 'Şifre', signIn: 'Giriş yap',
-    pickStore: 'Hangi işletme?', logout: 'Çıkış', whereIs: 'Bu sipariş nerede?', walkIn: 'Gelen müşteri / Paket',
+    switchStore: 'İşletme değiştir', pickStore: 'Hangi işletme?', logout: 'Çıkış', whereIs: 'Bu sipariş nerede?', walkIn: 'Gelen müşteri / Paket',
     tables: 'Masalar', seats: 'kişilik', busy: 'dolu', order: 'Sipariş', tapDish: 'Eklemek için bir yemeğe dokunun.',
     total: 'Toplam', sendKitchen: 'Mutfağa gönder', paidCash: 'Ödendi · nakit', paidCard: 'Ödendi · kart', clear: 'Temizle',
     sent: 'Gönderildi', newOrder: 'Yeni sipariş', wait: 'Lütfen bekleyin…', search: 'Yemek ara…', orderNote: 'Mutfak için not (isteğe bağlı)',
@@ -62,7 +62,7 @@ window.TABLET_T = {
     noteChips: ['Soğansız', 'Buzsuz', 'Ekstra acı', 'Az acı', 'İyi pişmiş', 'Ekstra sos', 'Şekersiz', 'Paket kutusu'] },
 
   de: { ingredients: 'Zutaten', popular: 'Beliebt', lang: 'Sprache', loginSub: 'Tablet für den Service', user: 'Benutzername oder E-Mail', pass: 'Passwort', signIn: 'Anmelden',
-    pickStore: 'Welches Geschäft?', logout: 'Abmelden', whereIs: 'Wo ist diese Bestellung?', walkIn: 'Laufkunde / Mitnahme',
+    switchStore: 'Geschäft wechseln', pickStore: 'Welches Geschäft?', logout: 'Abmelden', whereIs: 'Wo ist diese Bestellung?', walkIn: 'Laufkunde / Mitnahme',
     tables: 'Tische', seats: 'Plätze', busy: 'besetzt', order: 'Bestellung', tapDish: 'Tippe auf ein Gericht, um es hinzuzufügen.',
     total: 'Gesamt', sendKitchen: 'An die Küche', paidCash: 'Bezahlt · bar', paidCard: 'Bezahlt · Karte', clear: 'Leeren',
     sent: 'Gesendet', newOrder: 'Neue Bestellung', wait: 'Bitte warten…', search: 'Gerichte suchen…', orderNote: 'Notiz für die Küche (optional)',
@@ -77,7 +77,7 @@ window.TABLET_T = {
     noteChips: ['Ohne Zwiebeln', 'Ohne Eis', 'Extra scharf', 'Weniger scharf', 'Durchgebraten', 'Extra Sauce', 'Ohne Zucker', 'Mitnahmebox'] },
 
   fr: { ingredients: 'Ingrédients', popular: 'Populaire', lang: 'Langue', loginSub: 'Tablette de salle', user: 'Identifiant ou e-mail', pass: 'Mot de passe', signIn: 'Se connecter',
-    pickStore: 'Quel établissement ?', logout: 'Déconnexion', whereIs: 'Où va cette commande ?', walkIn: 'Sans réservation / À emporter',
+    switchStore: 'Changer d’établissement', pickStore: 'Quel établissement ?', logout: 'Déconnexion', whereIs: 'Où va cette commande ?', walkIn: 'Sans réservation / À emporter',
     tables: 'Tables', seats: 'places', busy: 'occupée', order: 'Commande', tapDish: 'Touchez un plat pour l’ajouter.',
     total: 'Total', sendKitchen: 'Envoyer en cuisine', paidCash: 'Payé · espèces', paidCard: 'Payé · carte', clear: 'Vider',
     sent: 'Envoyé', newOrder: 'Nouvelle commande', wait: 'Veuillez patienter…', search: 'Chercher un plat…', orderNote: 'Note pour la cuisine (facultatif)',
@@ -92,7 +92,7 @@ window.TABLET_T = {
     noteChips: ['Sans oignon', 'Sans glace', 'Très épicé', 'Peu épicé', 'Bien cuit', 'Sauce en plus', 'Sans sucre', 'Boîte à emporter'] },
 
   es: { ingredients: 'Ingredientes', popular: 'Popular', lang: 'Idioma', loginSub: 'Tableta de sala', user: 'Usuario o correo', pass: 'Contraseña', signIn: 'Entrar',
-    pickStore: '¿Qué negocio?', logout: 'Salir', whereIs: '¿Dónde va este pedido?', walkIn: 'Sin reserva / Para llevar',
+    switchStore: 'Cambiar de negocio', pickStore: '¿Qué negocio?', logout: 'Salir', whereIs: '¿Dónde va este pedido?', walkIn: 'Sin reserva / Para llevar',
     tables: 'Mesas', seats: 'plazas', busy: 'ocupada', order: 'Pedido', tapDish: 'Toca un plato para añadirlo.',
     total: 'Total', sendKitchen: 'Enviar a cocina', paidCash: 'Pagado · efectivo', paidCard: 'Pagado · tarjeta', clear: 'Vaciar',
     sent: 'Enviado', newOrder: 'Nuevo pedido', wait: 'Espere, por favor…', search: 'Buscar platos…', orderNote: 'Nota para cocina (opcional)',
@@ -107,7 +107,7 @@ window.TABLET_T = {
     noteChips: ['Sin cebolla', 'Sin hielo', 'Muy picante', 'Poco picante', 'Bien hecho', 'Salsa extra', 'Sin azúcar', 'Caja para llevar'] },
 
   it: { ingredients: 'Ingredienti', popular: 'Popolare', lang: 'Lingua', loginSub: 'Tablet di sala', user: 'Utente o e-mail', pass: 'Password', signIn: 'Accedi',
-    pickStore: 'Quale attività?', logout: 'Esci', whereIs: 'Dove va questo ordine?', walkIn: 'Senza prenotazione / Asporto',
+    switchStore: 'Cambia attività', pickStore: 'Quale attività?', logout: 'Esci', whereIs: 'Dove va questo ordine?', walkIn: 'Senza prenotazione / Asporto',
     tables: 'Tavoli', seats: 'posti', busy: 'occupato', order: 'Ordine', tapDish: 'Tocca un piatto per aggiungerlo.',
     total: 'Totale', sendKitchen: 'Manda in cucina', paidCash: 'Pagato · contanti', paidCard: 'Pagato · carta', clear: 'Svuota',
     sent: 'Inviato', newOrder: 'Nuovo ordine', wait: 'Attendere…', search: 'Cerca piatti…', orderNote: 'Nota per la cucina (facoltativa)',
@@ -122,7 +122,7 @@ window.TABLET_T = {
     noteChips: ['Senza cipolla', 'Senza ghiaccio', 'Molto piccante', 'Poco piccante', 'Ben cotto', 'Salsa extra', 'Senza zucchero', 'Scatola asporto'] },
 
   pt: { ingredients: 'Ingredientes', popular: 'Popular', lang: 'Idioma', loginSub: 'Tablet de salão', user: 'Utilizador ou e-mail', pass: 'Palavra-passe', signIn: 'Entrar',
-    pickStore: 'Qual negócio?', logout: 'Sair', whereIs: 'Onde vai este pedido?', walkIn: 'Sem reserva / Para levar',
+    switchStore: 'Trocar de negócio', pickStore: 'Qual negócio?', logout: 'Sair', whereIs: 'Onde vai este pedido?', walkIn: 'Sem reserva / Para levar',
     tables: 'Mesas', seats: 'lugares', busy: 'ocupada', order: 'Pedido', tapDish: 'Toque num prato para o adicionar.',
     total: 'Total', sendKitchen: 'Enviar à cozinha', paidCash: 'Pago · dinheiro', paidCard: 'Pago · cartão', clear: 'Limpar',
     sent: 'Enviado', newOrder: 'Novo pedido', wait: 'Aguarde…', search: 'Procurar pratos…', orderNote: 'Nota para a cozinha (opcional)',
@@ -137,7 +137,7 @@ window.TABLET_T = {
     noteChips: ['Sem cebola', 'Sem gelo', 'Muito picante', 'Pouco picante', 'Bem passado', 'Molho extra', 'Sem açúcar', 'Caixa para levar'] },
 
   ru: { ingredients: 'Состав', popular: 'Популярное', lang: 'Язык', loginSub: 'Планшет для зала', user: 'Логин или e-mail', pass: 'Пароль', signIn: 'Войти',
-    pickStore: 'Какое заведение?', logout: 'Выйти', whereIs: 'Куда этот заказ?', walkIn: 'Без брони / С собой',
+    switchStore: 'Сменить заведение', pickStore: 'Какое заведение?', logout: 'Выйти', whereIs: 'Куда этот заказ?', walkIn: 'Без брони / С собой',
     tables: 'Столы', seats: 'мест', busy: 'занят', order: 'Заказ', tapDish: 'Нажмите на блюдо, чтобы добавить.',
     total: 'Итого', sendKitchen: 'Отправить на кухню', paidCash: 'Оплачено · наличные', paidCard: 'Оплачено · карта', clear: 'Очистить',
     sent: 'Отправлено', newOrder: 'Новый заказ', wait: 'Подождите…', search: 'Поиск блюд…', orderNote: 'Заметка для кухни (необязательно)',
@@ -152,7 +152,7 @@ window.TABLET_T = {
     noteChips: ['Без лука', 'Без льда', 'Поострее', 'Менее остро', 'Прожаренный', 'Больше соуса', 'Без сахара', 'Коробка с собой'] },
 
   ja: { ingredients: '材料', popular: '人気', lang: '言語', loginSub: 'フロア用タブレット', user: 'ユーザー名またはメール', pass: 'パスワード', signIn: 'ログイン',
-    pickStore: 'どの店舗ですか？', logout: 'ログアウト', whereIs: 'この注文はどこへ？', walkIn: '予約なし / お持ち帰り',
+    switchStore: '店舗を切り替える', pickStore: 'どの店舗ですか？', logout: 'ログアウト', whereIs: 'この注文はどこへ？', walkIn: '予約なし / お持ち帰り',
     tables: 'テーブル', seats: '席', busy: '使用中', order: '注文', tapDish: '料理をタップして追加します。',
     total: '合計', sendKitchen: 'キッチンへ送る', paidCash: '支払済 · 現金', paidCard: '支払済 · カード', clear: 'クリア',
     sent: '送信しました', newOrder: '新しい注文', wait: 'お待ちください…', search: '料理を検索…', orderNote: 'キッチンへのメモ（任意）',
@@ -167,7 +167,7 @@ window.TABLET_T = {
     noteChips: ['玉ねぎ抜き', '氷なし', '辛め', '辛さ控えめ', 'よく焼く', 'ソース多め', '砂糖なし', '持ち帰り容器'] },
 
   zh: { ingredients: '配料', popular: '热门', lang: '语言', loginSub: '前厅平板', user: '用户名或邮箱', pass: '密码', signIn: '登录',
-    pickStore: '哪家店？', logout: '退出', whereIs: '这个订单在哪里？', walkIn: '散客 / 外带',
+    switchStore: '切换店铺', pickStore: '哪家店？', logout: '退出', whereIs: '这个订单在哪里？', walkIn: '散客 / 外带',
     tables: '餐桌', seats: '座', busy: '占用', order: '订单', tapDish: '点击菜品即可添加。',
     total: '合计', sendKitchen: '发送到厨房', paidCash: '已付 · 现金', paidCard: '已付 · 刷卡', clear: '清空',
     sent: '已发送', newOrder: '新订单', wait: '请稍候…', search: '搜索菜品…', orderNote: '给厨房的备注（可选）',
