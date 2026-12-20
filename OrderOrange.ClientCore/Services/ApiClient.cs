@@ -368,6 +368,8 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
         SendForAsync<StoreTabDto>(HttpMethod.Put, $"api/storetabs/{id}/lines/{lineId}", new SetTabLineQtyRequest(quantity));
     public Task<(StoreTabDto? tab, string? error)> SetTabLineNoteAsync(int id, int lineId, int quantity, string? note) =>
         SendForAsync<StoreTabDto>(HttpMethod.Put, $"api/storetabs/{id}/lines/{lineId}", new SetTabLineQtyRequest(quantity, note ?? ""));
+    public Task<(StoreTabDto? tab, string? error)> SetTabPaymentAsync(int id, PaymentMethod? method) =>
+        SendForAsync<StoreTabDto>(HttpMethod.Put, $"api/storetabs/{id}/payment", new SetTabPaymentRequest(method));
     public Task<(OrderDto? order, string? error)> CloseTabAsync(int id, CloseTabRequest req) =>
         PostForAsync<OrderDto>($"api/storetabs/{id}/close", req);
     /// <summary>Closing an EMPTY tab: nothing to bill, the server just frees the table.</summary>

@@ -531,18 +531,29 @@ else if (_menu is not null)
 
     /// <summary>
     /// What the bill will be settled with. An open table has none until the cashier picks one
-    /// on that table; a walk-up sale is cash unless told otherwise.
+    /// on that table - the pick is kept on the open bill, so it is still there when the table
+    /// is reopened and the running bill prints it. A walk-up sale is cash unless told otherwise.
     /// </summary>
     private PaymentMethod? Payment => TabMode
-        ? (_paymentTab == _tab!.Id ? _payment : null)
+        ? (_paymentTab == _tab!.Id ? _payment : null) ?? _tab.PaymentMethod
         : (_paymentTab == 0 ? _payment : null) ?? PaymentMethod.CashOnDelivery;
 
-    private void ChoosePayment(PaymentMethod method)
+    /// <summary>True when the cashier picked the type for a walk-up sale (not just the cash default).</summary>
+    private PaymentMethod? CounterPick => !TabMode && _paymentTab == 0 ? _payment : null;
+
+    private async Task ChoosePayment(PaymentMethod method)
     {
         _payment = method;
         _paymentTab = _tab?.Id ?? 0;
         _needPayment = false;
         if (_error == L["pos.choosePayment"].ToString()) _error = null;
+        // On an open table the pick is saved at once (Majed 2026-12-20: "when select visa on
+        // print coming cash" - the open bill used to forget it and print CASH).
+        if (_tab is { } tab && tab.PaymentMethod != method)
+        {
+            var (saved, _) = await Api.SetTabPaymentAsync(tab.Id, method);
+            if (saved is not null && _tab?.Id == saved.Id) _tab = _tab with { PaymentMethod = saved.PaymentMethod };
+        }
     }
 
     /// <summary>Product id → the cashier's kitchen note for that pending line.</summary>
@@ -750,13 +761,13 @@ else if (_menu is not null)
                     await ShowOpenTabs();
                     break;
                 case "F9":
-                    ChoosePayment(PaymentMethod.CashOnDelivery);
+                    await ChoosePayment(PaymentMethod.CashOnDelivery);
                     break;
                 case "F10":
-                    ChoosePayment(PaymentMethod.CardOnDelivery);
+                    await ChoosePayment(PaymentMethod.CardOnDelivery);
                     break;
                 case "F11":
-                    ChoosePayment(PaymentMethod.MobileTransfer);
+                    await ChoosePayment(PaymentMethod.MobileTransfer);
                     break;
                 case "p":
                     if (!_busy && (SavedLines.Count > 0 || _pending.Count > 0)) await Pay();
@@ -1436,6 +1447,9 @@ else if (_menu is not null)
             if (tab is null) { _error = error ?? L["common.saveFail"]; return; }
 
             var items = PendingItems();
+            // The cashier already said how this parked bill will be paid: keep it on the bill
+            // before the lines go in, so its first printed bill shows it.
+            if (CounterPick is { } picked) await Api.SetTabPaymentAsync(tab.Id, picked);
             var (filled, addError) = await Api.AddTabLinesAsync(tab.Id, new AddTabLinesRequest(items));
             if (filled is null) { _error = addError ?? L["common.saveFail"]; return; }
 

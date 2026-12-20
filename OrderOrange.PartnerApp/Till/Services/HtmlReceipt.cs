@@ -190,9 +190,9 @@ public static class HtmlReceipt
         if (order.Discount > 0) Row(b, Lb("Discount", "الخصم"), "-" + Rial(order.Discount));
         b.Append(Sep(d));
         b.Append($"<div class=\"row total {(d.TotalStyle == "invert" ? "inv-total" : "")}\"><span>{Lb("TOTAL", "الإجمالي")}</span><span>{Rial(order.Total)}</span></div>");
-        if (IsOpenBill(order))
+        if (IsOpenBill(order) && order.PaymentRef != OpenBillPickedRef)
         {
-            // The table is still open: nobody knows yet how it will be paid, so no payment type.
+            // The table is still open and nobody knows yet how it will be paid: no payment type.
             b.Append($"<div class=\"c pay\">*** {Lb("OPEN BILL &mdash; NOT PAID", "فاتورة مفتوحة &mdash; غير مدفوعة")} ***</div>");
         }
         else
@@ -261,7 +261,9 @@ public static class HtmlReceipt
     /// (Majed 2026-12-20: "when table open user not know payment type", "open table not have qr").
     /// </summary>
     public const string OpenBillRef = "OPEN-BILL";
-    private static bool IsOpenBill(OrderDto o) => !o.IsPaid && o.PaymentRef == OpenBillRef;
+    /// <summary>The same open bill, when the cashier already picked how it will be paid: the type is printed.</summary>
+    public const string OpenBillPickedRef = "OPEN-BILL-PICKED";
+    private static bool IsOpenBill(OrderDto o) => !o.IsPaid && (o.PaymentRef == OpenBillRef || o.PaymentRef == OpenBillPickedRef);
 
     private static bool IsDineIn(OrderDto o) => o.TableName is { Length: > 0 }
         || o.DeliveryAddress?.StartsWith("Dine-in", StringComparison.OrdinalIgnoreCase) == true;

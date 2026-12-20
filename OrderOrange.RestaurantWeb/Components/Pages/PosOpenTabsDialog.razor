@@ -29,7 +29,7 @@
                     var tab = t;
                     var open = tab.Id == _expandedId;
                     <div class="pos-tab-card @(open ? "open" : "")">
-                        <button type="button" class="pos-tab-row" @onclick="@(() => { _expandedId = open ? null : tab.Id; _payment = null; _needPayment = false; })">
+                        <button type="button" class="pos-tab-row" @onclick="@(() => { _expandedId = open ? null : tab.Id; _payment = open ? null : tab.PaymentMethod; _needPayment = false; })">
                             <span class="no">@tab.Id</span>
                             <span class="tbl">@(tab.TableId > 0 ? $"🍽️ {tab.TableName}" : "🥡")</span>
                             <span class="who">👤 @(tab.CustomerName ?? tab.GuestName)</span>

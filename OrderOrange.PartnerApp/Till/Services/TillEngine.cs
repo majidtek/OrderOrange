@@ -717,10 +717,12 @@ public sealed class TillEngine
         RestaurantArea: "", RestaurantPhone: "",
         DriverId: null, DriverName: null, DriverPhone: null,
         DeliveryAddress: string.IsNullOrWhiteSpace(tab.TableName) ? "Counter" : $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
-        PaymentMethod: PaymentMethod.CashOnDelivery,
+        // The type the cashier picked for this table, when there is one (the field below cannot be empty).
+        PaymentMethod: tab.PaymentMethod ?? PaymentMethod.CashOnDelivery,
         Subtotal: tab.Subtotal, DeliveryFee: 0, ServiceFee: tab.ServiceFee, Discount: 0, Total: tab.Total,
-        // Not settled yet: the receipt prints no payment type and no QR for this marker.
-        Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false, PaymentRef: HtmlReceipt.OpenBillRef,
+        // Not settled yet: no QR, and a payment type only when the cashier picked one.
+        Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false,
+        PaymentRef: tab.PaymentMethod is null ? HtmlReceipt.OpenBillRef : HtmlReceipt.OpenBillPickedRef,
         HasReview: false,
         Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
         History: [],
