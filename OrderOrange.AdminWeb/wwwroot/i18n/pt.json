@@ -1732,6 +1732,7 @@
     "pos.saveOpen":  "Guardar aberta",
     "pos.saveClose":  "Guardar e fechar",
     "pos.choosePayment":  "Escolha primeiro a forma de pagamento.",
+    "tab.cancelConfirm":  "Cancelar esta fatura? Os produtos são removidos e nada é guardado.",
     "pos.savedOpen":  "Conta guardada — continua aberta em {0}",
     "partner.directPrint":  "Imprimir direto ao fechar",
     "partner.directPrintHint":  "Ativado: ao salvar e fechar uma fatura, o recibo vai direto para a impressora padrão.",
