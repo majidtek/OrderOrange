@@ -511,3 +511,54 @@ html[dir=rtl] .lr-ok { left: 10px; }
 html[dir=rtl] .lb-top { padding: 0 0 0 150px; }
 html[dir=rtl] .lb-was { margin: 0 8px 0 0; }
 html[dir=rtl] .lb-chip { margin: 0 0 4px 6px; }
+
+/* ---------- v29: fast on an old tablet; the account sheet; a second bar row on phones ----------
+   Painting is what an old tablet is slowest at. A hundred cards each with a soft shadow, an
+   entry animation and a gradient over the photo made scrolling stutter; cards are flat now
+   (a hairline border instead of the shadow) and appear without a fade. */
+a, button, input, textarea, .item, .cat, .tile { -ms-touch-action: manipulation; touch-action: manipulation; }
+.item { -webkit-animation: none; animation: none; -webkit-box-shadow: none; box-shadow: none; border-color: #EBE2D6; -webkit-transition: none; transition: none; }
+.item:nth-child(n) { -webkit-animation-delay: 0s; animation-delay: 0s; }
+.item.in { border-color: #FF5A00; -webkit-box-shadow: none; box-shadow: none; }
+.item.bump { -webkit-animation: bump .2s ease-out; animation: bump .2s ease-out; }
+.item.skel { -webkit-animation: pulse 1.2s ease-in-out infinite; animation: pulse 1.2s ease-in-out infinite; }
+.item-ph:after { display: none; }
+.item-ph.fresh { -webkit-animation: fadeIn .2s ease-out both; animation: fadeIn .2s ease-out both; }
+.item-add, .item-q { -webkit-box-shadow: none; box-shadow: none; -webkit-transition: none; transition: none; }
+.cat { -webkit-box-shadow: none; box-shadow: none; border: 1px solid #EBE2D6; line-height: 26px; -webkit-transition: none; transition: none; }
+.cat.on { border-color: #1C1712; }
+.line { -webkit-animation: none; animation: none; }
+.tile { -webkit-box-shadow: none; box-shadow: none; border-color: #EBE2D6; }
+.tile-walkin { border-color: #1C1712; }
+
+/* the store's avatar opens the account sheet */
+.avatar { cursor: pointer; }
+.avatar:active { background: #F04E00; }
+.dlg-acct { width: 360px; margin-left: -180px; top: 50%; bottom: auto; margin-top: -128px; height: 256px; }
+@media (max-width: 640px) { .dlg-acct { left: 4%; right: 4%; width: auto; margin-left: 0; top: 50%; bottom: auto; } }
+.acct-av { display: inline-block; width: 30px; height: 30px; line-height: 30px; margin-right: 10px; border-radius: 10px; background: #FF5A00; color: #fff; text-align: center; font-size: 13px; vertical-align: middle; }
+#acct-name { display: inline-block; max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.acct-row { display: block; height: 50px; line-height: 48px; padding: 0 12px; margin-bottom: 8px; border: 1px solid #F0E9E0; border-radius: 14px; background: #FBF8F4; font-weight: bold; font-size: 13px; overflow: hidden; }
+.acct-row:active { background: #FFF6EF; border-color: #FF5A00; }
+.ar-ic { display: inline-block; width: 28px; font-size: 16px; vertical-align: middle; }
+.ar-nm { vertical-align: middle; }
+.ar-val { float: right; color: #8E8274; font-size: 12px; }
+.acct-out { display: block; height: 50px; line-height: 50px; margin-top: 12px; border-radius: 14px; text-align: center; font-weight: 800; font-size: 14px; color: #fff; background: #C62828; }
+.acct-out:active { background: #A31F1F; }
+html[dir=rtl] .acct-av { margin: 0 0 0 10px; }
+html[dir=rtl] .ar-val { float: left; }
+
+/* Phones: the search box, the language and the account button had no room on the bar's one
+   row and dropped below it, out of sight. They get a row of their own. */
+@media (max-width: 760px) {
+  .topbar { height: 88px; }
+  .pos { top: 88px; }
+  .topbar-right, html[dir=rtl] .topbar-right { float: none; position: absolute; left: 8px; right: 8px; top: 48px; height: 32px; line-height: 30px; }
+  .search-wrap { display: block; position: absolute; left: 0; right: 78px; top: 0; }
+  .search, html[dir=rtl] .search { width: 100%; }
+  .topbar-right .tb-btn.lang-open, html[dir=rtl] .topbar-right .tb-btn.lang-open { position: absolute; right: 37px; top: 0; margin: 0; max-width: none; }
+  .topbar-right .tb-btn.tb-out, html[dir=rtl] .topbar-right .tb-btn.tb-out { position: absolute; right: 0; top: 0; margin: 0; max-width: none; }
+  html[dir=rtl] .search-wrap { left: 78px; right: 0; }
+  html[dir=rtl] .topbar-right .tb-btn.lang-open { right: auto; left: 37px; }
+  html[dir=rtl] .topbar-right .tb-btn.tb-out { right: auto; left: 0; }
+}

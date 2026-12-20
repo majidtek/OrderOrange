@@ -82,6 +82,13 @@ public record MenuItemDto(
 {
     public bool HasDiscount => DiscountPercent > 0;
 
+    /// <summary>
+    /// Set only in the light menu (api/menu?light=true), where <see cref="Photo"/> is stripped:
+    /// a short stamp of the photo, null when the product has none. A page shows the picture from
+    /// api/media/dish/{id}/small.jpg?v={PhotoKey} — the stamp changes when the photo does.
+    /// </summary>
+    public string? PhotoKey { get; init; }
+
     /// <summary>The viewer's language first; a missing translation falls back to Arabic, then the canonical name.</summary>
     public string NameFor(string locale) =>
         PickName(locale) ?? PickName("ar") ?? Name;

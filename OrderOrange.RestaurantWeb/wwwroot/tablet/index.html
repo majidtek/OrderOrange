@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <title>OrderOrange — Tablet</title>
-<link rel="stylesheet" href="tablet.css?v=28">
+<link rel="stylesheet" href="tablet.css?v=29">
 </head>
 <body>
 
@@ -56,6 +56,18 @@
   </div>
 </div>
 
+<!-- ============ account: language, another business, sign out ============ -->
+<div id="acct-dlg" class="dlg">
+  <div class="dlg-box dlg-acct">
+    <div class="dlg-head"><span class="acct-av" id="acct-av">S</span><span id="acct-name"></span><a href="#" class="dlg-close" id="acct-close">×</a></div>
+    <div class="dlg-body">
+      <a href="#" class="acct-row lang-open" id="acct-lang"><span class="ar-ic">🌐</span><span class="ar-nm" data-t="lang">Language</span><span class="ar-val lang-cur">English</span></a>
+      <a href="#" class="acct-row" id="acct-switch"><span class="ar-ic">🏪</span><span class="ar-nm" data-t="pickStore">Which business?</span><span class="ar-val">›</span></a>
+      <a href="#" class="acct-out" id="acct-out">⏻ <span data-t="logout">Sign out</span></a>
+    </div>
+  </div>
+</div>
+
 <div id="table-dlg" class="dlg">
   <div class="dlg-box">
     <div class="dlg-head"><span data-t="whereIs">Where is this order?</span><a href="#" class="dlg-close" id="table-close">×</a></div>
@@ -91,7 +103,7 @@
 <!-- ============ the order ============ -->
 <div id="scr-pos" class="scr">
   <div class="topbar">
-    <span class="avatar" id="pos-avatar">S</span>
+    <a href="#" class="avatar acct-open" id="pos-avatar">S</a>
     <span class="topbar-title" id="pos-store"></span>
     <a href="#" class="tb-btn tb-table" id="pos-table">🪑 <span id="pos-where"></span></a>
     <a href="#" class="tb-btn tb-cust" id="pos-customer">👤 <span id="pos-who" data-t="noCustomer">Walk-in</span></a>
@@ -99,7 +111,7 @@
     <div class="topbar-right">
       <span class="search-wrap"><span class="search-ic">⌕</span><input type="text" id="pos-search" class="search" placeholder="Search dishes…" data-tp="search" autocapitalize="off" autocorrect="off"><a href="#" id="search-clear" class="search-x">×</a></span>
       <a href="#" class="tb-btn tb-icon lang-open"><span class="lang-code">EN</span></a>
-      <a href="#" class="tb-btn tb-icon" id="logout" title="Sign out">⏻</a>
+      <a href="#" class="tb-btn tb-icon tb-out acct-open" id="logout" title="Sign out">⏻</a>
     </div>
   </div>
 
@@ -171,8 +183,8 @@
 
 <div id="busy" class="busy"><div class="busy-in"><span class="spin"></span><span data-t="wait">Please wait…</span></div></div>
 
-<script src="jquery-1.12.4.min.js"></script>
+<script src="jquery-1.12.4.min.js?v=1"></script>
 <script src="i18n.js?v=2"></script>
-<script src="tablet.js?v=21"></script>
+<script src="tablet.js?v=22"></script>
 </body>
 </html>

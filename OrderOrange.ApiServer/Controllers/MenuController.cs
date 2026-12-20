@@ -47,7 +47,17 @@ public class MenuController(CatalogStore catalog) : ApiControllerBase
             }).ToList();
         }
         if (!light) return menu;
-        return menu.Select(c => c with { Items = c.Items.Select(i => i with { Photo = null }).ToList() }).ToList();
+        // The stamp says "this product has a picture" and names its version, so a page can show
+        // the small picture from api/media/dish/{id}/small.jpg?v=stamp and keep it for good.
+        // Only approved products have a public picture address.
+        return menu.Select(c => c with
+        {
+            Items = c.Items.Select(i => i with
+            {
+                Photo = null,
+                PhotoKey = i.Status == ProductStatus.Approved ? Services.PhotoThumbs.StampOf(i.Photo) : null,
+            }).ToList(),
+        }).ToList();
     }
 
     /// <summary>One group's items with their photos — what the till pulls when that group is tapped.</summary>

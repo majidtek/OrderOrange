@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using OrderOrange.ApiServer.Data;
 
 namespace OrderOrange.ApiServer.Controllers;
@@ -10,12 +11,39 @@ namespace OrderOrange.ApiServer.Controllers;
 /// public cache: the ?v= in the URL changes when the picture does, so serving stale is
 /// impossible and re-downloading is pointless — which is the whole point.
 /// </summary>
-public class MediaController(AppDbContext db, CatalogStore catalog) : ApiControllerBase
+public class MediaController(AppDbContext db, CatalogStore catalog, IMemoryCache cache) : ApiControllerBase
 {
     [HttpGet("dish/{id:int}")]
     [AllowAnonymous]
     public async Task<IActionResult> Dish(int id) =>
         FromDataUri((await catalog.ApprovedItemAsync(id))?.PhotoData);
+
+    /// <summary>
+    /// A product's SMALL picture as an ordinary JPEG file (at most 240 px, about ten KB) — what
+    /// the tablet page for old browsers paints its cards with. It used to download every
+    /// group's full photos inside JSON at start: 26 MB for a menu of 140 dishes (Majed
+    /// 2026-12-20: "make it very more fast"). A real address means the browser and Cloudflare
+    /// keep the picture; the ?v= stamp from the light menu changes when the photo does, so a
+    /// stamped address never goes stale. JPEG, because old tablets cannot draw WebP.
+    /// </summary>
+    [HttpGet("dish/{id:int}/small.jpg")]
+    [AllowAnonymous]
+    public async Task<IActionResult> DishSmall(int id)
+    {
+        var doc = await catalog.ApprovedPhotoDocAsync(id);
+        if (doc is null || string.IsNullOrEmpty(doc.PhotoData)) return NotFound();
+        var small = await Services.PhotoThumbs.SmallFor(doc, catalog);   // made once and kept with the product
+        var picture = cache.GetOrCreate($"dish-small-jpg:{id}:{doc.PhotoThumbKey}", entry =>
+        {
+            entry.SlidingExpiration = TimeSpan.FromHours(6);
+            return Services.PhotoThumbs.AsJpeg(small);
+        });
+        if (picture is null) return NotFound();
+        Response.Headers.CacheControl = Request.Query.ContainsKey("v")
+            ? "public, max-age=31536000, immutable"
+            : "public, max-age=604800";
+        return File(picture.Value.Bytes, picture.Value.Mime);
+    }
 
     [HttpGet("logo/{id:int}")]
     [AllowAnonymous]
