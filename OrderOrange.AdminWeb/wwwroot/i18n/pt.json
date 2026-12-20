@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "Abrir no POS",
     "pos.saveOpen":  "Guardar aberta",
     "pos.saveClose":  "Guardar e fechar",
+    "pos.choosePayment":  "Escolha primeiro a forma de pagamento.",
     "pos.savedOpen":  "Conta guardada — continua aberta em {0}",
     "partner.directPrint":  "Imprimir direto ao fechar",
     "partner.directPrintHint":  "Ativado: ao salvar e fechar uma fatura, o recibo vai direto para a impressora padrão.",

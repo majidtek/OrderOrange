@@ -118,7 +118,11 @@ public sealed class ApiService
     /// or the unchanged version after the server's ~25 s. Null when the server does not offer it
     /// (older API → 404) or is unreachable; the caller then falls back to timed polling.
     /// </summary>
-    public async Task<long?> WaitForChangeAsync(long since, CancellationToken ct)
+    /// <remarks>
+    /// The answer also carries the store's settings stamp (0 from an older server): it moves when
+    /// the settings, the ticket designs or the menu names are saved, from any device.
+    /// </remarks>
+    public async Task<StoreChangeDto?> WaitForChangeAsync(long since, CancellationToken ct)
     {
         try
         {
@@ -129,8 +133,7 @@ public sealed class ApiService
             using var response = await _http.SendAsync(req, cts.Token);
             if (response.StatusCode == HttpStatusCode.NotFound) { PushUnsupported = true; return null; }
             if (!response.IsSuccessStatusCode) return null;
-            var dto = await response.Content.ReadFromJsonAsync<StoreChangeDto>(Json, cts.Token);
-            return dto?.Version;
+            return await response.Content.ReadFromJsonAsync<StoreChangeDto>(Json, cts.Token);
         }
         catch { return null; }
     }

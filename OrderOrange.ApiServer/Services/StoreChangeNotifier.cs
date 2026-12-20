@@ -18,8 +18,16 @@ public sealed class StoreChangeNotifier
     private sealed class Entry
     {
         public long Version;
+        public long Settings;
         public TaskCompletionSource<bool> Signal = NewSignal();
     }
+
+    /// <summary>
+    /// Settings stamps start from the moment this process started, so a till that kept an old
+    /// stamp across an API restart sees a different one and reloads once (it may have missed a
+    /// change while the API was down).
+    /// </summary>
+    private static readonly long Boot = DateTime.UtcNow.Ticks / TimeSpan.TicksPerSecond;
 
     private readonly ConcurrentDictionary<int, Entry> _stores = new();
 
@@ -38,6 +46,23 @@ public sealed class StoreChangeNotifier
         var old = Interlocked.Exchange(ref e.Signal, NewSignal());
         old.TrySetResult(true);
     }
+
+    /// <summary>
+    /// What the tills PRINT WITH changed — the store's settings (kitchen language, print
+    /// direct, currency…), the receipt or kitchen-ticket design, or the menu's names. The
+    /// settings stamp moves and every waiting till is woken; a till that sees a new stamp
+    /// reloads the store before its next paper (Majed 2026-12-20: Arabic chosen as the kitchen
+    /// language, tickets still English — the app re-read the setting only every ten minutes).
+    /// </summary>
+    public void SignalSettings(int restaurantId)
+    {
+        if (restaurantId <= 0) return;
+        Interlocked.Increment(ref For(restaurantId).Settings);
+        Signal(restaurantId);
+    }
+
+    /// <summary>The store's settings stamp; never 0, so "0" on the wire means an older server.</summary>
+    public long SettingsVersion(int restaurantId) => Boot + Interlocked.Read(ref For(restaurantId).Settings);
 
     /// <summary>
     /// Returns as soon as the store's version is newer than <paramref name="since"/>, or after

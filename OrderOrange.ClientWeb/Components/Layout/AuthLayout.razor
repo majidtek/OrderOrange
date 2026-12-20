@@ -7,7 +7,7 @@
    max-width turns that into an orange stripe down the middle of the page. It also must
    stay reachable when signed out, so there is deliberately no session gate here. *@
 
-<MudThemeProvider Theme="Theme" />
+<MudThemeProvider Theme="Theme" IsDarkMode="false" ObserveSystemThemeChange="false" />
 <MudRTLProvider RightToLeft="@Lang.IsRtl">
     @* These three render OUTSIDE the page tree — dialogs, menus, toasts. They must sit
        inside the RTL provider or none of what they draw ever flips for Arabic/Persian/

@@ -5,6 +5,7 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject IDialogService Dialogs
+@inject OrderOrange.RestaurantWeb.Services.ReceiptPrinter Printer
 
 <PageTitle>Partner — Settings</PageTitle>
 
@@ -964,6 +965,9 @@ else
                                                                                 if (ok)
                                                                                 {
                                                                                     Snackbar.Add(L["partner.settingsSaved"], Severity.Success);
+                                                                                    // In the Partner app: the next ticket is printed with these settings
+                                                                                    // (kitchen language, print direct…), not ten minutes from now.
+                                                                                    Printer.NotifyStoreChanged();
                                                                                     if (Shell is not null) await Shell.RefreshRestaurant();
                                                                                 }
                                                                                 else Snackbar.Add(error ?? L["common.saveFail"], Severity.Error);

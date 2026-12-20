@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "在收银台打开",
     "pos.saveOpen":  "保存为未结",
     "pos.saveClose":  "保存并结账",
+    "pos.choosePayment":  "请先选择付款方式。",
     "pos.savedOpen":  "账单已保存——{0} 仍未结清",
     "partner.directPrint":  "结账后直接打印",
     "partner.directPrintHint":  "开启后：发票保存并关闭的那一刻，小票直接发送到默认打印机。",

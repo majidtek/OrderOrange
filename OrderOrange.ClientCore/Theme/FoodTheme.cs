@@ -65,25 +65,11 @@ public static class FoodTheme
             OverlayDark = "rgba(38, 24, 12, 0.38)",
             OverlayLight = "rgba(255, 255, 255, 0.55)",
         },
-        PaletteDark = new PaletteDark
-        {
-            Primary = "#FF7A33",
-            Secondary = "#D8CFC8",
-            AppbarBackground = "#26201B",
-            AppbarText = "#FFFFFF",
-            DrawerBackground = "#1A1512",
-            DrawerText = RailText,
-            DrawerIcon = RailText,
-            Background = "#1D1814",
-            Surface = "#26201B",
-            TextPrimary = "#F6F2EE",
-            TextSecondary = "#ABA39C",
-            Divider = "#38302A",
-            LinesDefault = "#38302A",
-            Success = "#12A150",
-            Warning = "#E08A0B",
-            Error = "#F0455E"
-        },
+        // No dark palette, and no layout may ask for one. MudThemeProvider follows the PC by itself
+        // (ObserveSystemThemeChange is on by default): when Windows went to its night colours while a
+        // portal was open, cards and the menu turned near-black under text made for a light page,
+        // until the next F5 (Majed 2026-12-07: "remove all this dark mode"). Every layout sets
+        // IsDarkMode="false" ObserveSystemThemeChange="false" on its MudThemeProvider.
         LayoutProperties = new LayoutProperties
         {
             DefaultBorderRadius = "12px",

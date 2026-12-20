@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "An der Kasse öffnen",
     "pos.saveOpen":  "Offen speichern",
     "pos.saveClose":  "Speichern \u0026 schließen",
+    "pos.choosePayment":  "Bitte zuerst die Zahlungsart wählen.",
     "pos.savedOpen":  "Rechnung gespeichert — auf {0} noch offen",
     "partner.directPrint":  "Nach dem Abschluss direkt drucken",
     "partner.directPrintHint":  "Aktiviert: Sobald eine Rechnung gespeichert und geschlossen wird, geht der Beleg direkt an den Standarddrucker.",

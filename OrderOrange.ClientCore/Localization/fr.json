@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "Ouvrir en caisse",
     "pos.saveOpen":  "Garder ouverte",
     "pos.saveClose":  "Enregistrer et clôturer",
+    "pos.choosePayment":  "Choisissez d’abord le mode de paiement.",
     "pos.savedOpen":  "Addition enregistrée — toujours ouverte sur {0}",
     "partner.directPrint":  "Imprimer directement à la clôture",
     "partner.directPrintHint":  "Activé : dès qu'une facture est enregistrée et clôturée, le reçu part directement vers l'imprimante par défaut.",

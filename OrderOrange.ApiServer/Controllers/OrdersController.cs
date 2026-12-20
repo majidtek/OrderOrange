@@ -754,7 +754,9 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
     public async Task<ActionResult<StoreChangeDto>> Wait(long since = 0, CancellationToken ct = default)
     {
         var version = await StoreChangeNotifier.Instance.WaitAsync(CurrentRestaurantId, since, TimeSpan.FromSeconds(25), ct);
-        return new StoreChangeDto(version);
+        // The settings stamp rides along: a till that sees it move reloads the store's settings,
+        // designs and menu names before its next paper.
+        return new StoreChangeDto(version, StoreChangeNotifier.Instance.SettingsVersion(CurrentRestaurantId));
     }
 
     [HttpGet("restaurant/history")]

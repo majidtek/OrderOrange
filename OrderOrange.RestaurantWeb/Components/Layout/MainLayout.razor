@@ -10,7 +10,7 @@
 @inject ISessionPersistence Persistence
 @implements IDisposable
 
-<MudThemeProvider Theme="Theme" />
+<MudThemeProvider Theme="Theme" IsDarkMode="false" ObserveSystemThemeChange="false" />
 <MudRTLProvider RightToLeft="@Lang.IsRtl">
     @* These three render OUTSIDE the page tree — dialogs, menus, toasts. They must sit
        inside the RTL provider or none of what they draw ever flips for Arabic/Persian/
@@ -265,7 +265,11 @@
                         </div>
                     }
 
-                    @if (_stores is { Count: > 0 } && RoleIn("owner") && _navSearch.Length == 0)
+                    @* The owner always sees their businesses here (and the door to a new one). A team
+                       member sees the section too once they hold keys to more than one business
+                       (Majed 2026-12-20: "User also can") — the server already lists and switches
+                       those (my-stores, switch-store); only this menu kept it to owners. *@
+                    @if (_stores is { Count: > 0 } && (RoleIn("owner") || _stores.Count > 1) && _navSearch.Length == 0)
                     {
                         <div class="pnav-sec">
                             <div class="pnav-h"><MudIcon Icon="@Icons.Material.Filled.Storefront" /> @Lang["partner.myBusinesses"]</div>
@@ -289,10 +293,13 @@
                                         <span class="lb">@store.Name</span>
                                     </button>
                                 }
-                                <button type="button" class="pnav-tile add" @onclick="@(() => { _navOpen = false; AddBusiness(); })">
-                                    <span class="ic"><MudIcon Icon="@Icons.Material.Filled.AddBusiness" /></span>
-                                    <span class="lb">@Lang["partner.addBusiness"]</span>
-                                </button>
+                                @if (RoleIn("owner"))
+                                {
+                                    <button type="button" class="pnav-tile add" @onclick="@(() => { _navOpen = false; AddBusiness(); })">
+                                        <span class="ic"><MudIcon Icon="@Icons.Material.Filled.AddBusiness" /></span>
+                                        <span class="lb">@Lang["partner.addBusiness"]</span>
+                                    </button>
+                                }
                             </div>
                         </div>
                     }

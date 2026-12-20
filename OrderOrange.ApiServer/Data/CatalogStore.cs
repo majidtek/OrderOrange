@@ -309,6 +309,14 @@ public sealed class CatalogStore
         _items.Find(i => i.RestaurantId == restaurantId && ids.Contains(i.Id))
             .Project<MenuItemDoc>(PhotoFields).ToListAsync();
 
+    /// <summary>
+    /// The photo fields of one product a customer may see — for the public small picture
+    /// (api/media/dish/{id}/small.jpg). Null for anything not approved.
+    /// </summary>
+    public Task<MenuItemDoc?> ApprovedPhotoDocAsync(int id) =>
+        _items.Find(Builders<MenuItemDoc>.Filter.And(Builders<MenuItemDoc>.Filter.Eq(i => i.Id, id), Visible))
+            .Project<MenuItemDoc>(PhotoFields).FirstOrDefaultAsync()!;
+
     /// <summary>The next products with a photo after <paramref name="afterId"/>, for the thumbnail backfill.</summary>
     public Task<List<MenuItemDoc>> PhotoDocsAfterAsync(int afterId, int take) =>
         _items.Find(i => i.Id > afterId && i.PhotoData != null)

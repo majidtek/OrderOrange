@@ -257,18 +257,21 @@ else if (_menu is not null)
                 <div class="grand"><span>@L["tab.total"]</span><b class="mf-ltr">@Fmt.Rial(PreviewTotal)</b></div>
             </div>
 
-            <div class="pos-pay-mode">
-                <button type="button" class="@(_payment == PaymentMethod.CashOnDelivery ? "on" : "")"
-                        @onclick="@(() => _payment = PaymentMethod.CashOnDelivery)">💵 @L["pos.cash"]</button>
-                <button type="button" class="@(_payment == PaymentMethod.CardOnDelivery ? "on" : "")"
-                        @onclick="@(() => _payment = PaymentMethod.CardOnDelivery)">💳 @L["pos.card"]</button>
-                <button type="button" class="@(_payment == PaymentMethod.MobileTransfer ? "on" : "")"
-                        @onclick="@(() => _payment = PaymentMethod.MobileTransfer)">📲 @L["pos.transfer"]</button>
+            @* An open table has no payment type until it is settled (Majed 2026-12-20: "when table
+               open user not know payment type - by default set it none"): nothing is picked there
+               and Save & close asks for it. A walk-up sale stays cash unless told otherwise. *@
+            <div class="pos-pay-mode @(_needPayment ? "need" : "")">
+                <button type="button" class="@(Payment == PaymentMethod.CashOnDelivery ? "on" : "")"
+                        @onclick="@(() => ChoosePayment(PaymentMethod.CashOnDelivery))">💵 @L["pos.cash"]</button>
+                <button type="button" class="@(Payment == PaymentMethod.CardOnDelivery ? "on" : "")"
+                        @onclick="@(() => ChoosePayment(PaymentMethod.CardOnDelivery))">💳 @L["pos.card"]</button>
+                <button type="button" class="@(Payment == PaymentMethod.MobileTransfer ? "on" : "")"
+                        @onclick="@(() => ChoosePayment(PaymentMethod.MobileTransfer))">📲 @L["pos.transfer"]</button>
             </div>
 
             @* Card payment: hand the amount to the till app so the cashier reads it off
                a big screen at the card terminal instead of retyping it from here. *@
-            @if (_payment == PaymentMethod.CardOnDelivery && PreviewTotal > 0)
+            @if (Payment == PaymentMethod.CardOnDelivery && PreviewTotal > 0)
             {
                 <button type="button" class="pos-till @(_tillSent ? "sent" : "")" disabled="@_tillSent" @onclick="SendToTill">
                     <MudIcon Icon="@(_tillSent ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.PointOfSale)" />
@@ -521,7 +524,37 @@ else if (_menu is not null)
 
     private decimal _storeTaxPercent;
     private bool _stockPhotos = true;
-    private PaymentMethod _payment = PaymentMethod.CashOnDelivery;
+    /// <summary>The cashier's own pick, and the bill it was made on (0 = a walk-up sale).</summary>
+    private PaymentMethod? _payment;
+    private int _paymentTab;
+    private bool _needPayment;
+
+    /// <summary>
+    /// What the bill will be settled with. An open table has none until the cashier picks one
+    /// on that table - the pick is kept on the open bill, so it is still there when the table
+    /// is reopened and the running bill prints it. A walk-up sale is cash unless told otherwise.
+    /// </summary>
+    private PaymentMethod? Payment => TabMode
+        ? (_paymentTab == _tab!.Id ? _payment : null) ?? _tab.PaymentMethod
+        : (_paymentTab == 0 ? _payment : null) ?? PaymentMethod.CashOnDelivery;
+
+    /// <summary>True when the cashier picked the type for a walk-up sale (not just the cash default).</summary>
+    private PaymentMethod? CounterPick => !TabMode && _paymentTab == 0 ? _payment : null;
+
+    private async Task ChoosePayment(PaymentMethod method)
+    {
+        _payment = method;
+        _paymentTab = _tab?.Id ?? 0;
+        _needPayment = false;
+        if (_error == L["pos.choosePayment"].ToString()) _error = null;
+        // On an open table the pick is saved at once (Majed 2026-12-20: "when select visa on
+        // print coming cash" - the open bill used to forget it and print CASH).
+        if (_tab is { } tab && tab.PaymentMethod != method)
+        {
+            var (saved, _) = await Api.SetTabPaymentAsync(tab.Id, method);
+            if (saved is not null && _tab?.Id == saved.Id) _tab = _tab with { PaymentMethod = saved.PaymentMethod };
+        }
+    }
 
     /// <summary>Product id → the cashier's kitchen note for that pending line.</summary>
     private Dictionary<int, string> _notes => State.PosNotes;
@@ -728,13 +761,13 @@ else if (_menu is not null)
                     await ShowOpenTabs();
                     break;
                 case "F9":
-                    _payment = PaymentMethod.CashOnDelivery;
+                    await ChoosePayment(PaymentMethod.CashOnDelivery);
                     break;
                 case "F10":
-                    _payment = PaymentMethod.CardOnDelivery;
+                    await ChoosePayment(PaymentMethod.CardOnDelivery);
                     break;
                 case "F11":
-                    _payment = PaymentMethod.MobileTransfer;
+                    await ChoosePayment(PaymentMethod.MobileTransfer);
                     break;
                 case "p":
                     if (!_busy && (SavedLines.Count > 0 || _pending.Count > 0)) await Pay();
@@ -1414,6 +1447,9 @@ else if (_menu is not null)
             if (tab is null) { _error = error ?? L["common.saveFail"]; return; }
 
             var items = PendingItems();
+            // The cashier already said how this parked bill will be paid: keep it on the bill
+            // before the lines go in, so its first printed bill shows it.
+            if (CounterPick is { } picked) await Api.SetTabPaymentAsync(tab.Id, picked);
             var (filled, addError) = await Api.AddTabLinesAsync(tab.Id, new AddTabLinesRequest(items));
             if (filled is null) { _error = addError ?? L["common.saveFail"]; return; }
 
@@ -1431,12 +1467,19 @@ else if (_menu is not null)
     private async Task CloseTable()
     {
         if (_busy) return;
+        // No payment type was picked for this table yet: ask for it, keep the bill as it is.
+        if (Payment is not { } payment)
+        {
+            _needPayment = true;
+            _error = L["pos.choosePayment"];
+            return;
+        }
         if (!await SendRound()) return;
         _busy = true;
         _error = null;
         try
         {
-            var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(_payment, MarkPaid: true));
+            var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(payment, MarkPaid: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
             _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
@@ -1457,7 +1500,7 @@ else if (_menu is not null)
         {
             var items = PendingItems();
             var (order, error) = await Api.PlaceCounterOrderAsync(new PlaceCounterOrderRequest(
-                _customer?.Id ?? 0, _payment, items, MarkPaid: true, CounterSale: true));
+                _customer?.Id ?? 0, Payment ?? PaymentMethod.CashOnDelivery, items, MarkPaid: true, CounterSale: true));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
             _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);

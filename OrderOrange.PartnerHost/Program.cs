@@ -51,6 +51,12 @@ app.Use(async (ctx, next) =>
         // a changed screenshot gets a new name and the page points at it.
         else if (ctx.Request.Path.StartsWithSegments("/guide"))
             ctx.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        // The tablet page for old browsers names its script and stylesheet with ?v=N and
+        // raises N whenever one changes, so a numbered file can be kept for good: an old
+        // tablet on slow Wi-Fi no longer asks the server about four files at every start.
+        else if (ctx.Request.Path.StartsWithSegments("/tablet") && ctx.Request.Query.ContainsKey("v")
+                 && ctx.Response.StatusCode is 200 or 304)
+            ctx.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         // The runtime loader (dotnet.js carries the boot manifest since .NET 9) names every
         // other file by content hash. Browsers and Cloudflare were keeping it for four hours,
         // so a deploy reached phones only hours later; it must be re-checked on every start,

@@ -40,14 +40,18 @@
         }
         <span>@L["exp.printOnly"]</span>
     </button>
-    @* The paper. A <select> keeps its digits as typed (mf-lang leaves SELECT/OPTION alone):
-       "80 mm" is what is written on the printer's box in every language. *@
-    <select class="rx-size" value="@_paper" @onchange="PaperChanged" disabled="@_busy"
-            title="@L["exp.print"]" aria-label="@L["exp.print"]">
-        <option value="a4">A4</option>
-        <option value="80">80 mm</option>
-        <option value="58">58 mm</option>
-    </select>
+    @* The paper, as the portal's own dropdown (Majed 2026-12-07, on the browser's plain list:
+       "bad ui, use MudDropdown"). The sizes sit in <code> so the digit localiser leaves them
+       alone: "80 mm" is what is written on the printer's box in every language. *@
+    <MudSelect T="string" Value="_paper" ValueChanged="PaperChanged" Disabled="_busy"
+               Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Class="rx-paper"
+               AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter" PopoverClass="rx-paper-list"
+               ToStringFunc="PaperName" title="@L["exp.print"]">
+        @foreach (var paper in Papers)
+        {
+            <MudSelectItem T="string" Value="@paper"><code class="rx-paper-n">@PaperName(paper)</code></MudSelectItem>
+        }
+    </MudSelect>
 </div>
 
 @* The print sheet. Invisible on screen at all times; the print stylesheet hides the
@@ -208,9 +212,13 @@
         catch (Exception) { }
     }
 
-    private async Task PaperChanged(ChangeEventArgs e)
+    private static readonly string[] Papers = ["a4", "80", "58"];
+
+    private static string PaperName(string? paper) => paper is "80" or "58" ? paper + " mm" : "A4";
+
+    private async Task PaperChanged(string? paper)
     {
-        _paper = e.Value?.ToString() is "80" or "58" ? e.Value.ToString()! : "a4";
+        _paper = paper is "80" or "58" ? paper : "a4";
         _printRows = null;      // the sheet on the page was laid out for the other paper
         try { await JS.InvokeVoidAsync("localStorage.setItem", PaperKey, _paper); } catch (Exception) { }
     }

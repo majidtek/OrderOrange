@@ -28,6 +28,16 @@ public class ReceiptPrinter
     /// <summary>The Partner app's handler for an order's kitchen / bar tickets again, headed REPRINT.</summary>
     public event Func<OrderDto, Task<string?>>? ReprintKitchen;
 
+    /// <summary>
+    /// The Partner app's handler for "what you print with has changed": Settings (kitchen
+    /// language, print direct, currency), the receipt design or the kitchen-ticket design was
+    /// saved on this device, so the very next paper must be drawn with it.
+    /// </summary>
+    public event Action? StoreChanged;
+
+    /// <summary>Called by a page right after such a save succeeds. Nothing listens in a browser.</summary>
+    public void NotifyStoreChanged() { try { StoreChanged?.Invoke(); } catch { /* a printer hiccup never fails a save */ } }
+
     /// <summary>True where the reprint buttons can do something: the Partner app with a version that answers.</summary>
     public bool CanReprint => Reprint is not null;
     public bool CanReprintKitchen => ReprintKitchen is not null;

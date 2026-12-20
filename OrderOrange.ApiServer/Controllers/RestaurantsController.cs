@@ -1312,6 +1312,8 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         await db.SaveChangesAsync();
         // The renamed store must be findable under its new words — in every language.
         await StoreWordIndex.ReindexAsync(db, r);
+        // Kitchen language, print direct, currency…: the store's tills pick them up now.
+        Services.StoreChangeNotifier.Instance.SignalSettings(r.Id);
         return NoContent();
     }
 
@@ -1971,6 +1973,7 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
             Footer = Clip(req.Footer, 120),
         };
         await kitchenDesigns.SaveAsync(CurrentRestaurantId, clean);
+        Services.StoreChangeNotifier.Instance.SignalSettings(CurrentRestaurantId);   // the next ticket wears it
         return NoContent();
     }
     // ---------- Receipt design (partner "Invoice designer") ----------
@@ -2051,6 +2054,7 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         d.QrCaption = string.IsNullOrEmpty(qrCaption) ? null : qrCaption[..Math.Min(qrCaption.Length, 80)];
         d.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
+        Services.StoreChangeNotifier.Instance.SignalSettings(CurrentRestaurantId);   // the next bill wears it
         return NoContent();
     }
 

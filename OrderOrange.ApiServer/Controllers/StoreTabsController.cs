@@ -232,6 +232,22 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
         return Ok(ToDto(tab, await LookupsFor([tab])));
     }
 
+    /// <summary>
+    /// The cashier picked how this open table will be paid (or cleared it). It rides on the open
+    /// bill so the running bill prints it and the POS shows it again when the table is reopened.
+    /// </summary>
+    [HttpPut("{id:int}/payment")]
+    public async Task<ActionResult<StoreTabDto>> SetPayment(int id, SetTabPaymentRequest req)
+    {
+        var tab = await OwnedTabs().FirstOrDefaultAsync(t => t.Id == id);
+        if (tab is null) return NotFound();
+        if (req.PaymentMethod is { } m && !Enum.IsDefined(m)) return BadRequest(new { message = "Unknown payment type." });
+        if (req.PaymentMethod == PaymentMethod.CardOnline) return BadRequest(new { message = "Unknown payment type." });
+        tab.PaymentMethod = req.PaymentMethod;
+        await db.SaveChangesAsync();
+        return Ok(ToDto(tab, await LookupsFor([tab])));
+    }
+
     // ---------- Closing: the bill is called ----------
 
     [HttpPost("{id:int}/close")]
@@ -367,6 +383,7 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             serviceFee,
             lookups.TaxPercent,
             tax,
-            subtotal + serviceFee + tax);
+            subtotal + serviceFee + tax,
+            tab.PaymentMethod);
     }
 }

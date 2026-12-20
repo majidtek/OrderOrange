@@ -151,9 +151,13 @@ OrderOrange.Shared.ContractCode.UseSecret(builder.Configuration["Bill:Secret"]);
 
 var app = builder.Build();
 
-// Every catalog write nudges the search mirror for that store (debounced inside).
-app.Services.GetRequiredService<CatalogStore>().Changed =
-    id => app.Services.GetRequiredService<OrderOrange.ApiServer.Services.MenuSearchMirror>().Touch(id);
+// Every catalog write nudges the search mirror for that store (debounced inside) and tells
+// the store's tills that names or prices moved, so the next ticket prints the new ones.
+app.Services.GetRequiredService<CatalogStore>().Changed = id =>
+{
+    app.Services.GetRequiredService<OrderOrange.ApiServer.Services.MenuSearchMirror>().Touch(id);
+    OrderOrange.ApiServer.Services.StoreChangeNotifier.Instance.SignalSettings(id);
+};
 
 // "dotnet run -- --test-email you@example.com" — proves the SMTP settings work before a
 // customer is the one who discovers they don't. Sends a real message and says exactly
@@ -264,6 +268,8 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE dbo.Restaurants ADD PosAskCategoryIds nvarchar(max) NOT NULL CONSTRAINT DF_Restaurants_PosAskCategoryIds DEFAULT '';
             IF COL_LENGTH('dbo.Restaurants','KitchenLanguage') IS NULL
                 ALTER TABLE dbo.Restaurants ADD KitchenLanguage nvarchar(8) NOT NULL CONSTRAINT DF_Restaurants_KitchenLanguage DEFAULT '';
+            IF COL_LENGTH('dbo.StoreTabs','PaymentMethod') IS NULL
+                ALTER TABLE dbo.StoreTabs ADD PaymentMethod int NULL;
             """);
 
         // Products carry multilingual keywords in a DB column; fill any that are blank

@@ -1142,6 +1142,13 @@ public class StoreTab
 
     public DateTime OpenedAt { get; set; }
 
+    /// <summary>
+    /// How the guest said they will pay, when the cashier already knows it while the table is
+    /// still open. Null = not known yet: nothing is preselected and the running bill prints no
+    /// payment type (Majed 2026-12-20).
+    /// </summary>
+    public PaymentMethod? PaymentMethod { get; set; }
+
     public List<StoreTabLine> Lines { get; set; } = [];
 }
 

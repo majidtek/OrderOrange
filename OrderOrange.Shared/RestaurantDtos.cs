@@ -82,6 +82,13 @@ public record MenuItemDto(
 {
     public bool HasDiscount => DiscountPercent > 0;
 
+    /// <summary>
+    /// Set only in the light menu (api/menu?light=true), where <see cref="Photo"/> is stripped:
+    /// a short stamp of the photo, null when the product has none. A page shows the picture from
+    /// api/media/dish/{id}/small.jpg?v={PhotoKey} — the stamp changes when the photo does.
+    /// </summary>
+    public string? PhotoKey { get; init; }
+
     /// <summary>The viewer's language first; a missing translation falls back to Arabic, then the canonical name.</summary>
     public string NameFor(string locale) =>
         PickName(locale) ?? PickName("ar") ?? Name;
@@ -731,8 +738,12 @@ public record PendingProductPageDto(List<PendingProductDto> Items, int Total);
 
 public record RejectProductRequest(string? Reason);
 
-/// <summary>The store's change counter, from the tills' long poll (api/orders/restaurant/wait).</summary>
-public record StoreChangeDto(long Version);
+/// <summary>
+/// The store's change counter, from the tills' long poll (api/orders/restaurant/wait).
+/// <c>SettingsVersion</c> moves when the store's settings, ticket designs or menu names are
+/// saved; 0 = a server that does not send it.
+/// </summary>
+public record StoreChangeDto(long Version, long SettingsVersion = 0);
 
 /// <summary>One product's kitchen-ticket destination on the shop's till ("kitchen" / "bar" / "both").</summary>
 public record PrintRouteDto(int MenuItemId, string Station);

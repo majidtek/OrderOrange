@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "Open in till",
     "pos.saveOpen":  "Save as open",
     "pos.saveClose":  "Save \u0026 close",
+    "pos.choosePayment":  "Choose the payment type first.",
     "pos.savedOpen":  "Invoice saved — still open on {0}",
     "partner.directPrint":  "Print directly after closing",
     "partner.directPrintHint":  "Checked: the moment an invoice is saved and closed, its receipt goes straight to the default printer.",
