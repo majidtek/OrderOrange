@@ -152,6 +152,7 @@
         Printer.Fire += OnSettled;
         Printer.Reprint += OnReprint;
         Printer.ReprintKitchen += OnReprintKitchen;
+        Printer.StoreChanged += Engine.StoreSettingsChanged;
         Engine.Changed += OnEngineChanged;
         Nav.LocationChanged += OnNavigated;
         Updates.Changed += OnEngineChanged;
@@ -258,6 +259,7 @@
         Printer.Fire -= OnSettled;
         Printer.Reprint -= OnReprint;
         Printer.ReprintKitchen -= OnReprintKitchen;
+        Printer.StoreChanged -= Engine.StoreSettingsChanged;
         Engine.Changed -= OnEngineChanged;
         Nav.LocationChanged -= OnNavigated;
         Updates.Changed -= OnEngineChanged;

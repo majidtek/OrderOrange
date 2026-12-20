@@ -151,9 +151,13 @@ OrderOrange.Shared.ContractCode.UseSecret(builder.Configuration["Bill:Secret"]);
 
 var app = builder.Build();
 
-// Every catalog write nudges the search mirror for that store (debounced inside).
-app.Services.GetRequiredService<CatalogStore>().Changed =
-    id => app.Services.GetRequiredService<OrderOrange.ApiServer.Services.MenuSearchMirror>().Touch(id);
+// Every catalog write nudges the search mirror for that store (debounced inside) and tells
+// the store's tills that names or prices moved, so the next ticket prints the new ones.
+app.Services.GetRequiredService<CatalogStore>().Changed = id =>
+{
+    app.Services.GetRequiredService<OrderOrange.ApiServer.Services.MenuSearchMirror>().Touch(id);
+    OrderOrange.ApiServer.Services.StoreChangeNotifier.Instance.SignalSettings(id);
+};
 
 // "dotnet run -- --test-email you@example.com" — proves the SMTP settings work before a
 // customer is the one who discovers they don't. Sends a real message and says exactly

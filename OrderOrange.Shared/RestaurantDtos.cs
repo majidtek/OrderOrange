@@ -731,8 +731,12 @@ public record PendingProductPageDto(List<PendingProductDto> Items, int Total);
 
 public record RejectProductRequest(string? Reason);
 
-/// <summary>The store's change counter, from the tills' long poll (api/orders/restaurant/wait).</summary>
-public record StoreChangeDto(long Version);
+/// <summary>
+/// The store's change counter, from the tills' long poll (api/orders/restaurant/wait).
+/// <c>SettingsVersion</c> moves when the store's settings, ticket designs or menu names are
+/// saved; 0 = a server that does not send it.
+/// </summary>
+public record StoreChangeDto(long Version, long SettingsVersion = 0);
 
 /// <summary>One product's kitchen-ticket destination on the shop's till ("kitchen" / "bar" / "both").</summary>
 public record PrintRouteDto(int MenuItemId, string Station);

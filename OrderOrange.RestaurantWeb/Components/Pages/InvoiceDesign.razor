@@ -4,6 +4,7 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 @inject IDialogService Dialogs
+@inject OrderOrange.RestaurantWeb.Services.ReceiptPrinter Printer
 
 <PageTitle>Partner — Invoice designer</PageTitle>
 
@@ -428,6 +429,7 @@ else
             var (ok, error) = await Api.SaveMyReceiptDesignAsync(CurrentDesign);
             if (!ok) { Snackbar.Add(error ?? L["common.saveFail"], Severity.Error); return; }
             Snackbar.Add(L["des.saved"], Severity.Success);
+            Printer.NotifyStoreChanged();   // in the Partner app the next bill wears this design
         }
         finally
         {

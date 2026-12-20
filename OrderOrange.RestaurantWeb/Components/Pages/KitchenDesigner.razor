@@ -1,6 +1,7 @@
 @inject ApiClient Api
 @inject LanguageService L
 @inject ISnackbar Snackbar
+@inject OrderOrange.RestaurantWeb.Services.ReceiptPrinter Printer
 
 @* The kitchen / bar ticket's own designer (Majed 2026-10-13: "in designer add kitchen UI
    also"). The preview is the till's real ticket: KitchenTicket.Html in OrderOrange.Shared
@@ -122,5 +123,6 @@ else
         var (ok, error) = await Api.SaveMyKitchenDesignAsync(_design);
         _saving = false;
         Snackbar.Add(ok ? L["kd.saved"] : error ?? L["common.error"], ok ? Severity.Success : Severity.Error);
+        if (ok) Printer.NotifyStoreChanged();   // in the Partner app the next ticket wears this design
     }
 }

@@ -250,6 +250,7 @@ public sealed class TillEngine
         _kitchenTally.Clear(); _partial.Clear();
         _memoryLoaded = false;
         _storeLoadedAt = DateTime.MinValue;
+        _changeVersion = 0; _settingsVersion = 0;   // another store has its own counters
     }
 
     /// <summary>
@@ -421,6 +422,18 @@ public sealed class TillEngine
     }
 
     private long _changeVersion;
+    /// <summary>The server's settings stamp last seen for this store; 0 = none yet.</summary>
+    private long _settingsVersion;
+
+    /// <summary>
+    /// The portal on THIS device just saved the store's settings or a ticket design: the next
+    /// paper is drawn with them (every print path reloads a store marked stale first).
+    /// </summary>
+    public void StoreSettingsChanged()
+    {
+        _storeLoadedAt = DateTime.MinValue;
+        TillLog.Write("settings saved in the portal - loading them again before the next paper");
+    }
 
     /// <summary>
     /// Sleeps until the next pass: the server's long poll wakes us the moment the store's
@@ -439,9 +452,24 @@ public sealed class TillEngine
         var wait = Api.WaitForChangeAsync(_changeVersion, waitCts.Token);
         var timer = Task.Delay(poll, ct);
         var first = await Task.WhenAny(wait, timer);
-        if (first == wait && wait.Result is { } version)
+        if (first == wait && wait.Result is { } change)
         {
-            if (version > _changeVersion) { _changeVersion = version; return; }   // changed → refresh now
+            // The store's settings, a ticket design or a product name was saved - on this device
+            // or any other: load them again before the next paper (Majed 2026-12-20: the kitchen
+            // language was set to Arabic and tickets stayed English for up to ten minutes).
+            if (change.SettingsVersion != 0 && change.SettingsVersion != _settingsVersion)
+            {
+                var known = _settingsVersion != 0;
+                _settingsVersion = change.SettingsVersion;
+                if (known)
+                {
+                    _storeLoadedAt = DateTime.MinValue;
+                    TillLog.Write("store settings changed on the server - loading them again");
+                }
+            }
+            // A different number, not only a higher one: after an API restart or a switch to
+            // another store the counter starts lower, and "higher" would never come true again.
+            if (change.Version != _changeVersion) { _changeVersion = change.Version; return; }   // changed → refresh now
             // unchanged after the server's timeout → fall through to a normal pass
         }
         // The timer won (or the wait failed): one ordinary pass; drop the stray long poll.
