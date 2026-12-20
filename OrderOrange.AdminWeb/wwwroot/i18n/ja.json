@@ -1732,6 +1732,7 @@
     "pos.saveOpen":  "未精算のまま保存",
     "pos.saveClose":  "保存して締める",
     "pos.choosePayment":  "先に支払い方法を選んでください。",
+    "tab.cancelConfirm":  "この伝票を取り消しますか？商品は削除され、何も保存されません。",
     "pos.savedOpen":  "伝票を保存しました — {0} は未精算のままです",
     "partner.directPrint":  "会計後すぐ印刷",
     "partner.directPrintHint":  "オン：伝票を保存して締めた瞬間、レシートが既定のプリンターへ直接送られます。",

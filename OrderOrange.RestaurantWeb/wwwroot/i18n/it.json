@@ -1732,6 +1732,7 @@
     "pos.saveOpen":  "Salva aperto",
     "pos.saveClose":  "Salva e chiudi",
     "pos.choosePayment":  "Scegli prima il tipo di pagamento.",
+    "tab.cancelConfirm":  "Annullare questa fattura? I suoi prodotti vengono rimossi e non viene salvato nulla.",
     "pos.savedOpen":  "Conto salvato — ancora aperto su {0}",
     "partner.directPrint":  "Stampa diretta alla chiusura",
     "partner.directPrintHint":  "Attivo: appena una fattura viene salvata e chiusa, la ricevuta va direttamente alla stampante predefinita.",
