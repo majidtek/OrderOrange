@@ -191,7 +191,12 @@
       call('GET', 'api/restaurants/mine', undefined, function (me) {
         var c = me && (me.currency || me.currencySymbol);
         if (c && c !== S.currency) { S.currency = c; store('oo.tablet.cur', c); renderItems(); renderCart(); }
-        if (me && me.id && String(me.id) !== String(S.sid)) { S.sid = String(me.id); store('oo.tablet.sid', S.sid); }
+        if (me && me.id && String(me.id) !== String(S.sid)) {
+          // a tablet signed in before this version has no store id yet: learn it, and put it on
+          // the menu that was just saved so the next start finds it
+          var had = S.sid; S.sid = String(me.id); store('oo.tablet.sid', S.sid);
+          try { if (!had && localStorage.getItem('oo.tablet.menu')) store('oo.tablet.menu.sid', S.sid); } catch (e) { }
+        }
         if (me && me.name && me.name !== S.storeName) { S.storeName = me.name; store('oo.tablet.store', me.name); $('#pos-store').text(me.name); $('#pos-avatar, #acct-av').text(me.name.charAt(0).toUpperCase()); }
       }, function () {});
     }, 900);
@@ -439,7 +444,7 @@
   }
   function paintVisible() {
     var g = document.getElementById('item-grid'); if (!g) return;
-    var top = g.scrollTop - 150, bottom = g.scrollTop + g.clientHeight + 350;
+    var top = g.scrollTop - 150, bottom = g.scrollTop + g.clientHeight * 2;   // one screen ahead: ~10 KB a picture
     var list = $(g).find('.item-ph[data-ph]');
     for (var i = 0; i < list.length; i++) {
       var el = list[i], card = el.parentNode, y = card.offsetTop;
@@ -450,7 +455,8 @@
   }
   var paintTimer = null;
   function paintSoon() { if (paintTimer) return; paintTimer = setTimeout(function () { paintTimer = null; paintVisible(); }, 110); }
-  $('#item-grid').on('scroll', paintSoon);
+  // touchmove/touchend too: an old iPad reports "scroll" only once the list has stopped moving
+  $('#item-grid').on('scroll touchmove touchend', paintSoon);
   $(window).on('resize', paintSoon);
 
   // An older server sends no picture stamps: fall back to the photos of the one group that
