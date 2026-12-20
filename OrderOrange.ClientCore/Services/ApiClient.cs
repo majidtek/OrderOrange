@@ -374,7 +374,7 @@ public class ApiClient(HttpClient http, AppState state, LanguageService lang)
         PostForAsync<OrderDto>($"api/storetabs/{id}/close", req);
     /// <summary>Closing an EMPTY tab: nothing to bill, the server just frees the table.</summary>
     public Task<(bool, string?)> CancelTabAsync(int id) =>
-        SendAsync(HttpMethod.Post, $"api/storetabs/{id}/close", new CloseTabRequest(PaymentMethod.CashOnDelivery));
+        SendAsync(HttpMethod.Post, $"api/storetabs/{id}/cancel");
 
     // ---------- Table QR reservations ----------
     public Task<List<TableQrDto>?> GetTableQrsAsync() => GetAsync<List<TableQrDto>>("api/storetables/qrcodes");

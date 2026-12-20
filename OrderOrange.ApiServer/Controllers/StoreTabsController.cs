@@ -248,6 +248,24 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
         return Ok(ToDto(tab, await LookupsFor([tab])));
     }
 
+    /// <summary>
+    /// The cashier cancels an open bill outright: a table opened by mistake, or a party that
+    /// left. Its lines go with it, the table is freed and no invoice is made (Majed 2026-12-20).
+    /// Any till user could already strike the lines one by one; this does it in one move.
+    /// </summary>
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var tab = await OwnedTabs().FirstOrDefaultAsync(t => t.Id == id);
+        if (tab is null) return NotFound();
+        var table = await db.StoreTables.FirstOrDefaultAsync(
+            t => t.Id == tab.TableId && t.RestaurantId == CurrentRestaurantId);
+        RemoveTabAndFreeTable(tab, table);
+        await db.SaveChangesAsync();
+        if (table is not null) await chat.ArchiveTableAsync(CurrentRestaurantId, table.Id, null);
+        return NoContent();
+    }
+
     // ---------- Closing: the bill is called ----------
 
     [HttpPost("{id:int}/close")]

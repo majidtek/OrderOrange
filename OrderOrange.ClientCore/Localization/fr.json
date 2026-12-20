@@ -1732,6 +1732,7 @@
     "pos.saveOpen":  "Garder ouverte",
     "pos.saveClose":  "Enregistrer et clôturer",
     "pos.choosePayment":  "Choisissez d’abord le mode de paiement.",
+    "tab.cancelConfirm":  "Annuler cette facture ? Ses produits sont supprimés et rien n\u0027est enregistré.",
     "pos.savedOpen":  "Addition enregistrée — toujours ouverte sur {0}",
     "partner.directPrint":  "Imprimer directement à la clôture",
     "partner.directPrintHint":  "Activé : dès qu'une facture est enregistrée et clôturée, le reçu part directement vers l'imprimante par défaut.",

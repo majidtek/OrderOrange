@@ -39,7 +39,7 @@ else if (_menu is not null)
                 <button type="button" class="pos-custbtn top" disabled="@(TabMode && _table is null)" @onclick="PickCustomer">
                     👤 @CustomerLabel <span class="chev">▾</span>
                 </button>
-                @if (TabMode)
+                @if (_tab is { Id: > 0 })
                 {
                     @* The open invoice's running number — quote it, find it in the list. *@
                     <span class="pos-invno">@L["tables.invoice"] <b>@_tab!.Id</b></span>
@@ -302,9 +302,10 @@ else if (_menu is not null)
                         </button>
                     </div>
                 }
-                else
+                @* An open bill can be cancelled outright, with or without products on it. *@
+                @if (_tab is { Id: > 0 })
                 {
-                    <MudButton Variant="Variant.Text" Color="Color.Error" FullWidth="true" Disabled="_busy" OnClick="CancelTab">
+                    <MudButton Variant="Variant.Text" Color="Color.Error" FullWidth="true" Size="Size.Small" Disabled="_busy" OnClick="CancelTab">
                         @L["tab.cancelTab"]
                     </MudButton>
                 }
@@ -549,7 +550,7 @@ else if (_menu is not null)
         if (_error == L["pos.choosePayment"].ToString()) _error = null;
         // On an open table the pick is saved at once (Majed 2026-12-20: "when select visa on
         // print coming cash" - the open bill used to forget it and print CASH).
-        if (_tab is { } tab && tab.PaymentMethod != method)
+        if (_tab is { Id: > 0 } tab && tab.PaymentMethod != method)
         {
             var (saved, _) = await Api.SetTabPaymentAsync(tab.Id, method);
             if (saved is not null && _tab?.Id == saved.Id) _tab = _tab with { PaymentMethod = saved.PaymentMethod };
@@ -1033,7 +1034,7 @@ else if (_menu is not null)
 
     // The ticket previews EXACTLY what paying will bill: saved lines (in table mode)
     // plus the round on screen, the service fee, and VAT at the store's rate.
-    private decimal TaxPercent => _tab?.TaxPercent ?? _storeTaxPercent;
+    private decimal TaxPercent => _tab is { Id: > 0 } ? _tab.TaxPercent : _storeTaxPercent;
     private decimal PreviewSubtotal => DraftLines.Sum(l => l.UnitPrice * l.Quantity) + PendingSum;
     private decimal ServiceFee => PreviewSubtotal > 0 ? PlatformFee : 0m;
     private decimal PreviewTax => Math.Round(PreviewSubtotal * TaxPercent / 100m, 3);
@@ -1071,6 +1072,8 @@ else if (_menu is not null)
         _error = null;
         _table = null;
         _tab = null;
+        // Each bill starts with its own payment choice.
+        _payment = null; _paymentTab = 0; _needPayment = false;
 
         // The outline first (every group and item, no photos — a few KB). With photos on,
         // the pictures then follow one tile at a time after the shelf is painted (StartPhotoRun);
@@ -1124,16 +1127,9 @@ else if (_menu is not null)
             {
                 // The till never stops to ask questions: a free table is seated as a
                 // walk-in on the spot, an occupied one hands over its running invoice.
-                _tab = await Api.GetTabForTableAsync(_table.Id);
-                if (_tab is null)
-                {
-                    var (tab, error) = await Api.OpenTabAsync(new OpenTabRequest(
-                        _table.Id,
-                        _table.StoreCustomerId,
-                        _table.StoreCustomerId is null ? (_table.GuestName ?? "Walk-in") : null));
-                    if (tab is null) { _error = error ?? L["common.saveFail"]; }
-                    _tab = tab;
-                }
+                // A free table gets NO bill yet: it opens with the first saved product, so a table
+                // tapped and left alone never stays busy and empty (Majed 2026-12-20).
+                _tab = await Api.GetTabForTableAsync(_table.Id) ?? UnopenedTab(_table);
             }
         }
         _loading = false;
@@ -1176,7 +1172,7 @@ else if (_menu is not null)
         if (TabMode)
         {
             _tab = _table is not null
-                ? await Api.GetTabForTableAsync(_table.Id)
+                ? await Api.GetTabForTableAsync(_table.Id) ?? (_tab is { Id: 0 } ? _tab : null)
                 : freshTabs.FirstOrDefault(t => t.Id == _tab!.Id);
             if (_tab is null) { Nav.NavigateTo(Base); return; }
         }
@@ -1201,7 +1197,17 @@ else if (_menu is not null)
         var result = await dialog.Result;
         if (result?.Canceled != false) return;
 
-        if (TabMode)
+        if (_tab is { Id: 0 } unopened)
+        {
+            // No bill yet: remember the guest, the bill opens with the first product.
+            var who = result.Data as StoreCustomerDto;
+            _tab = unopened with
+            {
+                StoreCustomerId = who?.Id, CustomerName = who?.Name,
+                GuestName = who is null ? L["pos.walkin"].ToString() : null,
+            };
+        }
+        else if (TabMode)
         {
             // Re-seat the table's party: the running invoice keeps its lines.
             var (tab, error) = result.Data is StoreCustomerDto picked
@@ -1316,6 +1322,32 @@ else if (_menu is not null)
         if (choice.Price is { } price) _prices[item.Id] = price; else _prices.Remove(item.Id);
     }
 
+    /// <summary>The bill a free table will get: nothing on the server yet (Id 0).</summary>
+    private static StoreTabDto UnopenedTab(StoreTableDto table) => new(
+        0, table.Id, table.Name, table.StoreCustomerId, table.CustomerName, table.GuestName,
+        DateTime.Now, [], 0m, 0m, 0m, 0m, 0m);
+
+    /// <summary>
+    /// Opens the table's bill on the server at the moment its first product is saved. Until
+    /// then the table is free: a table cannot be saved without a product.
+    /// </summary>
+    private async Task<bool> OpenTabNowAsync()
+    {
+        if (_tab is not { Id: 0 } unopened || _table is null) return true;
+        var (tab, error) = await Api.OpenTabAsync(new OpenTabRequest(
+            _table.Id, unopened.StoreCustomerId,
+            unopened.StoreCustomerId is null ? (unopened.GuestName ?? "Walk-in") : null));
+        if (tab is null) { _error = error ?? L["common.saveFail"]; return false; }
+        // A payment type picked before the bill existed goes onto it now.
+        if (_paymentTab == 0 && _payment is { } picked)
+        {
+            if (tab.PaymentMethod != picked && (await Api.SetTabPaymentAsync(tab.Id, picked)).tab is { } saved) tab = saved;
+            _paymentTab = tab.Id;
+        }
+        _tab = tab;
+        return true;
+    }
+
     private async Task<bool> SendRound()
     {
         if (_tab is null || !Dirty) return true;
@@ -1329,7 +1361,8 @@ else if (_menu is not null)
             var edits = HasEdits
                 ? _edits.Select(e => new TabLineEditRequest(e.Key, e.Value.Qty, e.Value.Notes ?? "")).ToList()
                 : null;
-            var (tab, error) = await Api.AddTabLinesAsync(_tab.Id, new AddTabLinesRequest(items, edits));
+            if (!await OpenTabNowAsync()) return false;
+            var (tab, error) = await Api.AddTabLinesAsync(_tab!.Id, new AddTabLinesRequest(items, edits));
             if (tab is null) { _error = error ?? L["common.saveFail"]; return false; }
             _tab = tab;
             _edits.Clear();
@@ -1428,6 +1461,8 @@ else if (_menu is not null)
     /// <summary>Park the bill: commit the round on screen, keep the invoice open, next customer.</summary>
     private async Task SaveOpen()
     {
+        // Nothing on it and no bill yet: there is nothing to save.
+        if (_tab is { Id: 0 } && _pending.Count == 0) { Nav.NavigateTo(Base); return; }
         if (!await SendRound()) return;
         Snackbar.Add(string.Format(L["pos.savedOpen"],
             _table?.Name ?? _tab!.CustomerName ?? _tab.GuestName ?? ""), Severity.Success);
@@ -1467,6 +1502,7 @@ else if (_menu is not null)
     private async Task CloseTable()
     {
         if (_busy) return;
+        if (_tab is { Id: 0 } && _pending.Count == 0) return;   // an empty table has nothing to settle
         // No payment type was picked for this table yet: ask for it, keep the bill as it is.
         if (Payment is not { } payment)
         {
@@ -1514,12 +1550,22 @@ else if (_menu is not null)
 
     private async Task CancelTab()
     {
-        if (_tab is null) return;
+        if (_tab is null || _busy) return;
+        if (_tab.Id == 0) { Nav.NavigateTo(Base); return; }
+        // Products are already on it: ask once, because nothing of the bill is kept.
+        if (_tab.Lines.Count > 0)
+        {
+            var yes = await Dialogs.ShowMessageBox(L["tab.cancelTab"].ToString(), L["tab.cancelConfirm"].ToString(),
+                yesText: L["tab.cancelTab"].ToString(), cancelText: L["common.keep"].ToString());
+            if (yes != true || _tab is null) return;
+        }
         _busy = true;
         try
         {
             var (ok, error) = await Api.CancelTabAsync(_tab.Id);
             if (!ok) { _error = error ?? L["common.updateFail"]; return; }
+            _pending.Clear(); _edits.Clear();
+            _notes.Clear(); _weights.Clear(); _prices.Clear();
             Nav.NavigateTo(Base);
         }
         finally { _busy = false; }
