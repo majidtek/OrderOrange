@@ -28224,3 +28224,33 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
 
 /* v833 - the order-screen setup: the TV code reads large, it is typed with a remote. */
 .osc-code{ font-size:1.6rem; letter-spacing:.08em; text-align:center; }
+
+/* v834 - partner menu: the group rail shows that it scrolls (Majed 2026-12-20: "for product
+   group in mobile app and windows add scroll"). Round arrows float over whichever edge still
+   hides groups, and with a mouse the rail gets a thin bar of its own. */
+.pmn-cats-row { position: relative; min-width: 0; }
+.pmn-cats { scroll-behavior: smooth; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.pmn-cat-arrow {
+    position: absolute; top: 2px; z-index: 2; display: none; place-items: center;
+    width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1.5px solid #ECE4DD;
+    background: #fff; color: #C24500; font: inherit; font-size: 1.25rem; font-weight: 800; line-height: 1;
+    cursor: pointer; box-shadow: 0 3px 10px rgba(60, 40, 20, .16);
+}
+.pmn-cat-arrow.back { inset-inline-start: 0; }
+.pmn-cat-arrow.more { inset-inline-end: 0; }
+.pmn-cat-arrow:hover { border-color: #FFC49A; background: #FFF9F4; }
+.pmn-cat-arrow:active { transform: scale(.92); }
+.pmn-cats-row.cats-back .pmn-cat-arrow.back,
+.pmn-cats-row.cats-more .pmn-cat-arrow.more { display: grid; }
+/* The page fades out under an arrow, so a half-hidden chip reads as "more this way". */
+.pmn-cats-row.cats-back .pmn-cats { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 52px); mask-image: linear-gradient(to right, transparent 0, #000 52px); }
+.pmn-cats-row.cats-more .pmn-cats { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 52px); mask-image: linear-gradient(to left, transparent 0, #000 52px); }
+.pmn-cats-row.cats-back.cats-more .pmn-cats { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%); }
+[dir=rtl] .pmn-cats-row.cats-back:not(.cats-more) .pmn-cats { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 52px); mask-image: linear-gradient(to left, transparent 0, #000 52px); }
+[dir=rtl] .pmn-cats-row.cats-more:not(.cats-back) .pmn-cats { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 52px); mask-image: linear-gradient(to right, transparent 0, #000 52px); }
+@media (hover: hover) and (pointer: fine) {
+    .pmn-cats { scrollbar-width: thin; scrollbar-color: #E4D9CA transparent; padding-bottom: 8px; }
+    .pmn-cats::-webkit-scrollbar { display: block; height: 6px; }
+    .pmn-cats::-webkit-scrollbar-thumb { background: #E4D9CA; border-radius: 6px; }
+    .pmn-cats::-webkit-scrollbar-thumb:hover { background: #CDBFAE; }
+}

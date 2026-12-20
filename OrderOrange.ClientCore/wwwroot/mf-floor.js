@@ -553,6 +553,28 @@ window.mfPos.catsHint = function (scrollSel, rowSel) {
     setTimeout(update, 400);
 };
 
+// A mouse wheel turns downward; a pill rail runs sideways. Over a rail that has more to show,
+// the wheel moves the rail (the Windows app has no finger to swipe it with). Once the rail
+// is at its end the wheel goes back to scrolling the page.
+(function () {
+    if (window.mfRailWheel) return;
+    window.mfRailWheel = true;
+    document.addEventListener("wheel", function (e) {
+        if (e.ctrlKey || e.deltaX || !e.deltaY || !e.target.closest) return;
+        var el = e.target.closest(".pmn-cats, .pos-cats, .co-cats");
+        if (!el) return;
+        var max = el.scrollWidth - el.clientWidth;
+        if (max < 4) return;
+        var rtl = getComputedStyle(el).direction === "rtl";
+        var pos = Math.abs(el.scrollLeft);
+        var onward = e.deltaY > 0;
+        if (onward ? pos >= max - 1 : pos <= 1) return;
+        e.preventDefault();
+        var step = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+        el.scrollBy({ left: rtl ? -step : step, behavior: "auto" });
+    }, { passive: false });
+})();
+
 // Global hotkeys for a page. F-keys fire everywhere; letters and symbols only when
 // the user is not typing in a field — a cashier writing a note must never trigger
 // "pay" with the letter p.

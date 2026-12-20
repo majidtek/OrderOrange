@@ -82,15 +82,23 @@ else
     </div>
 
     @* ---------- One group at a time: pick the shelf, see the shelf ---------- *@
-    <div class="pmn-cats">
-        @foreach (var category in _menu)
-        {
-            var c = category;
-            <button type="button" class="pmn-cat-chip @(SelCatId == c.Id ? "on" : "")"
-                    @onclick="@(() => { _selCat = c.Id; _itemPage = 0; })">
-                @c.NameFor(L.Locale) <i>@c.Items.Count</i>
-            </button>
-        }
+    @* The rail scrolls by finger, by wheel, by its thin bar, and by the arrows: in the phone
+       app and the Windows app nothing showed that more groups were hiding past the edge. *@
+    <div class="pmn-cats-row">
+        <button type="button" class="pmn-cat-arrow back" aria-label="‹"
+                @onclick="@(() => SlideCats(-1))">@(L.IsRtl ? "›" : "‹")</button>
+        <div class="pmn-cats">
+            @foreach (var category in _menu)
+            {
+                var c = category;
+                <button type="button" class="pmn-cat-chip @(SelCatId == c.Id ? "on" : "")"
+                        @onclick="@(() => { _selCat = c.Id; _itemPage = 0; })">
+                    @c.NameFor(L.Locale) <i>@c.Items.Count</i>
+                </button>
+            }
+        </div>
+        <button type="button" class="pmn-cat-arrow more" aria-label="›"
+                @onclick="@(() => SlideCats(1))">@(L.IsRtl ? "‹" : "›")</button>
     </div>
 
     @foreach (var category in _menu)
@@ -219,6 +227,29 @@ else
 
     /// <summary>Whether dishes without their own photo may borrow a stock picture here.</summary>
     private bool _stockPhotos = true;
+
+    /// <summary>
+    /// Glides the group rail one way. +1 is "onward" in reading order, so in a right-to-left
+    /// language it scrolls left; the script's own direction is visual.
+    /// </summary>
+    private async Task SlideCats(int onward)
+    {
+        try { await JS.InvokeVoidAsync("mfPos.slideCats", ".pmn-cats", L.IsRtl ? -onward : onward); }
+        catch (JSException) { /* an app build without the script: finger and wheel still scroll */ }
+    }
+
+    private int _railGroups = -1;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Measure again whenever the number of groups changes: that is what decides whether
+        // the rail overflows and which arrows have somewhere to go.
+        var groups = _menu?.Count ?? 0;
+        if (groups == _railGroups) return;
+        _railGroups = groups;
+        try { await JS.InvokeVoidAsync("mfPos.catsHint", ".pmn-cats", ".pmn-cats-row"); }
+        catch (JSException) { }
+    }
 
     protected override async Task OnInitializedAsync()
     {
