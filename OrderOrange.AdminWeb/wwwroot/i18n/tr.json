@@ -1731,6 +1731,7 @@
     "pos.openInTill":  "Kasada aç",
     "pos.saveOpen":  "Açık olarak kaydet",
     "pos.saveClose":  "Kaydet ve kapat",
+    "pos.choosePayment":  "Önce ödeme türünü seçin.",
     "pos.savedOpen":  "Adisyon kaydedildi — {0} üzerinde hâlâ açık",
     "partner.directPrint":  "Kapatınca doğrudan yazdır",
     "partner.directPrintHint":  "Açık: fatura kaydedilip kapatıldığı anda fiş doğrudan varsayılan yazıcıya gider.",
