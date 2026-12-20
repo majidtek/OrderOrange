@@ -8,7 +8,7 @@
 <div class="rcpt mf-ascii f-@Design.Font s-@Design.FontSize sp-@Design.Spacing hs-@Design.HeaderStyle fr-@Design.Frame ink-@Design.Ink ls-@Design.LogoSize @(Design.PaperWidth == 58 ? "p58" : "")">
     @if (Design.Stamp == "auto")
     {
-        <div class="stamp @(Order.IsPaid ? "paid" : "cash")">@(Order.IsPaid ? "PAID ✔" : PayEn)</div>
+        <div class="stamp @(Order.IsPaid ? "paid" : "cash")">@(Order.IsPaid ? T("PAID") + " ✔" : PayName)</div>
     }
     @* No logo by default — photos smear on thermal heads and eat paper. Only a logo
        the owner explicitly uploaded in the invoice DESIGNER prints. *@
@@ -24,7 +24,7 @@
     @if (Design.ShowAddress)
     {
         <div class="c sm">@Store.Area · @Store.Street</div>
-        <div class="c sm">Tel: <span class="mf-ltr">@Store.Phone</span> · Muscat, Oman</div>
+        <div class="c sm">@T("Tel"): <span class="mf-ltr">@Store.Phone</span> · Muscat, Oman</div>
     }
     @* Only REAL registrations print — from the store's own Settings. An invented
        number on a tax invoice is worse than none. *@
@@ -128,7 +128,7 @@
     }
     @if (Order.TaxAmount > 0)
     {
-        <div class="row"><span>@Lb($"VAT {Order.TaxPercent:0.#}%", $"الضريبة {Order.TaxPercent:0.#}٪")</span><span>@Fmt.Rial(Order.TaxAmount)</span></div>
+        <div class="row"><span>@(Design.LabelStyle == "bilingual" ? Lb($"VAT {Order.TaxPercent:0.#}%", $"الضريبة {Order.TaxPercent:0.#}٪") : $"{T("VAT")} {Order.TaxPercent:0.#}%")</span><span>@Fmt.Rial(Order.TaxAmount)</span></div>
     }
     @if (Order.Discount > 0)
     {
@@ -140,11 +140,21 @@
     </div>
     @* The payment line reads the ORDER's method and state — the same truth the POS
        recorded, not a guess from the paid flag. *@
-    <div class="row"><span>@Lb("Payment", "الدفع")</span><span>@Lb(PayEn, PayAr)</span></div>
+    @if (Split is { } part)
+    {
+        @* Mixed payment: each payment type on its own row, with what it took. *@
+        <div class="row"><span>@Lb("Payment", "الدفع")</span><span></span></div>
+        <div class="row"><span>@Lb(PayEn(part.Method), PayAr(part.Method))</span><span>@Fmt.Rial(part.Amount)</span></div>
+        <div class="row"><span>@Lb(PayEn(Order.PaymentMethod), PayAr(Order.PaymentMethod))</span><span>@Fmt.Rial(Order.Total - part.Amount)</span></div>
+    }
+    else
+    {
+        <div class="row"><span>@Lb("Payment", "الدفع")</span><span>@Lb(PayEn(Order.PaymentMethod), PayAr(Order.PaymentMethod))</span></div>
+    }
     <div class="c pay">
         @(Order.IsPaid
-            ? $"*** PAID — {PayEn} ***"
-            : $"*** {PayEn} — COLLECT {Fmt.Money(Order.Total)} ***")
+            ? $"*** {T("PAID")} — {PayName} ***"
+            : $"*** {PayName} — {T("COLLECT")} {Fmt.Money(Order.Total)} ***")
     </div>
 
     @if (!string.IsNullOrWhiteSpace(Order.Notes))
@@ -162,24 +172,24 @@
     @if (Design.ShowQr && _qrDataUrl is not null)
     {
         <div class="c"><img class="qrimg qr-@Design.QrSize" src="@_qrDataUrl" alt="QR" /></div>
-        <div class="c xs">@QrCaption</div>
+        <div class="c xs">@T(QrCaption)</div>
         @if (Design.QrMode == "verify")
         {
             <div class="c xs mono">@BillCode.For(Order.Id)</div>
         }
     }
     @Sep
-    @* Paper speaks English regardless of the screen language — one script, one font,
-       readable by every courier and every customer. *@
-    <div class="c sm">@(string.IsNullOrWhiteSpace(Design.FooterMessage) ? "Thank you — see you soon!" : Design.FooterMessage)</div>
+    @* Paper speaks the language picked in the designer (English unless the shop chose
+       another), never the screen's language. *@
+    <div class="c sm">@(string.IsNullOrWhiteSpace(Design.FooterMessage) ? T("Thank you — see you soon!") : Design.FooterMessage)</div>
     @if (!string.IsNullOrWhiteSpace(Design.Promo))
     {
         <div class="c sm promo">@Design.Promo</div>
     }
-    <div class="c sm">Keep this receipt for your order.</div>
+    <div class="c sm">@T("Keep this receipt for your order.")</div>
     <div class="c nm2">OrderOrange</div>
     <div class="c xs">Ordered online · @ClientHost</div>
-    <div class="c xs">Printed @Fmt.DateTimeText(Fmt.ServerNow)</div>
+    <div class="c xs">@T("Printed") @Fmt.DateTimeText(Fmt.ServerNow)</div>
 </div>
 
 @code {
@@ -199,14 +209,14 @@
     private string TypeIcon => IsDineIn ? "🍽️" : IsCounter ? "🧾" : IsDelivery ? "🛵" : "🏪";
 
     // ---------- How the money moved (or will) ----------
-    private string PayEn => Order.PaymentMethod switch
+    private static string PayEn(PaymentMethod method) => method switch
     {
         PaymentMethod.CardOnline => "ONLINE",
         PaymentMethod.CardOnDelivery => "CARD",
         PaymentMethod.MobileTransfer => "MOBILE TRANSFER",
         _ => "CASH",
     };
-    private string PayAr => Order.PaymentMethod switch
+    private static string PayAr(PaymentMethod method) => method switch
     {
         PaymentMethod.CardOnline => "أونلاين",
         PaymentMethod.CardOnDelivery => "بطاقة",
@@ -215,10 +225,20 @@
     };
 
     /// <summary>
-    /// A receipt line label. Printed receipts stay in English (or English + Arabic when the
-    /// owner picks bilingual mode) so any courier or customer can read them.
+    /// A receipt line label: English, English + Arabic (bilingual), or the language the owner
+    /// picked in the designer (Majed 2026-12-21: a shop asked for receipts in Russian or Tajik).
     /// </summary>
-    private string Lb(string en, string ar) => Design.LabelStyle == "bilingual" ? $"{en} / {ar}" : en;
+    private string Lb(string en, string ar) => ReceiptText.Label(Design.LabelStyle, en, ar);
+    private string T(string en) => ReceiptText.T(Design.LabelStyle, en);
+
+    /// <summary>Mixed payment: the part of the total that went through a second payment type.</summary>
+    private (PaymentMethod Method, decimal Amount)? Split =>
+        Order.SplitMethod is { } m && Order.SplitAmount is { } a && a > 0 && a < Order.Total ? (m, a) : null;
+
+    /// <summary>"CASH", or "CASH + CARD" for a mixed payment, in the receipt's language.</summary>
+    private string PayName => Split is { } part
+        ? $"{T(PayEn(part.Method))} + {T(PayEn(Order.PaymentMethod))}"
+        : T(PayEn(Order.PaymentMethod));
 
     /// <summary>Section separator in the chosen style.</summary>
     private RenderFragment Sep => builder =>

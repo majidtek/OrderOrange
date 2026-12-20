@@ -534,6 +534,10 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
         var placedAt = req.PlacedAt is DateTime p && p <= DateTime.Now && p >= DateTime.Today.AddDays(-31)
             ? p : DateTime.Now;
 
+        var total = subtotal + deliveryFee + Pricing.ServiceFee + tax;
+        if (SplitPayment.Problem(req.PaymentMethod, req.SplitMethod, req.SplitAmount, total, req.MarkPaid) is { } splitProblem)
+            return BadRequest(new { message = splitProblem });
+
         var order = new Order
         {
             CustomerId = customer.UserId,
@@ -550,7 +554,9 @@ public class OrdersController(AppDbContext db, CatalogStore catalog, Services.Pu
             Discount = 0m,
             TaxPercent = restaurant.TaxPercent,
             TaxAmount = tax,
-            Total = subtotal + deliveryFee + Pricing.ServiceFee + tax,
+            Total = total,
+            SplitMethod = req.SplitAmount is > 0 ? req.SplitMethod : null,
+            SplitAmount = req.SplitAmount is > 0 ? Math.Round(req.SplitAmount.Value, 3) : null,
             Notes = req.Notes?.Trim(),
             EstimatedMinutes = Pricing.EstimateMinutes(restaurant.AvgPrepMinutes),
             ScheduledFor = maxLeadDays > 0 ? DateTime.Today.AddDays(maxLeadDays) : null,

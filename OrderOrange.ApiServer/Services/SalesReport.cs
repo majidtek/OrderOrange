@@ -35,6 +35,7 @@ public static class SalesReport
             {
                 o.Id, o.Number, o.PlacedAt, o.Total, o.Status, o.TableName, o.IsPaid,
                 o.ReplacesOrderId, o.Subtotal, o.TaxAmount, o.Discount, o.DeliveryFee, o.PaymentMethod,
+                o.SplitMethod, o.SplitAmount,
                 CustomerName = o.Customer.FullName,
                 ItemCount = o.Items.Count,
                 Quantity = o.Items.Sum(i => (int?)i.Quantity) ?? 0,
@@ -57,6 +58,11 @@ public static class SalesReport
             .ToListAsync();
         items = items.OrderByDescending(i => i.Quantity).ThenByDescending(i => i.Amount).ToList();
 
+        // What each paid invoice put into every drawer: a mixed payment counts in two of them.
+        var paidParts = live.Where(r => r.IsPaid)
+            .SelectMany(r => SplitPayment.Parts(r.PaymentMethod, r.Total, r.SplitMethod, r.SplitAmount)).ToList();
+        decimal Paid(params PaymentMethod[] methods) => paidParts.Where(p => methods.Contains(p.Method)).Sum(p => p.Amount);
+
         var summary = new DailyInvoicesSummaryDto(
             rows.Count, live.Count, dead.Count,
             live.Sum(r => r.Total), dead.Sum(r => r.Total), live.Sum(r => r.ItemCount),
@@ -67,9 +73,9 @@ public static class SalesReport
             DeliveryFees: live.Sum(r => r.DeliveryFee),
             Credit: live.Where(r => !r.IsPaid).Sum(r => r.Total),
             Subtotal: live.Sum(r => r.Subtotal),
-            Cash: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.CashOnDelivery).Sum(r => r.Total),
-            Card: live.Where(r => r.IsPaid && r.PaymentMethod is PaymentMethod.CardOnDelivery or PaymentMethod.CardOnline).Sum(r => r.Total),
-            Transfer: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.MobileTransfer).Sum(r => r.Total));
+            Cash: Paid(PaymentMethod.CashOnDelivery),
+            Card: Paid(PaymentMethod.CardOnDelivery, PaymentMethod.CardOnline),
+            Transfer: Paid(PaymentMethod.MobileTransfer));
 
         return new DailyInvoicesDto(summary, rows.Select(r => new InvoiceRowDto(
             r.Id, r.Number, r.PlacedAt, r.Total, r.Status.ToString(), r.TableName,

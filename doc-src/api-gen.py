@@ -382,6 +382,7 @@ OBJECTS = [
    ('storeCustomerId', 'int', 'A customer card id, or <code>0</code> for a walk-in.'),
    ('paymentMethod', 'int', '0 cash · 1 card · 2 card online'),
    ('markPaid', 'bool', 'Settle it immediately.'),
+   ('splitMethod, splitAmount', 'int?, decimal?', 'Mixed payment: <code>splitAmount</code> of the total is paid with <code>splitMethod</code>, the rest with <code>paymentMethod</code>. Needs <code>markPaid</code>, two different types, and an amount above zero and below the total.'),
    ('tableId', 'int?', 'Makes it a dine-in order on that table.'),
    ('counterSale', 'bool', 'Sold across the counter, nothing delivered.'),
    ('placedAt', 'datetime?', 'Back-date up to 31 days (imports); never in the future.'),

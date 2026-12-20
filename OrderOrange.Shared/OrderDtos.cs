@@ -86,7 +86,10 @@ public record OrderDto(
     double? CourierLng = null,
     DateTime? CourierAt = null,
     // The staff member who registered the invoice at the till; null when the customer ordered.
-    string? RegisteredBy = null);
+    string? RegisteredBy = null,
+    // Mixed payment: SplitAmount of the total was paid with SplitMethod, the rest with PaymentMethod.
+    PaymentMethod? SplitMethod = null,
+    decimal? SplitAmount = null);
 
 public record RejectOrderRequest(string Reason);
 public record CancelOrderRequest(string? Reason);

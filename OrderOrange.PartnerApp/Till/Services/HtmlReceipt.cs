@@ -95,10 +95,21 @@ public static class HtmlReceipt
 .rcpt .rprint{font-weight:900;font-size:15px;letter-spacing:1.5px;border:2px solid #111;border-radius:4px;padding:3px 6px;margin:0 0 8px}
 """;
 
-    public static string Build(OrderDto order, StoreProfile store, ReceiptDesignDto d, bool reprint = false)
+    /// <param name="itemName">A product's name in the receipt's own language, when the shop typed one; null = as sold.</param>
+    public static string Build(OrderDto order, StoreProfile store, ReceiptDesignDto d, bool reprint = false,
+        Func<string, string>? itemName = null)
     {
-        bool bilingual = d.LabelStyle == "bilingual";
-        string Lb(string en, string ar) => bilingual ? $"{en} / {ar}" : en;
+        // The words of the receipt: English, English / Arabic, or the shop's own language
+        // (Majed 2026-12-21: a shop asked for receipts in Russian or Tajik).
+        var style = d.LabelStyle;
+        string Lb(string en, string ar) => ReceiptText.Label(style, en, ar);
+        string T(string en) => ReceiptText.T(style, en);
+        string Pay(PaymentMethod m) => T(PayEn(m));
+        string Item(string name) => itemName is null ? name : itemName(name);
+        // Mixed payment: part of the total went through a second payment type.
+        var split = order.SplitMethod is { } sm && order.SplitAmount is { } sa && sa > 0 && sa < order.Total
+            ? (Method: sm, Amount: sa) : ((PaymentMethod Method, decimal Amount)?)null;
+        var payName = split is { } sp ? $"{Pay(sp.Method)} + {Pay(order.PaymentMethod)}" : Pay(order.PaymentMethod);
 
         var b = new StringBuilder();
         var cls = $"rcpt mf-ascii f-{d.Font} s-{d.FontSize} sp-{d.Spacing} hs-{d.HeaderStyle} fr-{d.Frame} ink-{d.Ink} ls-{d.LogoSize}"
@@ -112,7 +123,7 @@ public static class HtmlReceipt
 
         // stamp
         if (d.Stamp == "auto")
-            b.Append($"<div class=\"stamp {(order.IsPaid ? "paid" : "cash")}\">{(order.IsPaid ? "PAID &#10004;" : PayEn(order))}</div>");
+            b.Append($"<div class=\"stamp {(order.IsPaid ? "paid" : "cash")}\">{(order.IsPaid ? T("PAID") + " &#10004;" : payName)}</div>");
 
         // logo
         if (!string.IsNullOrEmpty(d.Logo))
@@ -124,7 +135,7 @@ public static class HtmlReceipt
         if (d.ShowAddress)
         {
             b.Append($"<div class=\"c sm\">{Enc(store.Area)} &middot; {Enc(store.Street)}</div>");
-            b.Append($"<div class=\"c sm\">Tel: <span>{Enc(store.Phone)}</span> &middot; Muscat, Oman</div>");
+            b.Append($"<div class=\"c sm\">{T("Tel")}: <span>{Enc(store.Phone)}</span> &middot; Muscat, Oman</div>");
         }
         if (d.ShowVat && (store.CrNumber.Length > 0 || store.VatNumber.Length > 0))
         {
@@ -166,7 +177,7 @@ public static class HtmlReceipt
             b.Append("</tr></thead><tbody>");
             foreach (var it in order.Items)
             {
-                b.Append("<tr><td>").Append(Enc(it.Name));
+                b.Append("<tr><td>").Append(Enc(Item(it.Name)));
                 if (!string.IsNullOrWhiteSpace(it.Notes)) b.Append($"<div class=\"inote\">* {Enc(it.Notes!)}</div>");
                 b.Append("</td>");
                 b.Append($"<td class=\"tq\">{it.Quantity}</td>");
@@ -179,7 +190,7 @@ public static class HtmlReceipt
         {
             foreach (var it in order.Items)
             {
-                b.Append($"<div class=\"item\"><span class=\"q\">{it.Quantity}x</span><span class=\"n\">{Enc(it.Name)}</span><span class=\"p\">{Rial(it.UnitPrice * it.Quantity)}</span></div>");
+                b.Append($"<div class=\"item\"><span class=\"q\">{it.Quantity}x</span><span class=\"n\">{Enc(Item(it.Name))}</span><span class=\"p\">{Rial(it.UnitPrice * it.Quantity)}</span></div>");
                 if (!string.IsNullOrWhiteSpace(it.Notes)) b.Append($"<div class=\"inote\">* {Enc(it.Notes!)}</div>");
             }
         }
@@ -189,19 +200,27 @@ public static class HtmlReceipt
         Row(b, Lb("Subtotal", "المجموع"), Rial(order.Subtotal));
         if (order.DeliveryFee > 0) Row(b, Lb("Delivery", "التوصيل"), Rial(order.DeliveryFee));
         if (order.ServiceFee > 0) Row(b, Lb("Service", "الخدمة"), Rial(order.ServiceFee));
-        if (order.TaxAmount > 0) Row(b, Lb($"VAT {order.TaxPercent:0.#}%", $"الضريبة {order.TaxPercent:0.#}٪"), Rial(order.TaxAmount));
+        if (order.TaxAmount > 0)
+            Row(b, style == "bilingual" ? Lb($"VAT {order.TaxPercent:0.#}%", $"الضريبة {order.TaxPercent:0.#}٪") : $"{T("VAT")} {order.TaxPercent:0.#}%", Rial(order.TaxAmount));
         if (order.Discount > 0) Row(b, Lb("Discount", "الخصم"), "-" + Rial(order.Discount));
         b.Append(Sep(d));
         b.Append($"<div class=\"row total {(d.TotalStyle == "invert" ? "inv-total" : "")}\"><span>{Lb("TOTAL", "الإجمالي")}</span><span>{Rial(order.Total)}</span></div>");
         if (IsOpenBill(order) && order.PaymentRef != OpenBillPickedRef)
         {
             // The table is still open and nobody knows yet how it will be paid: no payment type.
-            b.Append($"<div class=\"c pay\">*** {Lb("OPEN BILL &mdash; NOT PAID", "فاتورة مفتوحة &mdash; غير مدفوعة")} ***</div>");
+            b.Append($"<div class=\"c pay\">*** {Lb("OPEN BILL — NOT PAID", "فاتورة مفتوحة — غير مدفوعة")} ***</div>");
         }
         else
         {
-            Row(b, Lb("Payment", "الدفع"), Lb(PayEn(order), PayAr(order)));
-            b.Append($"<div class=\"c pay\">{(order.IsPaid ? $"*** PAID &mdash; {PayEn(order)} ***" : $"*** {PayEn(order)} &mdash; COLLECT {Money(order.Total)} ***")}</div>");
+            if (split is { } part)
+            {
+                // Mixed payment: each payment type on its own row, with what it took.
+                Row(b, Lb("Payment", "الدفع"), "");
+                Row(b, Lb(PayEn(part.Method), PayAr(part.Method)), Rial(part.Amount));
+                Row(b, Lb(PayEn(order.PaymentMethod), PayAr(order.PaymentMethod)), Rial(order.Total - part.Amount));
+            }
+            else Row(b, Lb("Payment", "الدفع"), Lb(PayEn(order.PaymentMethod), PayAr(order.PaymentMethod)));
+            b.Append($"<div class=\"c pay\">{(order.IsPaid ? $"*** {T("PAID")} &mdash; {payName} ***" : $"*** {payName} &mdash; {T("COLLECT")} {Money(order.Total)} ***")}</div>");
         }
 
         if (!string.IsNullOrWhiteSpace(order.Notes))
@@ -220,15 +239,15 @@ public static class HtmlReceipt
         if (d.ShowQr && !IsOpenBill(order) && Qr(order, store, d) is { } qr)
         {
             b.Append($"<div class=\"c\"><img class=\"qrimg qr-{d.QrSize}\" src=\"{qr}\" alt=\"QR\"></div>");
-            b.Append($"<div class=\"c xs\">{Enc(QrCaption(d))}</div>");
+            b.Append($"<div class=\"c xs\">{Enc(T(QrCaption(d)))}</div>");
             if (d.QrMode == "verify") b.Append($"<div class=\"c xs mono\">{Enc(BillCode.For(order.Id))}</div>");
         }
         b.Append(Sep(d));
-        b.Append($"<div class=\"c sm\">{Enc(string.IsNullOrWhiteSpace(d.FooterMessage) ? "Thank you — see you soon!" : d.FooterMessage!)}</div>");
+        b.Append($"<div class=\"c sm\">{Enc(string.IsNullOrWhiteSpace(d.FooterMessage) ? T("Thank you — see you soon!") : d.FooterMessage!)}</div>");
         if (!string.IsNullOrWhiteSpace(d.Promo)) b.Append($"<div class=\"c sm promo\">{Enc(d.Promo!)}</div>");
-        b.Append("<div class=\"c sm\">Keep this receipt for your order.</div>");
+        b.Append($"<div class=\"c sm\">{Enc(T("Keep this receipt for your order."))}</div>");
         b.Append("<div class=\"c nm2\">OrderOrange</div>");
-        b.Append($"<div class=\"c xs\">Printed {DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)}</div>");
+        b.Append($"<div class=\"c xs\">{T("Printed")} {DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)}</div>");
         b.Append("</div>");
 
         return "<!doctype html><html><head><meta charset=\"utf-8\">"
@@ -277,9 +296,9 @@ public static class HtmlReceipt
     private static string TypeAr(OrderDto o) => IsDineIn(o) ? "محلي" : IsCounter(o) ? "كاونتر" : IsDelivery(o) ? "توصيل" : "استلام";
     private static string TypeIcon(OrderDto o) => IsDineIn(o) ? "\U0001F37D️" : IsCounter(o) ? "\U0001F9FE" : IsDelivery(o) ? "\U0001F6F5" : "\U0001F3EA";
 
-    private static string PayEn(OrderDto o) => o.PaymentMethod switch
+    private static string PayEn(PaymentMethod m) => m switch
     { PaymentMethod.CardOnline => "ONLINE", PaymentMethod.CardOnDelivery => "CARD", PaymentMethod.MobileTransfer => "MOBILE TRANSFER", _ => "CASH" };
-    private static string PayAr(OrderDto o) => o.PaymentMethod switch
+    private static string PayAr(PaymentMethod m) => m switch
     { PaymentMethod.CardOnline => "أونلاين", PaymentMethod.CardOnDelivery => "بطاقة", PaymentMethod.MobileTransfer => "تحويل عبر الهاتف", _ => "نقداً" };
 
     private static string QrCaption(ReceiptDesignDto d) => !string.IsNullOrWhiteSpace(d.QrCaption)

@@ -295,6 +295,9 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
 
         var subtotal = tab.Lines.Sum(l => l.UnitPrice * l.Quantity);
         var tax = Math.Round(subtotal * restaurant.TaxPercent / 100m, 3);
+        var total = subtotal + Pricing.ServiceFee + tax;
+        if (SplitPayment.Problem(req.PaymentMethod, req.SplitMethod, req.SplitAmount, total, req.MarkPaid) is { } splitProblem)
+            return BadRequest(new { message = splitProblem });
 
         var order = new Order
         {
@@ -311,7 +314,9 @@ public class StoreTabsController(AppDbContext db, CatalogStore catalog, TableCha
             Discount = 0m,
             TaxPercent = restaurant.TaxPercent,
             TaxAmount = tax,
-            Total = subtotal + Pricing.ServiceFee + tax,
+            Total = total,
+            SplitMethod = req.SplitAmount is > 0 ? req.SplitMethod : null,
+            SplitAmount = req.SplitAmount is > 0 ? Math.Round(req.SplitAmount.Value, 3) : null,
             EstimatedMinutes = Pricing.EstimateMinutes(restaurant.AvgPrepMinutes),
             TableName = table?.Name,
             Notes = string.IsNullOrWhiteSpace(req.Notes) ? null : req.Notes.Trim(),

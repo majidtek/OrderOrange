@@ -2023,11 +2023,10 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         string[] separators = ["dash", "dots", "stars", "solid"];
         string[] totalStyles = ["plain", "invert"];
         string[] spacings = ["compact", "normal", "relaxed"];
-        string[] labelStyles = ["en", "bilingual"];
         d.Separator = separators.Contains(req.Separator) ? req.Separator : "dash";
         d.TotalStyle = totalStyles.Contains(req.TotalStyle) ? req.TotalStyle : "plain";
         d.Spacing = spacings.Contains(req.Spacing) ? req.Spacing : "normal";
-        d.LabelStyle = labelStyles.Contains(req.LabelStyle) ? req.LabelStyle : "en";
+        d.LabelStyle = ReceiptText.IsStyle(req.LabelStyle) ? req.LabelStyle : "en";
         d.ShowQr = req.ShowQr;
         d.ShowAddress = req.ShowAddress;
         string[] headerStyles = ["normal", "big", "boxed"];

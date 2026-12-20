@@ -482,6 +482,14 @@ public class Order
     /// </summary>
     public string? RegisteredBy { get; set; }
 
+    /// <summary>
+    /// Mixed payment (a shop asked for it 2026-12-21): <see cref="SplitAmount"/> of the total was
+    /// paid with <see cref="SplitMethod"/>, the rest with <see cref="PaymentMethod"/>. Both null
+    /// for an invoice paid one way.
+    /// </summary>
+    public PaymentMethod? SplitMethod { get; set; }
+    public decimal? SplitAmount { get; set; }
+
     /// <summary>Raw materials already deducted for this order — deduction happens once, ever.</summary>
     public bool StockApplied { get; set; }
 

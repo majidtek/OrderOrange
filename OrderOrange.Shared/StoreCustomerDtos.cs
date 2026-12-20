@@ -44,7 +44,10 @@ public record PlaceCounterOrderRequest(
     bool CounterSale = false,
     // A sale being booked after the fact ("yesterday's phone order I forgot to type in"):
     // the day it really happened. Null = now. The API accepts up to 31 days back, never the future.
-    DateTime? PlacedAt = null);
+    DateTime? PlacedAt = null,
+    // Mixed payment: SplitAmount of the total is paid with SplitMethod, the rest with PaymentMethod.
+    PaymentMethod? SplitMethod = null,
+    decimal? SplitAmount = null);
 
 // ---------- The dining room ----------
 
@@ -134,7 +137,9 @@ public record AddTabLinesRequest(List<PlaceOrderItem> Items, List<TabLineEditReq
 public record TabLineEditRequest(int LineId, int Quantity, string? Notes = null);
 
 /// <summary>The bill is called: settle the tab into a real order and free the table.</summary>
-public record CloseTabRequest(PaymentMethod PaymentMethod, bool MarkPaid = true, string? Notes = null);
+/// <summary>Mixed payment: SplitAmount of the total is paid with SplitMethod, the rest with PaymentMethod.</summary>
+public record CloseTabRequest(PaymentMethod PaymentMethod, bool MarkPaid = true, string? Notes = null,
+    PaymentMethod? SplitMethod = null, decimal? SplitAmount = null);
 
 /// <summary>Nudge one line's quantity on an open tab. 0 strikes the line entirely.</summary>
 public record SetTabLineQtyRequest(int Quantity, string? Notes = null);   // Notes null = leave as is

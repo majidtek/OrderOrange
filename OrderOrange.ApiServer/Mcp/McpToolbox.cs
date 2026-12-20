@@ -327,7 +327,7 @@ public static class McpToolbox
             id = o.Id, number = o.Number, placedAt = o.PlacedAt, status = o.Status.ToString(), type = o.OrderType.ToString(), table = o.TableName,
             storeId = o.RestaurantId, store = o.Restaurant.Name, customer = o.Customer.FullName,
             items = o.Items.Count, subtotal = o.Subtotal, deliveryFee = o.DeliveryFee, discount = o.Discount, tax = o.TaxAmount, total = o.Total,
-            payment = o.PaymentMethod.ToString(), paid = o.IsPaid, coupon = o.CouponCode, scheduledFor = o.ScheduledFor, deliveredAt = o.DeliveredAt,
+            payment = o.PaymentMethod.ToString(), splitMethod = o.SplitMethod, splitAmount = o.SplitAmount, paid = o.IsPaid, coupon = o.CouponCode, scheduledFor = o.ScheduledFor, deliveredAt = o.DeliveredAt,
         }).ToListAsync(ct);
         return new { from, to, total, returned = rows.Count, orders = rows };
     }
@@ -346,7 +346,9 @@ public static class McpToolbox
             store = new { id = o.RestaurantId, name = o.Restaurant.Name }, customer = new { id = o.CustomerId, name = o.Customer.FullName },
             address = o.DeliveryAddress, notes = o.Notes, cancelReason = o.CancelReason, estimatedMinutes = o.EstimatedMinutes, scheduledFor = o.ScheduledFor,
             money = new { subtotal = o.Subtotal, deliveryFee = o.DeliveryFee, serviceFee = o.ServiceFee, discount = o.Discount, taxPercent = o.TaxPercent, tax = o.TaxAmount, total = o.Total, coupon = o.CouponCode },
-            payment = new { method = o.PaymentMethod.ToString(), paid = o.IsPaid, reference = o.PaymentRef },
+            payment = new { method = o.PaymentMethod.ToString(), paid = o.IsPaid, reference = o.PaymentRef,
+                // A mixed payment: splitAmount of the total went through splitMethod, the rest through method.
+                splitMethod = o.SplitMethod?.ToString(), splitAmount = o.SplitAmount },
             courier = o.DriverUserId is not null || o.CourierName is not null ? new { driverUserId = o.DriverUserId, name = o.CourierName, lastSeen = o.CourierAt } : null,
             items = o.Items.Select(i => new { i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, lineTotal = i.UnitPrice * i.Quantity, i.Notes }),
             timeline = o.Events.OrderBy(e => e.Id).Select(e => new { e.Id, status = e.Status.ToString(), e.At, e.By }),
@@ -359,7 +361,7 @@ public static class McpToolbox
     {
         var q = OrdersIn(c, a, out var from, out var to);
         var groupBy = (a.Str("groupBy") ?? "day").ToLowerInvariant();
-        var rows = await q.Select(o => new { o.PlacedAt, o.Status, o.Total, o.PaymentMethod, o.OrderType, o.RestaurantId }).ToListAsync(ct);
+        var rows = await q.Select(o => new { o.PlacedAt, o.Status, o.Total, o.PaymentMethod, o.SplitMethod, o.SplitAmount, o.OrderType, o.RestaurantId }).ToListAsync(ct);
         var ok = rows.Where(r => r.Status != OrderStatus.Cancelled).ToList();
 
         string Key(DateTime d) => groupBy switch
@@ -385,7 +387,9 @@ public static class McpToolbox
             totals = new { orders = ok.Count, cancelled = rows.Count - ok.Count, revenue = Math.Round(revenue, 3), avgTicket = ok.Count > 0 ? Math.Round(revenue / ok.Count, 3) : 0m },
             buckets,
             byStatus = rows.GroupBy(r => r.Status.ToString()).Select(g => new { status = g.Key, count = g.Count() }),
-            byPayment = ok.GroupBy(r => r.PaymentMethod.ToString()).Select(g => new { method = g.Key, orders = g.Count(), revenue = Math.Round(g.Sum(r => r.Total), 3) }),
+            // A mixed payment counts under both of its payment types, each with its own part of the total.
+            byPayment = ok.SelectMany(r => OrderOrange.ApiServer.Services.SplitPayment.Parts(r.PaymentMethod, r.Total, r.SplitMethod, r.SplitAmount))
+                .GroupBy(p => p.Method.ToString()).Select(g => new { method = g.Key, orders = g.Count(), revenue = Math.Round(g.Sum(p => p.Amount), 3) }),
             byType = ok.GroupBy(r => r.OrderType.ToString()).Select(g => new { type = g.Key, orders = g.Count(), revenue = Math.Round(g.Sum(r => r.Total), 3) }),
             byStore = a.IntOrNull("storeId") is { } ? null : ok.GroupBy(r => r.RestaurantId).Select(g => new { storeId = g.Key, orders = g.Count(), revenue = Math.Round(g.Sum(r => r.Total), 3) }).OrderByDescending(x => x.revenue),
         };

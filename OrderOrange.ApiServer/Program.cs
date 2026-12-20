@@ -274,6 +274,10 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE dbo.StoreTabs ADD OpenedBy nvarchar(max) NULL;
             IF COL_LENGTH('dbo.Orders','RegisteredBy') IS NULL
                 ALTER TABLE dbo.Orders ADD RegisteredBy nvarchar(max) NULL;
+            IF COL_LENGTH('dbo.Orders','SplitMethod') IS NULL
+                ALTER TABLE dbo.Orders ADD SplitMethod int NULL;
+            IF COL_LENGTH('dbo.Orders','SplitAmount') IS NULL
+                ALTER TABLE dbo.Orders ADD SplitAmount decimal(18,3) NULL;
             """);
 
         // Products carry multilingual keywords in a DB column; fill any that are blank
