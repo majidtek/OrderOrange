@@ -28750,3 +28750,8 @@ h1.nm .nm-alt[lang="ar"], h1.nm .nm-alt[lang="fa"], h1.nm .nm-alt[lang="ur"] { f
     }
     .rx-sheet.rx-roll.rx-58 { width: 48mm !important; font-size: 8pt; }
 }
+
+/* POS: an open table has no payment type until it is settled. Save & close without one
+   lights the three buttons up so the cashier sees what is being asked for. */
+.pos-pay-mode.need button { border-color: var(--mud-palette-error) !important; color: var(--mud-palette-error) !important; animation: posPayNeed .9s ease-in-out 2; }
+@keyframes posPayNeed { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); } 50% { box-shadow: 0 0 0 4px rgba(229, 57, 53, .22); } }

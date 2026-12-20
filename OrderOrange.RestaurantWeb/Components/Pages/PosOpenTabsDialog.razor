@@ -29,7 +29,7 @@
                     var tab = t;
                     var open = tab.Id == _expandedId;
                     <div class="pos-tab-card @(open ? "open" : "")">
-                        <button type="button" class="pos-tab-row" @onclick="@(() => _expandedId = open ? null : tab.Id)">
+                        <button type="button" class="pos-tab-row" @onclick="@(() => { _expandedId = open ? null : tab.Id; _payment = null; _needPayment = false; })">
                             <span class="no">@tab.Id</span>
                             <span class="tbl">@(tab.TableId > 0 ? $"🍽️ {tab.TableName}" : "🥡")</span>
                             <span class="who">👤 @(tab.CustomerName ?? tab.GuestName)</span>
@@ -69,13 +69,13 @@
 
                                 @if (tab.Lines.Count > 0)
                                 {
-                                    <div class="pos-pay-mode mt-2">
+                                    <div class="pos-pay-mode mt-2 @(_needPayment ? "need" : "")">
                                         <button type="button" class="@(_payment == PaymentMethod.CashOnDelivery ? "on" : "")"
-                                                @onclick="@(() => _payment = PaymentMethod.CashOnDelivery)">💵 @L["pos.cash"]</button>
+                                                @onclick="@(() => { _payment = PaymentMethod.CashOnDelivery; _needPayment = false; })">💵 @L["pos.cash"]</button>
                                         <button type="button" class="@(_payment == PaymentMethod.CardOnDelivery ? "on" : "")"
-                                                @onclick="@(() => _payment = PaymentMethod.CardOnDelivery)">💳 @L["pos.card"]</button>
+                                                @onclick="@(() => { _payment = PaymentMethod.CardOnDelivery; _needPayment = false; })">💳 @L["pos.card"]</button>
                                         <button type="button" class="@(_payment == PaymentMethod.MobileTransfer ? "on" : "")"
-                                                @onclick="@(() => _payment = PaymentMethod.MobileTransfer)">📲 @L["pos.transfer"]</button>
+                                                @onclick="@(() => { _payment = PaymentMethod.MobileTransfer; _needPayment = false; })">📲 @L["pos.transfer"]</button>
                                     </div>
                                 }
 
@@ -111,7 +111,9 @@
 
     private List<StoreTabDto>? _tabs;
     private int? _expandedId;
-    private PaymentMethod _payment = PaymentMethod.CashOnDelivery;
+    /// <summary>An open bill has no payment type until the cashier picks one here.</summary>
+    private PaymentMethod? _payment;
+    private bool _needPayment;
     private bool _busy;
 
     protected override async Task OnInitializedAsync() =>
@@ -120,15 +122,22 @@
     /// <summary>Settle the bill from the list itself — the table frees, the row leaves.</summary>
     private async Task CloseTab(StoreTabDto tab)
     {
+        if (_payment is not { } payment)
+        {
+            _needPayment = true;
+            Snackbar.Add(L["pos.choosePayment"], Severity.Warning);
+            return;
+        }
         _busy = true;
         try
         {
-            var (order, error) = await Api.CloseTabAsync(tab.Id, new CloseTabRequest(_payment, MarkPaid: true));
+            var (order, error) = await Api.CloseTabAsync(tab.Id, new CloseTabRequest(payment, MarkPaid: true));
             if (order is null) { Snackbar.Add(error ?? L["common.saveFail"], Severity.Error); return; }
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             _tabs!.RemoveAll(t => t.Id == tab.Id);
             await Printer.PrintAsync(order);
             _expandedId = null;
+            _payment = null;
         }
         finally { _busy = false; }
     }

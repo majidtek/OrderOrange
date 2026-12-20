@@ -40,8 +40,8 @@
          forever: the Windows setup published as 1.2.32 was still stamped 1.2.31 (2026-12-19).
          Bump both numbers here, commit, build Android and Windows from this file, and publish
          with tools/publish-partner-app.ps1, which refuses a build whose stamp differs. -->
-    <ApplicationDisplayVersion>1.2.34</ApplicationDisplayVersion>
-    <ApplicationVersion>41</ApplicationVersion>
+    <ApplicationDisplayVersion>1.2.35</ApplicationDisplayVersion>
+    <ApplicationVersion>42</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>

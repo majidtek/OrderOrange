@@ -719,7 +719,8 @@ public sealed class TillEngine
         DeliveryAddress: string.IsNullOrWhiteSpace(tab.TableName) ? "Counter" : $"Dine-in — {tab.TableName}", DeliveryLat: null, DeliveryLng: null,
         PaymentMethod: PaymentMethod.CashOnDelivery,
         Subtotal: tab.Subtotal, DeliveryFee: 0, ServiceFee: tab.ServiceFee, Discount: 0, Total: tab.Total,
-        Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false, PaymentRef: null,
+        // Not settled yet: the receipt prints no payment type and no QR for this marker.
+        Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false, PaymentRef: HtmlReceipt.OpenBillRef,
         HasReview: false,
         Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
         History: [],

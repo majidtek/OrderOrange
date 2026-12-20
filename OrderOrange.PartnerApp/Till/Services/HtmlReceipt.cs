@@ -190,8 +190,16 @@ public static class HtmlReceipt
         if (order.Discount > 0) Row(b, Lb("Discount", "الخصم"), "-" + Rial(order.Discount));
         b.Append(Sep(d));
         b.Append($"<div class=\"row total {(d.TotalStyle == "invert" ? "inv-total" : "")}\"><span>{Lb("TOTAL", "الإجمالي")}</span><span>{Rial(order.Total)}</span></div>");
-        Row(b, Lb("Payment", "الدفع"), Lb(PayEn(order), PayAr(order)));
-        b.Append($"<div class=\"c pay\">{(order.IsPaid ? $"*** PAID &mdash; {PayEn(order)} ***" : $"*** {PayEn(order)} &mdash; COLLECT {Money(order.Total)} ***")}</div>");
+        if (IsOpenBill(order))
+        {
+            // The table is still open: nobody knows yet how it will be paid, so no payment type.
+            b.Append($"<div class=\"c pay\">*** {Lb("OPEN BILL &mdash; NOT PAID", "فاتورة مفتوحة &mdash; غير مدفوعة")} ***</div>");
+        }
+        else
+        {
+            Row(b, Lb("Payment", "الدفع"), Lb(PayEn(order), PayAr(order)));
+            b.Append($"<div class=\"c pay\">{(order.IsPaid ? $"*** PAID &mdash; {PayEn(order)} ***" : $"*** {PayEn(order)} &mdash; COLLECT {Money(order.Total)} ***")}</div>");
+        }
 
         if (!string.IsNullOrWhiteSpace(order.Notes))
         {
@@ -205,7 +213,8 @@ public static class HtmlReceipt
             b.Append("<div class=\"bar\"></div>");
             b.Append($"<div class=\"c xs mono\">*{Enc(order.Number)}*</div>");
         }
-        if (d.ShowQr && Qr(order, store, d) is { } qr)
+        // No QR on an open table's bill: it is not an invoice yet, there is nothing to verify.
+        if (d.ShowQr && !IsOpenBill(order) && Qr(order, store, d) is { } qr)
         {
             b.Append($"<div class=\"c\"><img class=\"qrimg qr-{d.QrSize}\" src=\"{qr}\" alt=\"QR\"></div>");
             b.Append($"<div class=\"c xs\">{Enc(QrCaption(d))}</div>");
@@ -245,6 +254,14 @@ public static class HtmlReceipt
     }
     private static string Rial(decimal v) => $"{Amount(v)} {RialSvg}";
     private static string Money(decimal v) => $"{Amount(v)} OMR";
+
+    /// <summary>
+    /// Marks the running bill of a table that is still open (the till wraps the open table as an
+    /// order only to reuse this layout). Such a bill has no payment type and no QR
+    /// (Majed 2026-12-20: "when table open user not know payment type", "open table not have qr").
+    /// </summary>
+    public const string OpenBillRef = "OPEN-BILL";
+    private static bool IsOpenBill(OrderDto o) => !o.IsPaid && o.PaymentRef == OpenBillRef;
 
     private static bool IsDineIn(OrderDto o) => o.TableName is { Length: > 0 }
         || o.DeliveryAddress?.StartsWith("Dine-in", StringComparison.OrdinalIgnoreCase) == true;
