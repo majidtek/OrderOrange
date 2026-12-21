@@ -350,7 +350,8 @@ public static class McpToolbox
                 // A mixed payment: splitAmount of the total went through splitMethod, the rest through method.
                 splitMethod = o.SplitMethod?.ToString(), splitAmount = o.SplitAmount },
             courier = o.DriverUserId is not null || o.CourierName is not null ? new { driverUserId = o.DriverUserId, name = o.CourierName, lastSeen = o.CourierAt } : null,
-            items = o.Items.Select(i => new { i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, lineTotal = i.UnitPrice * i.Quantity, i.Notes }),
+            // measure: a line of 1.5 portions (or 1.5 kg) is quantity 1 with measure 1.5; unitPrice is then the price of that measure.
+            items = o.Items.Select(i => new { i.MenuItemId, i.Name, i.UnitPrice, i.Quantity, i.Measure, i.Unit, lineTotal = i.UnitPrice * i.Quantity, i.Notes }),
             timeline = o.Events.OrderBy(e => e.Id).Select(e => new { e.Id, status = e.Status.ToString(), e.At, e.By }),
             review = o.Review is null ? null : new { rating = o.Review.RestaurantRating, driverRating = o.Review.DriverRating, o.Review.Comment, o.Review.CreatedAt },
             replacesOrderId = o.ReplacesOrderId,
@@ -401,7 +402,7 @@ public static class McpToolbox
         var limit = Math.Clamp(a.Int("limit", 20), 1, 100);
         var items = await c.Db.OrderItems.AsNoTracking().Where(i => q.Select(o => o.Id).Contains(i.OrderId))
             .GroupBy(i => new { i.Name, i.Order.RestaurantId })
-            .Select(g => new { g.Key.Name, storeId = g.Key.RestaurantId, quantity = g.Sum(i => i.Quantity), revenue = g.Sum(i => i.Quantity * i.UnitPrice), orders = g.Select(i => i.OrderId).Distinct().Count() })
+            .Select(g => new { g.Key.Name, storeId = g.Key.RestaurantId, quantity = g.Sum(i => i.Quantity * (i.Measure ?? 1m)), revenue = g.Sum(i => i.Quantity * i.UnitPrice), orders = g.Select(i => i.OrderId).Distinct().Count() })
             .OrderByDescending(x => x.quantity).Take(limit).ToListAsync(ct);
         var ids = items.Select(i => i.storeId).Distinct().ToList();
         var names = await c.Db.Restaurants.Where(r => ids.Contains(r.Id)).Select(r => new { r.Id, r.Name }).ToDictionaryAsync(r => r.Id, r => r.Name, ct);

@@ -39,6 +39,8 @@ public static class SalesReport
                 CustomerName = o.Customer.FullName,
                 ItemCount = o.Items.Count,
                 Quantity = o.Items.Sum(i => (int?)i.Quantity) ?? 0,
+                // The real amount: a line of one and a half portions is quantity 1 with measure 1.5.
+                Sold = o.Items.Sum(i => (decimal?)(i.Quantity * (i.Measure ?? 1m))) ?? 0m,
             })
             .ToListAsync();
 
@@ -54,9 +56,10 @@ public static class SalesReport
         var items = await db.OrderItems
             .Where(i => liveIds.Contains(i.OrderId))
             .GroupBy(i => i.Name)
-            .Select(g => new SalesItemDto(g.Key, g.Sum(i => i.Quantity), g.Sum(i => i.UnitPrice * i.Quantity)))
+            .Select(g => new SalesItemDto(g.Key, g.Sum(i => i.Quantity), g.Sum(i => i.UnitPrice * i.Quantity),
+                g.Sum(i => i.Quantity * (i.Measure ?? 1m))))
             .ToListAsync();
-        items = items.OrderByDescending(i => i.Quantity).ThenByDescending(i => i.Amount).ToList();
+        items = items.OrderByDescending(i => i.Sold ?? i.Quantity).ThenByDescending(i => i.Amount).ToList();
 
         // What each paid invoice put into every drawer: a mixed payment counts in two of them.
         var paidParts = live.Where(r => r.IsPaid)
@@ -75,7 +78,9 @@ public static class SalesReport
             Subtotal: live.Sum(r => r.Subtotal),
             Cash: Paid(PaymentMethod.CashOnDelivery),
             Card: Paid(PaymentMethod.CardOnDelivery, PaymentMethod.CardOnline),
-            Transfer: Paid(PaymentMethod.MobileTransfer));
+            Transfer: Paid(PaymentMethod.MobileTransfer),
+            Sold: live.Sum(r => r.Sold),
+            ClaimSold: dead.Sum(r => r.Sold));
 
         return new DailyInvoicesDto(summary, rows.Select(r => new InvoiceRowDto(
             r.Id, r.Number, r.PlacedAt, r.Total, r.Status.ToString(), r.TableName,

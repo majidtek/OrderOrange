@@ -1909,11 +1909,13 @@ public class RestaurantsController(AppDbContext db, CatalogStore catalog, IConfi
         }
 
         var grouped = lines.GroupBy(i => i.Name)
-            .Select(g => new { Name = g.Key, Qty = g.Sum(i => i.Quantity), Revenue = g.Sum(i => i.UnitPrice * i.Quantity) });
+            .Select(g => new { Name = g.Key, Qty = g.Sum(i => i.Quantity), Revenue = g.Sum(i => i.UnitPrice * i.Quantity),
+                // The real amount sold: one and a half portions are quantity 1 with measure 1.5.
+                Sold = g.Sum(i => i.Quantity * (i.Measure ?? 1m)) });
 
         var total = await grouped.CountAsync();
-        var page = await grouped.OrderByDescending(x => x.Qty).ThenBy(x => x.Name).Skip(skip).Take(take).ToListAsync();
-        return new ProductSalesPageDto(total, page.Select(x => new ProductSalesDto(x.Name, x.Qty, x.Revenue)).ToList());
+        var page = await grouped.OrderByDescending(x => x.Sold).ThenBy(x => x.Name).Skip(skip).Take(take).ToListAsync();
+        return new ProductSalesPageDto(total, page.Select(x => new ProductSalesDto(x.Name, x.Qty, x.Revenue, x.Sold)).ToList());
     }
 
     [RequirePerm(Perm.Reports)]

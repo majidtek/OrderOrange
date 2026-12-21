@@ -572,7 +572,8 @@ public record SaveSupplierRequest(string Name, string? Phone = null, string? Con
 
 // ---------- Consumption: what selling the menu burned off the shelf ----------
 
-public record ConsumptionProductDto(string ProductName, int Sold, decimal Amount, decimal Cost);
+/// <summary>Units is the real amount sold with its decimals (1.5 portions); Sold stays a whole number for installed apps.</summary>
+public record ConsumptionProductDto(string ProductName, int Sold, decimal Amount, decimal Cost, decimal? Units = null);
 
 public record ConsumptionRowDto(
     int MaterialId, string MaterialName, string Unit, string Category,
@@ -712,7 +713,8 @@ public record SalaryReportDto(
 // ---------- Partner reports: three separate, server-paged views over the store's orders ----------
 public record MoneyBucketDto(string Label, decimal Amount, int Orders = 0);
 public record SalesSummaryDto(int Orders, decimal Revenue, decimal AvgOrder, int Cancelled, List<MoneyBucketDto> Buckets);
-public record ProductSalesDto(string Name, int Qty, decimal Revenue);
+/// <summary>Sold is the real amount with its decimals (1.5 portions count 1.5); Qty stays a whole number for installed apps.</summary>
+public record ProductSalesDto(string Name, int Qty, decimal Revenue, decimal? Sold = null);
 public record ProductSalesPageDto(int Total, List<ProductSalesDto> Rows);
 public record CustomerOrderRowDto(string Number, DateTime At, OrderStatus Status, decimal Amount);
 public record CustomerSalesDto(string Name, int Orders, decimal Total, List<CustomerOrderRowDto>? Rows = null);

@@ -30,7 +30,7 @@
     @* ---------- What the range adds up to ---------- *@
     <MudGrid Spacing="3" Class="mb-1">
         <MudItem xs="6" md="3">
-            <StatCard Label="@L["prep.dishesSold"]" Value="@(_all is null ? "…" : _all.Sum(p => p.Qty).ToString("N0"))"
+            <StatCard Label="@L["prep.dishesSold"]" Value="@(_all is null ? "…" : _all.Sum(Units).ToString("#,##0.###"))"
                       Icon="@Icons.Material.Filled.Restaurant" Color="Color.Info" />
         </MudItem>
         <MudItem xs="6" md="3">
@@ -43,7 +43,7 @@
         </MudItem>
         <MudItem xs="6" md="3">
             <StatCard Label="@L["prep.avgPrice"]"
-                      Value="@(_all is null || _all.Sum(p => p.Qty) == 0 ? "…" : Fmt.RialShort(_all.Sum(p => p.Revenue) / _all.Sum(p => p.Qty)).Value)"
+                      Value="@(_all is null || _all.Sum(Units) == 0 ? "…" : Fmt.RialShort(_all.Sum(p => p.Revenue) / _all.Sum(Units)).Value)"
                       Icon="@Icons.Material.Filled.Sell" Color="Color.Warning" />
         </MudItem>
     </MudGrid>
@@ -83,7 +83,7 @@
                         </div>
                         <div class="fig">
                             <b>@Fmt.RialShort(item.Revenue)</b>
-                            <small>@string.Format(L["prep.sold"], item.Qty)</small>
+                            <small>@string.Format(L["prep.sold"], Measures.Num(Units(item)))</small>
                         </div>
                     </div>
                 }
@@ -128,8 +128,8 @@
                             <tr>
                                 <td><span class="rk r@(Math.Min(rank, 4))">@rank</span></td>
                                 <td class="strong">@item.Name</td>
-                                <td class="num">@item.Qty</td>
-                                <td class="num">@Fmt.RialShort(item.Qty == 0 ? 0 : item.Revenue / item.Qty)</td>
+                                <td class="num">@Measures.Num(Units(item))</td>
+                                <td class="num">@Fmt.RialShort(Units(item) == 0 ? 0 : item.Revenue / Units(item))</td>
                                 <td class="num strong">@Fmt.RialShort(item.Revenue)</td>
                                 <td>
                                     <div class="pr-share">
@@ -144,7 +144,7 @@
                         <tr class="total">
                             <td></td>
                             <td>@L["common.total"]</td>
-                            <td class="num">@_all.Sum(p => p.Qty)</td>
+                            <td class="num">@Measures.Num(_all.Sum(Units))</td>
                             <td></td>
                             <td class="num strong">@Fmt.RialShort(grand)</td>
                             <td></td>
@@ -261,6 +261,10 @@
     /// <summary>The whole range, not the page on screen, and ignoring the search box —
     /// an export named "product report" that silently dropped filtered-out dishes would
     /// be a lie that only shows up in a meeting.</summary>
+    /// <summary>How much of a product was sold, decimals kept: one and a half portions are 1.5, not 1
+    /// (Majed 2026-12-21). An API older than that sends only the whole number.</summary>
+    private static decimal Units(ProductSalesDto p) => p.Sold ?? p.Qty;
+
     private Task<List<List<string>>> ExportRows()
     {
         var rows = _all ?? [];
@@ -269,8 +273,8 @@
         {
             (i + 1).ToString(),
             p.Name,
-            p.Qty.ToString(),
-            (p.Qty == 0 ? 0 : p.Revenue / p.Qty).ToString("0.000"),
+            Measures.Num(Units(p)),
+            (Units(p) == 0 ? 0 : p.Revenue / Units(p)).ToString("0.000"),
             p.Revenue.ToString("0.000"),
             (grand == 0 ? 0 : p.Revenue / grand * 100).ToString("0.0"),
         }).ToList());
@@ -283,7 +287,7 @@
         [
             "",
             L["common.total"],
-            rows.Sum(p => p.Qty).ToString(),
+            Measures.Num(rows.Sum(Units)),
             "",
             rows.Sum(p => p.Revenue).ToString("0.000"),
             "100.0",

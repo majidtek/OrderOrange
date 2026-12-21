@@ -53,7 +53,7 @@ else
             {
                 <div class="cn-prod">
                     <span class="nm">@product.ProductName</span>
-                    <span class="sold">×@product.Sold</span>
+                    <span class="sold">×@Measures.Num(product.Units ?? product.Sold)</span>
                     <div class="meter"><span style="width:@((product.Cost * 100 / topCost).ToString("0.#"))%"></span></div>
                     <span class="ct mf-ltr">@Fmt.Rial(product.Cost)</span>
                 </div>
@@ -94,7 +94,7 @@ else
                         {
                             <div class="ln">
                                 <span class="nm">@product.ProductName</span>
-                                <span class="sold">×@product.Sold</span>
+                                <span class="sold">×@Measures.Num(product.Units ?? product.Sold)</span>
                                 <span class="qt mf-ltr">@product.Amount.ToString("0.##") @L[$"mat.unit.{row.Unit}"]</span>
                                 <span class="ct mf-ltr">@Fmt.Rial(product.Cost)</span>
                             </div>

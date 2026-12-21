@@ -724,7 +724,8 @@ public sealed class TillEngine
         Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false,
         PaymentRef: tab.PaymentMethod is null ? HtmlReceipt.OpenBillRef : HtmlReceipt.OpenBillPickedRef,
         HasReview: false,
-        Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
+        // Measure and unit go along, so the open bill prints the real amount (1.5) like the receipt does.
+        Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes, l.Measure, l.Unit)).ToList(),
         History: [],
         TaxPercent: tab.TaxPercent, TaxAmount: tab.TaxAmount,
         TableName: tab.TableName,

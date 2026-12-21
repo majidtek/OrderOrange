@@ -44,6 +44,56 @@ public static class Measures
     /// <summary>The price of that much of it, to the baisa.</summary>
     public static decimal Price(decimal perUnit, decimal measure) => Math.Round(perUnit * measure, 3);
 
+    // ---------- What a line really holds (Majed 2026-12-21: "in report and print it round, it
+    // should not round"). A line of one and a half portions is stored as quantity 1 with measure
+    // 1.5, so anything that showed the bare Quantity said "1". These read the real amount. ----------
+
+    /// <summary>How much a bill line really holds: 2 for two pieces, 1.5 for one and a half, 3 for two lots of 1.5 kg.</summary>
+    public static decimal Amount(int quantity, decimal? measure) => quantity * (measure ?? 1m);
+
+    /// <summary>An amount as people write it: "2", "1.5", "0.75" — up to three decimals, never trailing zeros.</summary>
+    public static string Num(decimal amount) => amount.ToString("0.###", CultureInfo.InvariantCulture);
+
+    /// <summary>The QTY cell of a line: "2", "1.5", and "1.5 kg" for a product you weigh or pour.</summary>
+    public static string Qty(int quantity, decimal? measure, string? unit) =>
+        measure is null ? quantity.ToString(CultureInfo.InvariantCulture)
+        : IsMeasured(unit) ? $"{Num(Amount(quantity, measure))} {Symbol(unit)}"
+        : Num(Amount(quantity, measure));
+
+    /// <summary>The same in front of a name: "2x", "1.5x", "1.5 kg".</summary>
+    public static string Times(int quantity, decimal? measure, string? unit) =>
+        measure is not null && IsMeasured(unit) ? Qty(quantity, measure, unit) : Qty(quantity, measure, unit) + "x";
+
+    /// <summary>What a line adds to a receipt's "Items" count: a weighed line is one thing, 1.5 portions are 1.5.</summary>
+    public static decimal Pieces(int quantity, decimal? measure, string? unit) =>
+        measure is not null && IsMeasured(unit) ? quantity : Amount(quantity, measure);
+
+    /// <summary>
+    /// The price of ONE piece or kilo on a line whose stored price is the price of its whole
+    /// measure. The stored price was rounded to the baisa, so dividing it back can miss by one
+    /// (0.350 × 0.25 = 0.088, and 0.088 ÷ 0.25 = 0.352): the roundest price that gives exactly
+    /// the stored line price is the one the shop set.
+    /// </summary>
+    public static decimal PerUnit(decimal linePrice, decimal? measure)
+    {
+        if (measure is not { } m || m <= 0) return linePrice;
+        var raw = linePrice / m;
+        for (var decimals = 0; decimals <= 3; decimals++)
+        {
+            var candidate = Math.Round(raw, decimals);
+            if (Price(candidate, m) == linePrice) return candidate;
+        }
+        return Math.Round(raw, 3);
+    }
+
+    /// <summary>The product's own name back from a labelled one: "Tomato 1.5 kg" → "Tomato", "Mojito × 1.5" → "Mojito".</summary>
+    public static string Plain(string name, decimal? measure, string? unit)
+    {
+        if (measure is not { } m) return name;
+        var tail = " " + Text(m, unit);
+        return name.Length > tail.Length && name.EndsWith(tail, StringComparison.Ordinal) ? name[..^tail.Length] : name;
+    }
+
     /// <summary>
     /// Reads what a cashier typed — "1.5", "1,5", "١٫٥", ".750" — into a measure.
     /// Null when it is not a number above zero and within <see cref="Max"/>.

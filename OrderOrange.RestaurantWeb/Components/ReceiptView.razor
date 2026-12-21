@@ -83,14 +83,15 @@
                 {
                     <tr>
                         <td>
-                            @line.Name
+                            @Measures.Plain(line.Name, line.Measure, line.Unit)
                             @if (!string.IsNullOrWhiteSpace(line.Notes))
                             {
                                 <div class="inote">* @line.Notes</div>
                             }
                         </td>
-                        <td class="tq">@line.Quantity</td>
-                        <td class="tp">@line.UnitPrice.ToString("0.000")</td>
+                        @* The real amount and the price of one: 1.5 at 2.000, not "1" at 3.000 (Majed 2026-12-21). *@
+                        <td class="tq">@Measures.Qty(line.Quantity, line.Measure, line.Unit)</td>
+                        <td class="tp">@Measures.PerUnit(line.UnitPrice, line.Measure).ToString("0.000")</td>
                         <td class="tp">@((line.UnitPrice * line.Quantity).ToString("0.000"))</td>
                     </tr>
                 }
@@ -102,8 +103,8 @@
         @foreach (var line in Order.Items)
         {
             <div class="item">
-                <span class="q">@(line.Quantity)x</span>
-                <span class="n">@line.Name</span>
+                <span class="q">@Measures.Times(line.Quantity, line.Measure, line.Unit)</span>
+                <span class="n">@Measures.Plain(line.Name, line.Measure, line.Unit)</span>
                 <span class="p">@Fmt.Rial(line.UnitPrice * line.Quantity)</span>
             </div>
             @if (!string.IsNullOrWhiteSpace(line.Notes))
@@ -114,7 +115,7 @@
     }
     @Sep
 
-    <div class="row"><span>@Lb("Items", "العناصر")</span><span>@Order.Items.Sum(i => i.Quantity)</span></div>
+    <div class="row"><span>@Lb("Items", "العناصر")</span><span>@Measures.Num(Order.Items.Sum(i => Measures.Pieces(i.Quantity, i.Measure, i.Unit)))</span></div>
     <div class="row"><span>@Lb("Subtotal", "المجموع")</span><span>@Fmt.Rial(Order.Subtotal)</span></div>
     @* Fee lines only when they charged something — "Delivery 0.000" on a counter
        receipt is noise a customer squints at. *@

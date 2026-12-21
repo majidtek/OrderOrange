@@ -35,7 +35,7 @@ public static class HtmlReceipt
 .rcpt .row{display:flex;justify-content:space-between;gap:8px}
 .rcpt .row.total{font-size:16px;font-weight:800}
 .rcpt .item{display:flex;gap:6px;align-items:baseline}
-.rcpt .item .q{flex:0 0 26px;font-weight:700}
+.rcpt .item .q{flex:0 0 auto;min-width:26px;padding-inline-end:4px;white-space:nowrap;font-weight:700}
 .rcpt .item .n{flex:1;word-break:break-word}
 .rcpt .item .p{flex:0 0 auto;font-variant-numeric:tabular-nums}
 .rcpt .inote{margin-inline-start:32px;font-size:11px;color:#555}
@@ -82,7 +82,7 @@ public static class HtmlReceipt
 .rcpt .ritems th{font-size:.82em;text-align:start;border-top:1px solid #111;border-bottom:1px solid #111;padding:3px 2px}
 .rcpt .ritems td{padding:3px 2px;vertical-align:top;border-bottom:1px dotted #bbb}
 .rcpt .ritems tr:last-child td{border-bottom:none}
-.rcpt .ritems .tq{text-align:center;width:14%}
+.rcpt .ritems .tq{text-align:center;width:14%;white-space:nowrap}
 .rcpt .ritems .tp{text-align:end;width:20%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rcpt .qrimg{display:block;margin:6px auto 2px;image-rendering:pixelated}
 .rcpt .qrimg.qr-small{width:86px}
@@ -177,11 +177,12 @@ public static class HtmlReceipt
             b.Append("</tr></thead><tbody>");
             foreach (var it in order.Items)
             {
-                b.Append("<tr><td>").Append(Enc(Item(it.Name)));
+                b.Append("<tr><td>").Append(Enc(Item(Measures.Plain(it.Name, it.Measure, it.Unit))));
                 if (!string.IsNullOrWhiteSpace(it.Notes)) b.Append($"<div class=\"inote\">* {Enc(it.Notes!)}</div>");
                 b.Append("</td>");
-                b.Append($"<td class=\"tq\">{it.Quantity}</td>");
-                b.Append($"<td class=\"tp\">{it.UnitPrice.ToString("0.000", CultureInfo.InvariantCulture)}</td>");
+                // The real amount and the price of one: 1.5 at 2.000, not "1" at 3.000 (Majed 2026-12-21).
+                b.Append($"<td class=\"tq\">{Measures.Qty(it.Quantity, it.Measure, it.Unit)}</td>");
+                b.Append($"<td class=\"tp\">{Measures.PerUnit(it.UnitPrice, it.Measure).ToString("0.000", CultureInfo.InvariantCulture)}</td>");
                 b.Append($"<td class=\"tp\">{(it.UnitPrice * it.Quantity).ToString("0.000", CultureInfo.InvariantCulture)}</td></tr>");
             }
             b.Append("</tbody></table>");
@@ -190,13 +191,13 @@ public static class HtmlReceipt
         {
             foreach (var it in order.Items)
             {
-                b.Append($"<div class=\"item\"><span class=\"q\">{it.Quantity}x</span><span class=\"n\">{Enc(Item(it.Name))}</span><span class=\"p\">{Rial(it.UnitPrice * it.Quantity)}</span></div>");
+                b.Append($"<div class=\"item\"><span class=\"q\">{Measures.Times(it.Quantity, it.Measure, it.Unit)}</span><span class=\"n\">{Enc(Item(Measures.Plain(it.Name, it.Measure, it.Unit)))}</span><span class=\"p\">{Rial(it.UnitPrice * it.Quantity)}</span></div>");
                 if (!string.IsNullOrWhiteSpace(it.Notes)) b.Append($"<div class=\"inote\">* {Enc(it.Notes!)}</div>");
             }
         }
         b.Append(Sep(d));
 
-        Row(b, Lb("Items", "العناصر"), order.Items.Sum(i => i.Quantity).ToString());
+        Row(b, Lb("Items", "العناصر"), Measures.Num(order.Items.Sum(i => Measures.Pieces(i.Quantity, i.Measure, i.Unit))));
         Row(b, Lb("Subtotal", "المجموع"), Rial(order.Subtotal));
         if (order.DeliveryFee > 0) Row(b, Lb("Delivery", "التوصيل"), Rial(order.DeliveryFee));
         if (order.ServiceFee > 0) Row(b, Lb("Service", "الخدمة"), Rial(order.ServiceFee));
