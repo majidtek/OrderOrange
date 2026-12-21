@@ -308,10 +308,15 @@ public record DailyInvoicesSummaryDto(
     decimal Subtotal = 0,
     decimal Cash = 0,
     decimal Card = 0,
-    decimal Transfer = 0);
+    decimal Transfer = 0,
+    // The real amounts, decimals kept (1.5 portions count 1.5, not 1). Quantity and ClaimQuantity
+    // stay whole numbers for the apps already installed, which read them as integers.
+    decimal? Sold = null,
+    decimal? ClaimSold = null);
 
-/// <summary>One dish in the period: how many were sold and for how much (live invoices only).</summary>
-public record SalesItemDto(string Name, int Quantity, decimal Amount);
+/// <summary>One dish in the period: how many were sold and for how much (live invoices only).
+/// Sold is the real amount with its decimals; Quantity stays a whole number for installed apps.</summary>
+public record SalesItemDto(string Name, int Quantity, decimal Amount, decimal? Sold = null);
 
 /// <summary>Admin: one partner's line in the all-partners report.</summary>
 public record StoreReportRowDto(int StoreId, string Name, string Emoji, int Invoices, int Cancelled, int Quantity,

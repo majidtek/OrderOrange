@@ -270,6 +270,14 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE dbo.Restaurants ADD KitchenLanguage nvarchar(8) NOT NULL CONSTRAINT DF_Restaurants_KitchenLanguage DEFAULT '';
             IF COL_LENGTH('dbo.StoreTabs','PaymentMethod') IS NULL
                 ALTER TABLE dbo.StoreTabs ADD PaymentMethod int NULL;
+            IF COL_LENGTH('dbo.StoreTabs','OpenedBy') IS NULL
+                ALTER TABLE dbo.StoreTabs ADD OpenedBy nvarchar(max) NULL;
+            IF COL_LENGTH('dbo.Orders','RegisteredBy') IS NULL
+                ALTER TABLE dbo.Orders ADD RegisteredBy nvarchar(max) NULL;
+            IF COL_LENGTH('dbo.Orders','SplitMethod') IS NULL
+                ALTER TABLE dbo.Orders ADD SplitMethod int NULL;
+            IF COL_LENGTH('dbo.Orders','SplitAmount') IS NULL
+                ALTER TABLE dbo.Orders ADD SplitAmount decimal(18,3) NULL;
             """);
 
         // Products carry multilingual keywords in a DB column; fill any that are blank

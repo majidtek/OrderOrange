@@ -104,6 +104,23 @@ public static partial class Fmt
 
     public static string PaymentLabel(PaymentMethod payment, LanguageService lang) => lang[$"pay.{payment}"];
 
+    /// <summary>
+    /// How an order was (or will be) paid. A mixed payment names both parts with their amounts:
+    /// "Cash 5 + Card 3.5".
+    /// </summary>
+    public static string PaymentLabel(OrderDto order, LanguageService lang)
+    {
+        if (order.SplitMethod is not { } second || order.SplitAmount is not { } part || part <= 0 || part >= order.Total)
+            return PaymentLabel(order.PaymentMethod, lang);
+        string Short(PaymentMethod m) => m switch
+        {
+            PaymentMethod.CardOnDelivery or PaymentMethod.CardOnline => lang["pos.card"],
+            PaymentMethod.MobileTransfer => lang["pos.transfer"],
+            _ => lang["pos.cash"],
+        };
+        return $"{Short(second)} {Amount(part)} + {Short(order.PaymentMethod)} {Amount(order.Total - part)}";
+    }
+
     public static string RoleLabel(UserRole role, LanguageService lang) => lang[$"role.{role}"];
 
 

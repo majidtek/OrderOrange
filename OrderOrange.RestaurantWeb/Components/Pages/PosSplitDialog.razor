@@ -1,0 +1,108 @@
+@inject LanguageService L
+
+@* Mixed payment (a shop asked for it 2026-12-21): one invoice paid two ways. The cashier
+   types what the guest gives one way (say 5 in cash); the rest of the total goes the other
+   way (card). Asked when the bill is paid, so the amounts are always against the final total.
+   Returns a PosSplitChoice. *@
+<MudDialog Class="pld" ContentClass="pld-body" TitleClass="pld-title" ActionsClass="pld-actions">
+    <TitleContent>
+        <div class="pld-head">
+            <span class="pld-name">@L["pos.mixed"]</span>
+            <span class="pld-unitprice mf-ltr">@Fmt.Rial(Total)</span>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        <div class="pos-pay-mode">
+            @foreach (var m in Methods)
+            {
+                var method = m;
+                <button type="button" class="@(_first == method ? "on" : "")" @onclick="@(() => PickFirst(method))">@Label(method)</button>
+            }
+        </div>
+        <label class="pld-card pld-price @(Valid || _amount.Length == 0 ? "" : "bad")">
+            <span class="pld-label">@Label(_first)</span>
+            <span class="pld-price-row" dir="ltr">
+                <input class="pld-price-in pos-split-in" inputmode="decimal" autocomplete="off" maxlength="12" value="@_amount"
+                       @oninput="@(e => _amount = e.Value?.ToString() ?? "")" @onkeydown="OnKey" />
+                <span class="pld-cur">@Fmt.Symbol</span>
+            </span>
+        </label>
+
+        <div class="pld-label mt-3 mb-1">@L["pos.mixedRest"]</div>
+        <div class="pos-pay-mode">
+            @foreach (var m in Methods.Where(x => x != _first))
+            {
+                var method = m;
+                <button type="button" class="@(_second == method ? "on" : "")" @onclick="@(() => _second = method)">@Label(method)</button>
+            }
+        </div>
+        <div class="pld-total">
+            <span>@Label(_second)</span>
+            <b class="mf-ltr pld-total-val" @key="@(Rest?.ToString() ?? "none")">
+                @if (Rest is { } rest)
+                {
+                    @Fmt.Rial(rest)
+                }
+                else
+                {
+                    <text>—</text>
+                }
+            </b>
+        </div>
+        @if (!Valid && _amount.Length > 0)
+        {
+            <div class="pld-hint" style="color: var(--mud-palette-error);">@L["pos.mixedBad"]</div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <button type="button" class="pld-btn ghost" @onclick="@(() => Dialog.Cancel())">@L["common.cancel"]</button>
+        <button type="button" class="pld-btn go" disabled="@(!Valid)" @onclick="Confirm">@L["tab.closePay"]</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// The invoice is paid Amount by Method (the typed part) and the rest of its total by Rest.
+    /// </summary>
+    public sealed record PosSplitChoice(PaymentMethod Method, decimal Amount, PaymentMethod Rest);
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    /// <summary>The bill's total as it will be settled.</summary>
+    [Parameter] public decimal Total { get; set; }
+
+    private static readonly PaymentMethod[] Methods =
+        [PaymentMethod.CashOnDelivery, PaymentMethod.CardOnDelivery, PaymentMethod.MobileTransfer];
+
+    private PaymentMethod _first = PaymentMethod.CashOnDelivery;
+    private PaymentMethod _second = PaymentMethod.CardOnDelivery;
+    private string _amount = "";
+
+    private decimal? Amount => Measures.ParsePrice(_amount);
+    /// <summary>The typed part must leave something for the second payment type.</summary>
+    private bool Valid => Amount is { } a && a > 0 && a < Total;
+    private decimal? Rest => Valid ? Total - Amount!.Value : null;
+
+    private string Label(PaymentMethod m) => m switch
+    {
+        PaymentMethod.CardOnDelivery => "💳 " + L["pos.card"],
+        PaymentMethod.MobileTransfer => "📲 " + L["pos.transfer"],
+        _ => "💵 " + L["pos.cash"],
+    };
+
+    private void PickFirst(PaymentMethod method)
+    {
+        _first = method;
+        if (_second == method) _second = Methods.First(m => m != method);
+    }
+
+    private void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") Confirm();
+    }
+
+    private void Confirm()
+    {
+        if (!Valid) return;
+        Dialog.Close(DialogResult.Ok(new PosSplitChoice(_first, Amount!.Value, _second)));
+    }
+}

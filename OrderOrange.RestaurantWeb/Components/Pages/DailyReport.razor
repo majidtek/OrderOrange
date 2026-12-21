@@ -69,12 +69,12 @@
         <MudPaper Elevation="0" Outlined="true" Class="pa-4 rounded-xl mb-4">
             <div class="dr-h">@L["drep.summary"]</div>
             <div class="dr-sum">
-                <div><span>@L["drep.claimQty"]</span><b class="mf-ltr">@s.ClaimQuantity</b></div>
+                <div><span>@L["drep.claimQty"]</span><b class="mf-ltr">@Measures.Num(s.ClaimSold ?? s.ClaimQuantity)</b></div>
                 <div><span>@L["drep.claimAmount"]</span><b class="mf-ltr">@Fmt.Rial(s.CancelledTotal)</b></div>
                 <div><span>@L["drep.taxCollected"]</span><b class="mf-ltr">@Fmt.Rial(s.Tax)</b></div>
                 <div><span>@L["drep.discounts"]</span><b class="mf-ltr">@Fmt.Rial(s.Discounts)</b></div>
                 <div class="strong"><span>@L["inv.total"]</span><b class="mf-ltr">@Fmt.Rial(s.Total)</b></div>
-                <div><span>@L["drep.totalQty"]</span><b class="mf-ltr">@s.Quantity</b></div>
+                <div><span>@L["drep.totalQty"]</span><b class="mf-ltr">@Measures.Num(s.Sold ?? s.Quantity)</b></div>
                 <div><span>@L["drep.credit"]</span><b class="mf-ltr">@Fmt.Rial(s.Credit)</b></div>
                 <div><span>@L["drep.deliveryFee"]</span><b class="mf-ltr">@Fmt.Rial(s.DeliveryFees)</b></div>
                 <div><span>@L["drep.invoices"]</span><b class="mf-ltr">@s.Live</b></div>
@@ -98,9 +98,9 @@
                     <div class="hd"><span>@L["drep.item"]</span><span>@L["drep.qty"]</span><span>@L["drep.amount"]</span></div>
                     @foreach (var it in _report.Items.Skip(_itemsPage * ItemsPerPage).Take(ItemsPerPage))
                     {
-                        <div class="rw"><span class="nm">@it.Name</span><span class="mf-ltr">@it.Quantity</span><b class="mf-ltr">@Fmt.Rial(it.Amount)</b></div>
+                        <div class="rw"><span class="nm">@it.Name</span><span class="mf-ltr">@Measures.Num(Units(it))</span><b class="mf-ltr">@Fmt.Rial(it.Amount)</b></div>
                     }
-                    <div class="ft"><span>@L["inv.total"]</span><span class="mf-ltr">@_report.Items.Sum(i => i.Quantity)</span><b class="mf-ltr">@Fmt.Rial(_report.Items.Sum(i => i.Amount))</b></div>
+                    <div class="ft"><span>@L["inv.total"]</span><span class="mf-ltr">@Measures.Num(_report.Items.Sum(Units))</span><b class="mf-ltr">@Fmt.Rial(_report.Items.Sum(i => i.Amount))</b></div>
                 </div>
                 @if (_report.Items.Count > ItemsPerPage)
                 {
@@ -158,7 +158,7 @@
                                 @foreach (var line in _detail.Lines)
                                 {
                                     <div class="ln">
-                                        <span class="q">@line.Quantity ×</span>
+                                        <span class="q">@Measures.Qty(line.Quantity, line.Measure, line.Unit) ×</span>
                                         <span class="nm">@line.Name@(line.Notes is { Length: > 0 } ? $" — {line.Notes}" : "")</span>
                                         <span class="pr">@Fmt.Rial(line.UnitPrice * line.Quantity)</span>
                                     </div>
@@ -286,18 +286,22 @@
         new(L["drep.amount"], Numeric: true),
     ];
 
+    /// <summary>How much of a dish was sold, decimals kept: one and a half portions are 1.5, not 1
+    /// (Majed 2026-12-21). An API older than that sends only the whole number.</summary>
+    private static decimal Units(SalesItemDto i) => i.Sold ?? i.Quantity;
+
     private Task<List<List<string>>> ExportRows()
     {
-        var rows = (_report?.Items ?? []).Select(i => new List<string> { i.Name, i.Quantity.ToString(), i.Amount.ToString("0.000") }).ToList();
+        var rows = (_report?.Items ?? []).Select(i => new List<string> { i.Name, Measures.Num(Units(i)), i.Amount.ToString("0.000") }).ToList();
         if (_report is { } r)
         {
             var s = r.Summary;
             rows.Add(["", "", ""]);
-            rows.Add([L["drep.claimQty"], s.ClaimQuantity.ToString(), ""]);
+            rows.Add([L["drep.claimQty"], Measures.Num(s.ClaimSold ?? s.ClaimQuantity), ""]);
             rows.Add([L["drep.claimAmount"], "", s.CancelledTotal.ToString("0.000")]);
             rows.Add([L["drep.taxCollected"], "", s.Tax.ToString("0.000")]);
             rows.Add([L["drep.discounts"], "", s.Discounts.ToString("0.000")]);
-            rows.Add([L["drep.totalQty"], s.Quantity.ToString(), ""]);
+            rows.Add([L["drep.totalQty"], Measures.Num(s.Sold ?? s.Quantity), ""]);
             rows.Add([L["drep.credit"], "", s.Credit.ToString("0.000")]);
             rows.Add([L["drep.deliveryFee"], "", s.DeliveryFees.ToString("0.000")]);
             rows.Add([L["inv.total"], "", s.Total.ToString("0.000")]);

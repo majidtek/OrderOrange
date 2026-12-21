@@ -55,7 +55,12 @@ public static class Mapping
         CourierPhone: o.CourierPhone,
         CourierLat: o.CourierLat,
         CourierLng: o.CourierLng,
-        CourierAt: o.CourierAt);
+        CourierAt: o.CourierAt,
+        // Invoices from before the field existed: a paid till sale carries its cashier on its first event.
+        RegisteredBy: o.RegisteredBy ?? (o.PaymentRef is { } pr && (pr.StartsWith("COUNTER-") || pr.StartsWith("TAB-"))
+            ? o.Events.OrderBy(e => e.At).Select(e => e.By).FirstOrDefault() : null),
+        SplitMethod: o.SplitAmount is > 0 ? o.SplitMethod : null,
+        SplitAmount: o.SplitAmount is > 0 && o.SplitMethod is not null ? o.SplitAmount : null);
 
     public static MenuItemDto ToDto(this MenuItem i) =>
         new(i.Id, i.CategoryId, i.Name, i.Description, i.Price, i.IsAvailable, i.ImageEmoji, i.IsPopular, i.PhotoData, i.DiscountPercent,

@@ -475,6 +475,21 @@ public class Order
     public bool IsPaid { get; set; }
     public string? PaymentRef { get; set; }
 
+    /// <summary>
+    /// The staff member who registered this invoice at the till (counter sale, or the one who
+    /// settled a table). Null for orders the customer placed. Printed on the receipt
+    /// (Majed 2026-12-20: "in print write who register the invoice").
+    /// </summary>
+    public string? RegisteredBy { get; set; }
+
+    /// <summary>
+    /// Mixed payment (a shop asked for it 2026-12-21): <see cref="SplitAmount"/> of the total was
+    /// paid with <see cref="SplitMethod"/>, the rest with <see cref="PaymentMethod"/>. Both null
+    /// for an invoice paid one way.
+    /// </summary>
+    public PaymentMethod? SplitMethod { get; set; }
+    public decimal? SplitAmount { get; set; }
+
     /// <summary>Raw materials already deducted for this order — deduction happens once, ever.</summary>
     public bool StockApplied { get; set; }
 
@@ -1148,6 +1163,9 @@ public class StoreTab
     /// payment type (Majed 2026-12-20).
     /// </summary>
     public PaymentMethod? PaymentMethod { get; set; }
+
+    /// <summary>The staff member who opened this bill; printed on the running bill. Null for guests (QR).</summary>
+    public string? OpenedBy { get; set; }
 
     public List<StoreTabLine> Lines { get; set; } = [];
 }

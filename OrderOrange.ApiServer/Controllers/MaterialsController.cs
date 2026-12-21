@@ -638,7 +638,9 @@ public class MaterialsController(AppDbContext db) : ApiControllerBase
                         && o.Status == OrderStatus.Delivered && o.PlacedAt >= from)
             .SelectMany(o => o.Items)
             .GroupBy(i => new { i.MenuItemId, i.Name })
-            .Select(g => new { g.Key.MenuItemId, g.Key.Name, Qty = g.Sum(i => i.Quantity) })
+            .Select(g => new { g.Key.MenuItemId, g.Key.Name, Qty = g.Sum(i => i.Quantity),
+                // The real amount: one and a half portions burn one and a half recipes.
+                Sold = g.Sum(i => i.Quantity * (i.Measure ?? 1m)) })
             .ToListAsync();
 
         var ordersCounted = await db.Orders.CountAsync(o =>
@@ -646,7 +648,7 @@ public class MaterialsController(AppDbContext db) : ApiControllerBase
 
         // material id → (used, cost, per-product detail)
         var usage = new Dictionary<int, (decimal Used, decimal Cost, List<ConsumptionProductDto> Products)>();
-        var perProduct = new Dictionary<string, (int Sold, decimal Cost)>();
+        var perProduct = new Dictionary<string, (int Sold, decimal Units, decimal Cost)>();
 
         foreach (var sale in sold)
         {
@@ -656,7 +658,7 @@ public class MaterialsController(AppDbContext db) : ApiControllerBase
             foreach (var line in lines)
             {
                 if (!materials.TryGetValue(line.MaterialId, out var material)) continue;
-                var used = line.Amount * sale.Qty;
+                var used = line.Amount * sale.Sold;
                 var cost = used * material.UnitCost;
                 productCost += cost;
 
@@ -664,14 +666,14 @@ public class MaterialsController(AppDbContext db) : ApiControllerBase
                     entry = (0, 0, []);
                 entry.Used += used;
                 entry.Cost += cost;
-                entry.Products.Add(new ConsumptionProductDto(sale.Name, sale.Qty, used, cost));
+                entry.Products.Add(new ConsumptionProductDto(sale.Name, sale.Qty, used, cost, sale.Sold));
                 usage[material.Id] = entry;
             }
 
             if (productCost > 0)
             {
                 perProduct.TryGetValue(sale.Name, out var p);
-                perProduct[sale.Name] = (p.Sold + sale.Qty, p.Cost + productCost);
+                perProduct[sale.Name] = (p.Sold + sale.Qty, p.Units + sale.Sold, p.Cost + productCost);
             }
         }
 
@@ -687,7 +689,7 @@ public class MaterialsController(AppDbContext db) : ApiControllerBase
             .ToList();
 
         var top = perProduct
-            .Select(kv => new ConsumptionProductDto(kv.Key, kv.Value.Sold, 0, kv.Value.Cost))
+            .Select(kv => new ConsumptionProductDto(kv.Key, kv.Value.Sold, 0, kv.Value.Cost, kv.Value.Units))
             .OrderByDescending(p => p.Cost)
             .Take(8)
             .ToList();

@@ -134,12 +134,17 @@ public class InvoicesController(AppDbContext db) : ApiControllerBase
         // table, payment method — and recomputes only the money from its new lines.
         var subtotal = req.Lines.Sum(l => l.UnitPrice * l.Quantity);
         var tax = Math.Round(subtotal * o.TaxPercent / 100m, 3);
+        // A mixed payment stays on the corrected copy only while its second part still fits the new total.
+        var keepSplit = req.MarkPaid && o.SplitMethod is not null && o.SplitAmount is { } part
+            && part > 0 && part < subtotal + o.DeliveryFee + o.ServiceFee + tax;
         var replacement = new Order
         {
             CustomerId = o.CustomerId,
             RestaurantId = o.RestaurantId,
             Status = o.Status,
             PaymentMethod = o.PaymentMethod,
+            SplitMethod = keepSplit ? o.SplitMethod : null,
+            SplitAmount = keepSplit ? o.SplitAmount : null,
             OrderType = o.OrderType,
             DeliveryAddress = o.DeliveryAddress,
             Subtotal = subtotal,

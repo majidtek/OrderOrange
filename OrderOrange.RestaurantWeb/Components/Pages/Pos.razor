@@ -261,17 +261,19 @@ else if (_menu is not null)
                open user not know payment type - by default set it none"): nothing is picked there
                and Save & close asks for it. A walk-up sale stays cash unless told otherwise. *@
             <div class="pos-pay-mode @(_needPayment ? "need" : "")">
-                <button type="button" class="@(Payment == PaymentMethod.CashOnDelivery ? "on" : "")"
+                <button type="button" class="@(!Mixed && Payment == PaymentMethod.CashOnDelivery ? "on" : "")"
                         @onclick="@(() => ChoosePayment(PaymentMethod.CashOnDelivery))">💵 @L["pos.cash"]</button>
-                <button type="button" class="@(Payment == PaymentMethod.CardOnDelivery ? "on" : "")"
+                <button type="button" class="@(!Mixed && Payment == PaymentMethod.CardOnDelivery ? "on" : "")"
                         @onclick="@(() => ChoosePayment(PaymentMethod.CardOnDelivery))">💳 @L["pos.card"]</button>
-                <button type="button" class="@(Payment == PaymentMethod.MobileTransfer ? "on" : "")"
+                <button type="button" class="@(!Mixed && Payment == PaymentMethod.MobileTransfer ? "on" : "")"
                         @onclick="@(() => ChoosePayment(PaymentMethod.MobileTransfer))">📲 @L["pos.transfer"]</button>
+                @* Mixed: part one way, the rest another. The amounts are asked when the bill is paid. *@
+                <button type="button" class="pos-pay-mixed @(Mixed ? "on" : "")" @onclick="ChooseMixed">🔀 @L["pos.mixed"]</button>
             </div>
 
             @* Card payment: hand the amount to the till app so the cashier reads it off
                a big screen at the card terminal instead of retyping it from here. *@
-            @if (Payment == PaymentMethod.CardOnDelivery && PreviewTotal > 0)
+            @if (!Mixed && Payment == PaymentMethod.CardOnDelivery && PreviewTotal > 0)
             {
                 <button type="button" class="pos-till @(_tillSent ? "sent" : "")" disabled="@_tillSent" @onclick="SendToTill">
                     <MudIcon Icon="@(_tillSent ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.PointOfSale)" />
@@ -542,8 +544,36 @@ else if (_menu is not null)
     /// <summary>True when the cashier picked the type for a walk-up sale (not just the cash default).</summary>
     private PaymentMethod? CounterPick => !TabMode && _paymentTab == 0 ? _payment : null;
 
+    /// <summary>Mixed payment was picked, and the bill it was picked on (0 = a walk-up sale or a table not opened yet).</summary>
+    private bool _mixed;
+    private int _mixedTab;
+    private bool Mixed => _mixed && _mixedTab == (_tab?.Id ?? 0);
+
+    /// <summary>
+    /// The bill will be paid two ways. Only the choice is kept here: the amounts are asked when
+    /// the bill is paid, against its final total.
+    /// </summary>
+    private void ChooseMixed()
+    {
+        _mixed = true;
+        _mixedTab = _tab?.Id ?? 0;
+        _needPayment = false;
+        if (_error == L["pos.choosePayment"].ToString()) _error = null;
+    }
+
+    /// <summary>Asks how a mixed payment is divided. Null when the cashier backed out.</summary>
+    private async Task<PosSplitDialog.PosSplitChoice?> AskSplit(decimal total)
+    {
+        var parameters = new DialogParameters<PosSplitDialog> { { d => d.Total, total } };
+        var dialog = await Dialogs.ShowAsync<PosSplitDialog>("", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        var result = await dialog.Result;
+        return result is { Canceled: false, Data: PosSplitDialog.PosSplitChoice choice } ? choice : null;
+    }
+
     private async Task ChoosePayment(PaymentMethod method)
     {
+        _mixed = false;
         _payment = method;
         _paymentTab = _tab?.Id ?? 0;
         _needPayment = false;
@@ -1074,6 +1104,7 @@ else if (_menu is not null)
         _tab = null;
         // Each bill starts with its own payment choice.
         _payment = null; _paymentTab = 0; _needPayment = false;
+        _mixed = false; _mixedTab = 0;
 
         // The outline first (every group and item, no photos — a few KB). With photos on,
         // the pictures then follow one tile at a time after the shelf is painted (StartPhotoRun);
@@ -1344,6 +1375,7 @@ else if (_menu is not null)
             if (tab.PaymentMethod != picked && (await Api.SetTabPaymentAsync(tab.Id, picked)).tab is { } saved) tab = saved;
             _paymentTab = tab.Id;
         }
+        if (_mixed && _mixedTab == 0) _mixedTab = tab.Id;
         _tab = tab;
         return true;
     }
@@ -1504,18 +1536,27 @@ else if (_menu is not null)
         if (_busy) return;
         if (_tab is { Id: 0 } && _pending.Count == 0) return;   // an empty table has nothing to settle
         // No payment type was picked for this table yet: ask for it, keep the bill as it is.
-        if (Payment is not { } payment)
+        if (!Mixed && Payment is null)
         {
             _needPayment = true;
             _error = L["pos.choosePayment"];
             return;
         }
+        // Mixed payment: how the total is divided is asked now, before anything is saved.
+        PosSplitDialog.PosSplitChoice? split = null;
+        if (Mixed)
+        {
+            split = await AskSplit(PreviewTotal);
+            if (split is null || _busy) return;
+        }
+        var payment = split?.Rest ?? Payment ?? PaymentMethod.CashOnDelivery;
         if (!await SendRound()) return;
         _busy = true;
         _error = null;
         try
         {
-            var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(payment, MarkPaid: true));
+            var (order, error) = await Api.CloseTabAsync(_tab!.Id, new CloseTabRequest(payment, MarkPaid: true,
+                SplitMethod: split?.Method, SplitAmount: split?.Amount));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
             _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
@@ -1530,19 +1571,28 @@ else if (_menu is not null)
     private async Task PayCounter()
     {
         if (_busy || _pending.Count == 0) return;
+        // Mixed payment: how the total is divided is asked now, before the sale is made.
+        PosSplitDialog.PosSplitChoice? split = null;
+        if (Mixed)
+        {
+            split = await AskSplit(PreviewTotal);
+            if (split is null || _busy || _pending.Count == 0) return;
+        }
         _busy = true;
         _error = null;
         try
         {
             var items = PendingItems();
             var (order, error) = await Api.PlaceCounterOrderAsync(new PlaceCounterOrderRequest(
-                _customer?.Id ?? 0, Payment ?? PaymentMethod.CashOnDelivery, items, MarkPaid: true, CounterSale: true));
+                _customer?.Id ?? 0, split?.Rest ?? Payment ?? PaymentMethod.CashOnDelivery, items, MarkPaid: true, CounterSale: true,
+                SplitMethod: split?.Method, SplitAmount: split?.Amount));
             if (order is null) { _error = error ?? L["common.saveFail"]; return; }
             _notes.Clear(); _weights.Clear(); _prices.Clear();
             Snackbar.Add(string.Format(L["tab.closed"], order.Number), Severity.Success);
             if (_directPrint) await PrintDirect(order);
             _pending.Clear();
             _notes.Clear(); _weights.Clear(); _prices.Clear();
+            _mixed = false;   // the next sale starts as cash again
             _customer = null; // the till stays open — next customer, fresh bill
         }
         finally { _busy = false; }

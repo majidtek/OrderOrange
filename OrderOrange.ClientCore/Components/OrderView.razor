@@ -70,7 +70,7 @@
         <MudPaper Elevation="0" Outlined="true" Class="pa-3 rounded-lg" Style="height: 100%;">
             <MudText Typo="Typo.overline" Color="Color.Secondary">@Lang["track.paymentDriver"]</MudText>
             <MudText Typo="Typo.body2">
-                @Lang[$"pay.{Order.PaymentMethod}"]
+                @Fmt.PaymentLabel(Order, Lang)
                 @if (Order.IsPaid) { <span style="color: #12A150;"> ✓</span> }
             </MudText>
             @if (Order.PaymentRef is not null)

@@ -724,10 +724,12 @@ public sealed class TillEngine
         Notes: null, CancelReason: null, EstimatedMinutes: 0, IsPaid: false,
         PaymentRef: tab.PaymentMethod is null ? HtmlReceipt.OpenBillRef : HtmlReceipt.OpenBillPickedRef,
         HasReview: false,
-        Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes)).ToList(),
+        // Measure and unit go along, so the open bill prints the real amount (1.5) like the receipt does.
+        Items: tab.Lines.Select(l => new OrderItemDto(l.Id, l.Name, l.UnitPrice, l.Quantity, l.Notes, l.Measure, l.Unit)).ToList(),
         History: [],
         TaxPercent: tab.TaxPercent, TaxAmount: tab.TaxAmount,
-        TableName: tab.TableName);
+        TableName: tab.TableName,
+        RegisteredBy: tab.OpenedBy);
 
     private void TallyKitchen(string? table, string name, int qty)
     {
@@ -806,6 +808,15 @@ public sealed class TillEngine
         if (Menu.Count == 0 && Api.SignedIn) Menu = await Api.MenuAsync();
         return Menu;
     }
+
+    /// <summary>
+    /// A receipt in the shop's own language also names the products in it, where the shop typed
+    /// such a name; a product without one prints as it was sold. Null = English receipt, names as sold.
+    /// </summary>
+    private Func<string, string>? ReceiptNames(string? style) =>
+        style is null or "en" or "bilingual" ? null
+        : name => _menuByName.TryGetValue(name, out var m) && m.Names is not null
+                  && m.Names.TryGetValue(style, out var own) && own.Length > 0 ? own : name;
 
     /// <summary>Product name → its name in the store's kitchen language (empty = as ordered).</summary>
     private Dictionary<string, string> KitchenNames(IEnumerable<OrderItemDto> items)
@@ -918,7 +929,7 @@ public sealed class TillEngine
     private async Task<PrintService.PrintOutcome> PrintReceiptAsync(OrderDto order, PrinterConfig printer, bool reprint = false)
     {
         var design = _design with { PaperWidth = printer.Paper };
-        var html = HtmlReceipt.Build(order, _store, design, reprint);
+        var html = HtmlReceipt.Build(order, _store, design, reprint, ReceiptNames(design.LabelStyle));
         var cssWidth = HtmlReceipt.CssWidth(printer.Paper);
         var outcome = await PrintService.TryPrintHtmlAsync(printer, html, cssWidth);
         var err = outcome.Error;

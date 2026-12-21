@@ -168,6 +168,15 @@ else
                     <button type="button" class="@(_labelStyle == "en" ? "on" : "")" @onclick="@(() => _labelStyle = "en")">@L["des.english"]</button>
                     <button type="button" class="@(_labelStyle == "bilingual" ? "on" : "")" @onclick="@(() => _labelStyle = "bilingual")">@L["des.bilingual"]</button>
                 </div>
+                @* The receipt in the shop's own language: its labels, and the product names where the shop typed them. *@
+                <MudSelect T="string" Value="@OwnLabelLanguage" ValueChanged="@(v => _labelStyle = string.IsNullOrEmpty(v) ? "en" : v)"
+                           Label="@L["des.ownLanguage"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" Style="max-width: 320px;">
+                    <MudSelectItem T="string" Value="@("")">—</MudSelectItem>
+                    @foreach (var (lc, name) in ReceiptText.Languages)
+                    {
+                        <MudSelectItem T="string" Value="@lc">@name</MudSelectItem>
+                    }
+                </MudSelect>
                 <MudText Typo="Typo.subtitle2" Style="font-weight: 700;" Class="mt-3 mb-1">@L["des.storeNameStyle"]</MudText>
                 <div class="pv-seg" style="max-width: 320px;">
                     <button type="button" class="@(_headerStyle == "normal" ? "on" : "")" @onclick="@(() => _headerStyle = "normal")">@L["des.normal"]</button>
@@ -290,6 +299,8 @@ else
     private string _totalStyle = "plain";
     private string _spacing = "normal";
     private string _labelStyle = "en";
+    /// <summary>The picked receipt language, or "" while the labels are English or English + Arabic.</summary>
+    private string OwnLabelLanguage => _labelStyle is "en" or "bilingual" ? "" : _labelStyle;
     private bool _showQr;
     private bool _showAddress = true;
     private string _headerStyle = "normal";

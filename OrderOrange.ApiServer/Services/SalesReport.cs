@@ -35,9 +35,12 @@ public static class SalesReport
             {
                 o.Id, o.Number, o.PlacedAt, o.Total, o.Status, o.TableName, o.IsPaid,
                 o.ReplacesOrderId, o.Subtotal, o.TaxAmount, o.Discount, o.DeliveryFee, o.PaymentMethod,
+                o.SplitMethod, o.SplitAmount,
                 CustomerName = o.Customer.FullName,
                 ItemCount = o.Items.Count,
                 Quantity = o.Items.Sum(i => (int?)i.Quantity) ?? 0,
+                // The real amount: a line of one and a half portions is quantity 1 with measure 1.5.
+                Sold = o.Items.Sum(i => (decimal?)(i.Quantity * (i.Measure ?? 1m))) ?? 0m,
             })
             .ToListAsync();
 
@@ -53,9 +56,15 @@ public static class SalesReport
         var items = await db.OrderItems
             .Where(i => liveIds.Contains(i.OrderId))
             .GroupBy(i => i.Name)
-            .Select(g => new SalesItemDto(g.Key, g.Sum(i => i.Quantity), g.Sum(i => i.UnitPrice * i.Quantity)))
+            .Select(g => new SalesItemDto(g.Key, g.Sum(i => i.Quantity), g.Sum(i => i.UnitPrice * i.Quantity),
+                g.Sum(i => i.Quantity * (i.Measure ?? 1m))))
             .ToListAsync();
-        items = items.OrderByDescending(i => i.Quantity).ThenByDescending(i => i.Amount).ToList();
+        items = items.OrderByDescending(i => i.Sold ?? i.Quantity).ThenByDescending(i => i.Amount).ToList();
+
+        // What each paid invoice put into every drawer: a mixed payment counts in two of them.
+        var paidParts = live.Where(r => r.IsPaid)
+            .SelectMany(r => SplitPayment.Parts(r.PaymentMethod, r.Total, r.SplitMethod, r.SplitAmount)).ToList();
+        decimal Paid(params PaymentMethod[] methods) => paidParts.Where(p => methods.Contains(p.Method)).Sum(p => p.Amount);
 
         var summary = new DailyInvoicesSummaryDto(
             rows.Count, live.Count, dead.Count,
@@ -67,9 +76,11 @@ public static class SalesReport
             DeliveryFees: live.Sum(r => r.DeliveryFee),
             Credit: live.Where(r => !r.IsPaid).Sum(r => r.Total),
             Subtotal: live.Sum(r => r.Subtotal),
-            Cash: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.CashOnDelivery).Sum(r => r.Total),
-            Card: live.Where(r => r.IsPaid && r.PaymentMethod is PaymentMethod.CardOnDelivery or PaymentMethod.CardOnline).Sum(r => r.Total),
-            Transfer: live.Where(r => r.IsPaid && r.PaymentMethod == PaymentMethod.MobileTransfer).Sum(r => r.Total));
+            Cash: Paid(PaymentMethod.CashOnDelivery),
+            Card: Paid(PaymentMethod.CardOnDelivery, PaymentMethod.CardOnline),
+            Transfer: Paid(PaymentMethod.MobileTransfer),
+            Sold: live.Sum(r => r.Sold),
+            ClaimSold: dead.Sum(r => r.Sold));
 
         return new DailyInvoicesDto(summary, rows.Select(r => new InvoiceRowDto(
             r.Id, r.Number, r.PlacedAt, r.Total, r.Status.ToString(), r.TableName,
