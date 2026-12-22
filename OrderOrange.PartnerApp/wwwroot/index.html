@@ -223,6 +223,67 @@
                 if (nativePrint) nativePrint();
             };
 
+            // A report's Print button (every report page has one). Android's WebView has no
+            // print dialog, so the button did nothing there (Majed 2026-12-22: "Daily report
+            // printing not working"). With a cashier printer set up, the report sheet is drawn
+            // as a picture at the roll's width and printed on it, the way a receipt is.
+            var isAndroid = /Android/i.test(navigator.userAgent);
+            async function cashierDots() {
+                try { return (await DotNet.invokeMethodAsync('OrderOrange.PartnerApp', 'CashierDots')) || 0; } catch (e) { return 0; }
+            }
+
+            // Which paper the sheet is laid out for. A4 needs a print dialog; on Android it
+            // becomes the cashier printer's own roll (384 dots = 58 mm paper, 576 = 80 mm).
+            window.ooReportPaper = async function (paper) {
+                if (paper === '80' || paper === '58' || !isAndroid) return paper;
+                var dots = await cashierDots();
+                return dots ? (dots < 500 ? '58' : '80') : paper;
+            };
+
+            // true = the app printed the sheet (or told the cashier why not); false = the print dialog.
+            window.ooPrintReport = async function (paper) {
+                var roll = paper === '80' || paper === '58';
+                var sheet = document.querySelector('.rx-sheet');
+                var dots = (roll && sheet && typeof html2canvas !== 'undefined' && window.DotNet) ? await cashierDots() : 0;
+                if (!dots) {
+                    if (!isAndroid) return false;
+                    alert('Reports print on the cashier printer. Set it up in the app first (Printers).');
+                    return true;
+                }
+                // The printer's own width decides the layout: 8 dots to the millimetre.
+                var mm = dots / 8, cssWidth = mm * 96 / 25.4;
+                function draw(scale, y, height) {
+                    var o = {
+                        backgroundColor: '#ffffff', scale: scale, logging: false,
+                        onclone: function (doc) {
+                            var s = doc.querySelector('.rx-sheet');
+                            doc.body.appendChild(s);
+                            s.style.cssText = 'position:absolute;inset-inline-start:auto;left:0;top:0;margin:0;background:#fff;color:#000;'
+                                + 'font-weight:600;padding:2mm 0 8mm;width:' + mm + 'mm;font-size:' + (mm < 60 ? '8pt' : '9pt');
+                        }
+                    };
+                    if (height) { o.y = y; o.height = height; }
+                    return html2canvas(sheet, o);
+                }
+                async function send(canvas) {
+                    var reply = await DotNet.invokeMethodAsync('OrderOrange.PartnerApp', 'PrintSlip', canvas.toDataURL('image/png'));
+                    if (reply.noPrinter) { alert('Reports print on the cashier printer. Set it up in the app first (Printers).'); return false; }
+                    if (!reply.ok) { alert(reply.error || 'Printing failed'); return false; }
+                    return true;
+                }
+                // Twice the printer's dots where the picture stays a sane size, else its plain dots.
+                var first = await draw(dots / cssWidth);
+                var limit = 12000;
+                if (first.height <= limit / 2) { await send(await draw((dots * 2) / cssWidth)); return true; }
+                if (first.height <= limit) { await send(first); return true; }
+                // A very long report: one picture per stretch of paper, so no web engine runs out of canvas.
+                var cssHeight = first.height / (dots / cssWidth), step = limit / (dots / cssWidth);
+                for (var top = 0; top < cssHeight; top += step) {
+                    if (!await send(await draw(dots / cssWidth, top, Math.min(step, cssHeight - top)))) break;
+                }
+                return true;
+            };
+
             // Windows: the printer engine draws kitchen tickets and receipts here, inside the
             // app's own WebView2: the ticket HTML goes into an invisible frame and comes back as
             // a PNG at the printer's width. (Android draws them off-screen natively instead.)

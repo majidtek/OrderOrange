@@ -78,7 +78,28 @@ window.mfExport = {
     // page size a stylesheet could name (the printer's driver knows its paper), so for those
     // the A4 page rule is switched off for this one print: the page is whatever the chosen
     // printer feeds, with no margins, and the sheet lays itself out 72 mm / 48 mm wide.
-    print(paper) {
+    //
+    // Inside the Partner app the sheet goes to the shop's own cashier printer when the app
+    // can do that (window.ooPrintReport, in the app's index.html): Android's WebView has no
+    // print dialog at all, so this button did nothing there (Majed 2026-12-22: "Daily report
+    // printing not working"). When the app declines, the dialog below is used as before.
+    async print(paper) {
+        if (window.ooPrintReport) {
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            try { if (await window.ooPrintReport(paper)) return true; }
+            catch (e) { console.error('mfExport.print (app)', e); alert(String(e && e.message || e)); return true; }
+        }
+        return window.mfExport.printDialog(paper);
+    },
+
+    // The paper a report is laid out for. A browser prints what was picked; the Partner app
+    // on Android cannot print A4, so there it answers with its cashier printer's roll.
+    async paperFor(paper) {
+        try { if (window.ooReportPaper) return (await window.ooReportPaper(paper)) || paper; } catch (e) { }
+        return paper;
+    },
+
+    printDialog(paper) {
         const old = document.getElementById('rx-page');
         if (old) old.remove();
         if (paper === '80' || paper === '58') {

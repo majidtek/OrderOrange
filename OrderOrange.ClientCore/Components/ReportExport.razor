@@ -280,6 +280,15 @@
             var got = await Gather();
             if (got is null) return;
 
+            // Inside the Partner app on Android there is no print dialog and so no A4: the app
+            // answers with the roll of its cashier printer, and the sheet is laid out for that.
+            try
+            {
+                var use = await JS.InvokeAsync<string?>("mfExport.paperFor", _paper);
+                if (use is "80" or "58" && use != _paper) _paper = use;
+            }
+            catch (Exception) { }
+
             _printRows = got.Value.rows;
             _printTotals = got.Value.totals;
 
