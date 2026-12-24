@@ -40,8 +40,8 @@
          forever: the Windows setup published as 1.2.32 was still stamped 1.2.31 (2026-12-19).
          Bump both numbers here, commit, build Android and Windows from this file, and publish
          with tools/publish-partner-app.ps1, which refuses a build whose stamp differs. -->
-    <ApplicationDisplayVersion>1.2.39</ApplicationDisplayVersion>
-    <ApplicationVersion>46</ApplicationVersion>
+    <ApplicationDisplayVersion>1.2.40</ApplicationDisplayVersion>
+    <ApplicationVersion>47</ApplicationVersion>
     <!-- The name Windows and the browser show for the exe ("Open OrderOrange Partner?" after a Google sign-in). -->
     <AssemblyTitle>OrderOrange Partner</AssemblyTitle>
     <Product>OrderOrange Partner</Product>
