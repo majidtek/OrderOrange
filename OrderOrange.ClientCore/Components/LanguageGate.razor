@@ -24,7 +24,6 @@
                 {
                     var lang = option;
                     <button type="button" class="tile" @onclick="@(() => Pick(lang.Code))">
-                        <span class="flag">@lang.Flag</span>
                         <span class="name">@lang.NativeName</span>
                     </button>
                 }
@@ -37,7 +36,6 @@
                     {
                         var lang = option;
                         <button type="button" class="tile" @onclick="@(() => Pick(lang.Code))">
-                            <span class="flag">@lang.Flag</span>
                             <span class="name">@lang.NativeName</span>
                         </button>
                     }

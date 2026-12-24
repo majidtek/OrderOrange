@@ -63,7 +63,6 @@ public sealed class LanguageService
     public bool IsLoaded => _loaded;
     public bool IsRtl => SupportedLanguages.FirstOrDefault(l => l.Code == Locale)?.IsRtl ?? false;
     public string NativeName => SupportedLanguages.FirstOrDefault(l => l.Code == Locale)?.NativeName ?? Locale;
-    public string FlagEmoji => SupportedLanguages.FirstOrDefault(l => l.Code == Locale)?.Flag ?? "🌐";
 
     /// <summary>Raised after a locale change so layouts re-render.</summary>
     public event Action? Changed;

@@ -25,14 +25,10 @@
     {
         var lang = language;
         <div class="d-flex align-center" style="gap: 8px;">
-            <div class="nm-row @(lang.Code == "en" ? "req" : "")" style="flex: 1;">
+            <div class="nm-row @(lang.Code == "en" ? "req" : "") @(AddressIcon ? "pin" : "")" style="flex: 1;">
                 @if (AddressIcon)
                 {
                     <MudIcon Icon="@Icons.Material.Filled.Place" Class="nf-loc" />
-                }
-                else
-                {
-                    <img class="pf-flag" src="https://flagcdn.com/w40/@(FlagOf(lang.Code)).png" alt="" />
                 }
                 <MudTextField Value="@ValueOf(lang.Code)" T="string"
                               ValueChanged="@(v => SetName(lang.Code, v))"
@@ -184,11 +180,4 @@
         await ValueChanged.InvokeAsync(next);
     }
 
-    /// <summary>Each tongue borrows its best-known flag for the row icon.</summary>
-    private static string FlagOf(string code) => code switch
-    {
-        "en" => "gb", "ar" => "om", "fa" => "ir", "ur" => "pk", "hi" => "in",
-        "tr" => "tr", "fr" => "fr", "es" => "es", "de" => "de", "ru" => "ru",
-        "it" => "it", "pt" => "pt", "zh" => "cn", "ja" => "jp", _ => "un",
-    };
 }

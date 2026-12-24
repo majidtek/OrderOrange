@@ -13395,7 +13395,10 @@ input[type="tel"] {
     border-radius: 3px;
 }
 .nf .nm-row .mud-input-control { width: 100%; }
-.nf .nm-row input { padding-inline-end: 44px; }
+/* Languages wear no flag any more (Majed 2026-12-24: "remove flag from language, everywhere":
+   a language is not a country, and Arabic under Oman's flag was wrong for a shop in Bahrain).
+   Only an address row keeps an icon at its end, the pin, and only it keeps the room for one. */
+.nf .nm-row.pin input { padding-inline-end: 44px; }
 .nf .mud-icon-button {
     background: #fdf0ec;
     border-radius: 10px;

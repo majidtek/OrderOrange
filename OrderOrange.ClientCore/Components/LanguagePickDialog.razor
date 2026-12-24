@@ -22,10 +22,6 @@
                     {
                         <MudIcon Icon="@Icons.Material.Filled.Place" Class="nf-loc" />
                     }
-                    else
-                    {
-                        <img class="pf-flag" src="https://flagcdn.com/w40/@(FlagOf(language.Code)).png" alt="" />
-                    }
                     <MudTextField Value="@ValueOf(language.Code)" T="string"
                                   ValueChanged="@(v => _values[language.Code] = v ?? "")"
                                   Label="@language.NativeName"
@@ -64,10 +60,4 @@
         Dialog.Close(DialogResult.Ok(clean));
     }
 
-    private static string FlagOf(string code) => code switch
-    {
-        "en" => "gb", "ar" => "om", "fa" => "ir", "ur" => "pk", "hi" => "in",
-        "tr" => "tr", "fr" => "fr", "es" => "es", "de" => "de", "ru" => "ru",
-        "it" => "it", "pt" => "pt", "zh" => "cn", "ja" => "jp", _ => "un",
-    };
 }

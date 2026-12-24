@@ -18,7 +18,6 @@
             {
                 var lang = language;
                 <div class="nm-row @(lang.Code == "en" ? "req" : "")">
-                    <img class="pf-flag" src="https://flagcdn.com/w40/@(FlagOf(lang.Code)).png" alt="" />
                     <MudTextField Value="@ValueOf(lang.Code)" T="string"
                                   ValueChanged="@(v => _values[lang.Code] = v)"
                                   Label="@(lang.NativeName + (lang.Code == "en" ? " *" : $" — {Lang["nm.optional"]}"))"
@@ -52,13 +51,6 @@
 
     private string ValueOf(string code) => _values.GetValueOrDefault(code, "");
 
-    /// <summary>Each tongue borrows its best-known flag for the row icon.</summary>
-    private static string FlagOf(string code) => code switch
-    {
-        "en" => "gb", "ar" => "om", "fa" => "ir", "ur" => "pk", "hi" => "in",
-        "tr" => "tr", "fr" => "fr", "es" => "es", "de" => "de", "ru" => "ru",
-        "it" => "it", "pt" => "pt", "zh" => "cn", "ja" => "jp", _ => "un",
-    };
 
     protected override void OnInitialized()
     {

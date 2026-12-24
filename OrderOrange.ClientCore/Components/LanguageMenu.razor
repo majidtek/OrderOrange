@@ -15,7 +15,7 @@ else
 {
     <MudButton StartIcon="@Icons.Material.Filled.Translate" Color="Color.Inherit" Class="mf-nav-pill"
                OnClick="@(() => _open = true)">
-        @Lang.FlagEmoji @Lang.NativeName
+        @Lang.NativeName
     </MudButton>
 }
 
@@ -31,7 +31,6 @@ else
                 var option = language;
                 <button type="button" class="mf-lang-row @(option.Code == Lang.Locale ? "on" : "")"
                         @onclick="@(() => Pick(option.Code))">
-                    <span class="fl">@option.Flag</span>
                     <span class="nm">@option.NativeName</span>
                     @if (option.Code == Lang.Locale)
                     {
