@@ -1660,6 +1660,8 @@
     "rest.notToday":  "本日は提供していません",
     "track.scheduledFor":  "{0} のお渡し予定",
     "login.pwTooShort":  "6文字以上のパスワードを選んでください。",
+    "login.pwConfirm":  "パスワード（確認）",
+    "login.pwMismatch":  "2つのパスワードが一致しません。",
     "nav.tables":  "テーブル",
     "tables.title":  "テーブル",
     "tables.subtitle":  "ホール管理：どの席に誰がいるか、テーブルから直接注文。",

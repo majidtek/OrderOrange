@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Non disponibile oggi",
     "track.scheduledFor":  "Programmato per {0}",
     "login.pwTooShort":  "Scegli una password di almeno 6 caratteri.",
+    "login.pwConfirm":  "Conferma password",
+    "login.pwMismatch":  "Le due password non coincidono.",
     "nav.tables":  "Tavoli",
     "tables.title":  "Tavoli",
     "tables.subtitle":  "La sala: chi siede dove, e ordini direttamente dal tavolo.",

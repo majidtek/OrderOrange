@@ -1660,6 +1660,8 @@
     "rest.notToday":  "आज उपलब्ध नहीं",
     "track.scheduledFor":  "{0} के लिए निर्धारित",
     "login.pwTooShort":  "कम से कम 6 अक्षरों का पासवर्ड चुनें।",
+    "login.pwConfirm":  "पासवर्ड की पुष्टि करें",
+    "login.pwMismatch":  "दोनों पासवर्ड मेल नहीं खाते।",
     "nav.tables":  "मेज़ें",
     "tables.title":  "मेज़ें",
     "tables.subtitle":  "डाइनिंग हॉल: कौन कहाँ बैठा है, और मेज़ से सीधे ऑर्डर।",

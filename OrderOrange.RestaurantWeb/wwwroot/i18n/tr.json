@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Bugün mevcut değil",
     "track.scheduledFor":  "{0} için planlandı",
     "login.pwTooShort":  "En az 6 karakterlik bir şifre seçin.",
+    "login.pwConfirm":  "Şifreyi onayla",
+    "login.pwMismatch":  "İki şifre aynı değil.",
     "nav.tables":  "Masalar",
     "tables.title":  "Masalar",
     "tables.subtitle":  "Yemek salonu: kim nerede oturuyor, siparişler doğrudan masadan.",

@@ -223,6 +223,18 @@
                               AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
                               OnAdornmentClick="() => _showPassword = !_showPassword"
                               OnKeyDown="OnKeyDown" />
+                @if (_tab == 1)
+                {
+                    @* Registering: the password is typed twice. A slip in a hidden field made a
+                       shop owner lose the account the same day and open a second one (Majed
+                       2026-12-24: "on register user have to confirm password"). *@
+                    <MudTextField @bind-Value="_password2" Label="@Lang["login.pwConfirm"]" Variant="Variant.Outlined" Margin="Margin.Dense" ShrinkLabel="true" Class="mt-3 mb-1 mf-ltr"
+                                  UserAttributes="@NoAutofillPassword2"
+                                  InputType="@(_showPassword ? InputType.Text : InputType.Password)"
+                                  Immediate="true"
+                                  Error="@(_password2.Length > 0 && _password2 != _password)"
+                                  OnKeyDown="OnKeyDown" />
+                }
             }
             else if (!InlineEmailCode && _tab == 0)
             {
@@ -497,6 +509,7 @@
     // The browser must not resurrect old demo logins into these fields.
     private static readonly Dictionary<string, object?> NoAutofill = new() { ["autocomplete"] = "off", ["name"] = "oo-user" };
     private static readonly Dictionary<string, object?> NoAutofillPassword = new() { ["autocomplete"] = "new-password", ["name"] = "oo-pass" };
+    private static readonly Dictionary<string, object?> NoAutofillPassword2 = new() { ["autocomplete"] = "new-password", ["name"] = "oo-pass2" };
 
     private string _email = "";
     private VehicleType _vehicle = VehicleType.Motorbike;
@@ -593,6 +606,8 @@
     private bool InlineEmailCode => _emailCode && EmailCodeHref is null && !PasswordOnly;
 
     private string _password = "";
+    /// <summary>The password typed a second time on the register tab; it must equal <see cref="_password"/>.</summary>
+    private string _password2 = "";
     private bool _showPassword;
 
     /// <summary>True once we know whether Google's button drew, so nothing flashes.</summary>
@@ -1159,6 +1174,11 @@
         if (PasswordOnly && _password.Length < 6)
         {
             _error = Lang["login.pwTooShort"];
+            return;
+        }
+        if (PasswordOnly && _password2 != _password)
+        {
+            _error = Lang["login.pwMismatch"];
             return;
         }
         var chosenPassword = PasswordOnly ? _password : "";

@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Heute nicht verfügbar",
     "track.scheduledFor":  "Geplant für {0}",
     "login.pwTooShort":  "Wähle ein Passwort mit mindestens 6 Zeichen.",
+    "login.pwConfirm":  "Passwort bestätigen",
+    "login.pwMismatch":  "Die beiden Passwörter stimmen nicht überein.",
     "nav.tables":  "Tische",
     "tables.title":  "Tische",
     "tables.subtitle":  "Der Gastraum: wer wo sitzt, Bestellungen direkt vom Tisch.",

@@ -2753,6 +2753,8 @@
     "rest.notToday":  "امروز موجود نیست",
     "track.scheduledFor":  "برنامه‌ریزی‌شده برای {0}",
     "login.pwTooShort":  "گذرواژه‌ای با حداقل ۶ نویسه انتخاب کنید.",
+    "login.pwConfirm":  "تکرار رمز عبور",
+    "login.pwMismatch":  "دو رمز عبور یکسان نیستند.",
     "nav.tables":  "میزها",
     "tables.title":  "میزها",
     "tables.subtitle":  "سالن رستوران: چه کسی کجا نشسته و سفارش مستقیم از میز.",

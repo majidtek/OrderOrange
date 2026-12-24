@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Сегодня недоступно",
     "track.scheduledFor":  "Запланировано на {0}",
     "login.pwTooShort":  "Выберите пароль не короче 6 символов.",
+    "login.pwConfirm":  "Подтвердите пароль",
+    "login.pwMismatch":  "Пароли не совпадают.",
     "nav.tables":  "Столы",
     "tables.title":  "Столы",
     "tables.subtitle":  "Зал: кто где сидит, заказы прямо со стола.",

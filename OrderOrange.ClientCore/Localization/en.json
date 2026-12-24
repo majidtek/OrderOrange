@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Not available today",
     "track.scheduledFor":  "Scheduled for {0}",
     "login.pwTooShort":  "Choose a password of at least 6 characters.",
+    "login.pwConfirm":  "Confirm password",
+    "login.pwMismatch":  "The two passwords are not the same.",
     "nav.tables":  "Tables",
     "tables.title":  "Tables",
     "tables.subtitle":  "The dining room: who sits where, and orders straight from the table.",

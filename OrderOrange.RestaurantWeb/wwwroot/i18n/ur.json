@@ -2753,6 +2753,8 @@
     "rest.notToday":  "آج دستیاب نہیں",
     "track.scheduledFor":  "{0} کے لیے طے شدہ",
     "login.pwTooShort":  "کم از کم 6 حروف کا پاس ورڈ منتخب کریں۔",
+    "login.pwConfirm":  "پاس ورڈ کی تصدیق کریں",
+    "login.pwMismatch":  "دونوں پاس ورڈ ایک جیسے نہیں ہیں۔",
     "nav.tables":  "میزیں",
     "tables.title":  "میزیں",
     "tables.subtitle":  "ڈائننگ ہال: کون کہاں بیٹھا ہے، اور میز سے سیدھے آرڈر۔",

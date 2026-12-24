@@ -1660,6 +1660,8 @@
     "rest.notToday":  "Indisponible aujourd\u0027hui",
     "track.scheduledFor":  "Prévu pour {0}",
     "login.pwTooShort":  "Choisissez un mot de passe d\u0027au moins 6 caractères.",
+    "login.pwConfirm":  "Confirmer le mot de passe",
+    "login.pwMismatch":  "Les deux mots de passe ne correspondent pas.",
     "nav.tables":  "Tables",
     "tables.title":  "Tables",
     "tables.subtitle":  "La salle : qui est assis où, et des commandes directement à table.",

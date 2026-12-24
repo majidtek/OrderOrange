@@ -1660,6 +1660,8 @@
     "rest.notToday":  "今天不供应",
     "track.scheduledFor":  "预定于 {0}",
     "login.pwTooShort":  "请选择至少 6 个字符的密码。",
+    "login.pwConfirm":  "确认密码",
+    "login.pwMismatch":  "两次输入的密码不一致。",
     "nav.tables":  "餐桌",
     "tables.title":  "餐桌",
     "tables.subtitle":  "餐厅大堂：谁坐在哪桌，直接按桌下单。",
